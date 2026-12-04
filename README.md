@@ -1,0 +1,88 @@
+# poker-claims-lab
+
+**From claims to evidence.** poker-claims-lab takes strategy claims that circulate
+in poker teaching (books, courses, videos, forums, solver outputs) and tests
+them: with exact computation in small games, with closed-form models, with
+seeded simulations and, later, with hand-history data.
+
+> A claim is not a proof.
+> A solver output is not a universal truth.
+> An intuition is not a substitute for evidence.
+
+It does not belong to any school of poker thought, and it critiques claims,
+never people.
+
+## The corpus
+
+Each claim has a sheet in [`claims/`](claims) with its strongest common
+wording, its scope, every assumption the verdict depends on, the method, and
+the scripts and tests that produce the evidence.
+
+| id | claim | status |
+| --- | --- | --- |
+| [EV-001](claims/EV-001.md) | A bad price for the opponent makes a bet profitable | counter-example |
+| [EV-002](claims/EV-002.md) | Protection bets are profitable | counter-example |
+| [EQ-001](claims/EQ-001.md) | Equity determines playability | open |
+| [GTO-001](claims/GTO-001.md) | GTO maximises winnings | conditional |
+| [GTO-002](claims/GTO-002.md) | Solver outputs apply to real opponents | conditional |
+| [GTO-003](claims/GTO-003.md) | Simplified mixed strategies cost nothing | conditional |
+| [EXP-001](claims/EXP-001.md) | Any deviation from GTO makes you exploitable | counter-example |
+| [STAT-001](claims/STAT-001.md) | Pareto concentration of profits shows skill | open |
+| [STAT-002](claims/STAT-002.md) | A few thousand hands reveal your true winrate | conditional |
+| [STAT-003](claims/STAT-003.md) | Variance disappears in the long run | counter-example |
+| [HEUR-001](claims/HEUR-001.md) | Heuristics generalise across spots | open |
+| [ICM-001](claims/ICM-001.md) | ICM gives the true monetary value of a stack | conditional |
+| [COMPLEX-001](claims/COMPLEX-001.md) | More complex games give bigger edges | counter-example |
+
+All sheets are **unreviewed**: written by one contributor, not yet checked by
+another. Verdicts are open to challenge; see [the protocol](docs/PROTOCOL.md).
+
+## Quick start
+
+Python 3.11 or later, no runtime dependencies.
+
+```bash
+python -m pip install -e ".[dev]"
+python -m poker_claims_lab list      # the corpus and its statuses
+python -m poker_claims_lab check     # validate every claim sheet
+python -m pytest                  # models, claims and examples
+python examples/kuhn_gto_vs_best_response.py
+```
+
+## What is inside
+
+| module | used by | what it does |
+| --- | --- | --- |
+| `ev` | EV-001, EV-002 | EV of check vs bet against an explicit range and response |
+| `kuhn` | GTO-001, GTO-003, EXP-001, COMPLEX-001 | Kuhn poker: exact values, best responses, exploitability, the equilibrium family |
+| `cfr` | benchmark | vanilla CFR (Zinkevich et al., 2007) with exploitability tracking |
+| `river` | GTO-002 | polarised bettor vs bluff-catcher, sensitivity to the real bluff share |
+| `stats` | STAT-002, STAT-003 | winrate intervals, sample sizes, long-run spread |
+| `population` | STAT-001 | zero-skill populations: concentration vs persistence |
+| `icm` | ICM-001 | Malmuth-Harville ICM, risk premium of an all-in call |
+| `equity` | EQ-001 | auditable pure-Python hold'em equity (exact or seeded Monte Carlo) |
+
+The `examples/` scripts print the numbers quoted in the sheets, and the tests
+assert those numbers, so a sheet cannot drift away from its evidence.
+
+### Optional: poker-eval
+
+[poker-eval](https://github.com/jejellyroll-fr/poker-eval) can serve as a fast
+equity backend (`poker_claims_lab.backends.pokereval_backend`). The test suite
+cross-checks it against the pure-Python engine when it is installed. poker-eval
+is GPL-3.0-or-later; poker-claims-lab (Apache-2.0) never bundles it and only
+imports it when that backend is used.
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md). Integrations with poker-eval (solver), FPDB-3
+(hand-history data) and FPDB-new (visual analysis) are planned, not built.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). New claims, counter-arguments to
+existing verdicts and independent reviews are all welcome.
+
+## Licence
+
+Apache License 2.0, see [LICENSE](LICENSE).
