@@ -1,0 +1,43 @@
+name: Review a sheet
+description: Report an independent review of an existing claim sheet.
+title: "[review] <CLAIM-ID>"
+labels: ["review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A sheet becomes `reviewed` once someone other than its author has re-run its evidence and agrees with the verdict
+        ([docs/PROTOCOL.md](https://github.com/jejellyroll-fr/poker-claims-lab/blob/main/docs/PROTOCOL.md), section 5).
+  - type: input
+    id: claim
+    attributes:
+      label: Claim id
+      placeholder: STAT-003
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: What you checked
+      options:
+        - label: I re-ran the scripts and tests listed in the sheet's `evidence`, and got the numbers the sheet quotes
+        - label: The claim is stated in its strongest common form
+        - label: Every assumption the verdict depends on is listed
+        - label: The references say what the sheet says they say
+        - label: I did not write this sheet
+          required: true
+  - type: dropdown
+    id: conclusion
+    attributes:
+      label: Conclusion
+      options:
+        - I agree with the verdict
+        - I agree with changes (described below)
+        - I disagree (please also open a "Challenge a verdict" issue)
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Environment (OS, Python version), anything you could not reproduce, suggested changes.

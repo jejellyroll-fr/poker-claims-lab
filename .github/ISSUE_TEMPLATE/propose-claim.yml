@@ -1,0 +1,34 @@
+name: Propose a claim
+description: Suggest a poker strategy claim that should be tested.
+title: "[claim] "
+labels: ["new-claim"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A claim is a statement about poker strategy that circulates in books, courses, videos, forums or solver outputs.
+        State it in its **strongest common form**: a claim refuted only in a weak wording has not been refuted.
+  - type: textarea
+    id: claim
+    attributes:
+      label: The claim
+      placeholder: "Example: Playing GTO maximises your winnings."
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where it circulates
+      description: Typical wordings and where they appear. Cite sources as references only, without judging their authors.
+    validations:
+      required: true
+  - type: input
+    id: scope
+    attributes:
+      label: Scope
+      placeholder: Game, street, format, stack depth, population
+  - type: textarea
+    id: method
+    attributes:
+      label: How could it be tested?
+      description: Exact computation in a small game, closed-form model, simulation, hand-history data... Optional but very helpful.

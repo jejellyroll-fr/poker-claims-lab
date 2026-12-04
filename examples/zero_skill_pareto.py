@@ -2,7 +2,7 @@
 
 10,000 players, nobody has an edge, 50,000 hands each, sd 100 bb/100.
 Concentration of profits is high anyway; persistence between two disjoint
-periods is what separates skill from luck (van Loon et al., 2015).
+periods is what separates skill from luck (Potter van Loon et al., 2015).
 """
 
 from poker_claims_lab import population

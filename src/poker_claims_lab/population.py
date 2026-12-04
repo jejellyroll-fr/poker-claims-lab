@@ -4,7 +4,7 @@ These simulations give the null hypothesis against which claims about
 "winners" must be tested. If a pattern (concentration of profits in a few
 players, a long-tailed distribution of results) appears just as strongly in a
 population where *nobody* has an edge, the pattern is not evidence of skill.
-Persistence across disjoint samples is (van Loon et al., 2015).
+Persistence across disjoint samples is evidence of skill (Potter van Loon et al., 2015).
 """
 
 from __future__ import annotations

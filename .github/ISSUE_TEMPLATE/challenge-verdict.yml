@@ -1,0 +1,50 @@
+name: Challenge a verdict
+description: You think a claim sheet's verdict, assumptions or evidence is wrong.
+title: "[challenge] <CLAIM-ID>: "
+labels: ["challenge"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for challenging a verdict: this is how the corpus improves.
+        Please read [docs/PROTOCOL.md](https://github.com/jejellyroll-fr/poker-claims-lab/blob/main/docs/PROTOCOL.md) first. Critique the claim and the evidence, not people.
+  - type: input
+    id: claim
+    attributes:
+      label: Claim id
+      placeholder: GTO-001
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: What is wrong?
+      multiple: true
+      options:
+        - The verdict (status)
+        - An assumption is missing or unrealistic
+        - The scope is too broad or too narrow
+        - The evidence (script, test, numbers)
+        - The wording of the claim is a straw man
+        - A reference
+    validations:
+      required: true
+  - type: textarea
+    id: argument
+    attributes:
+      label: Argument
+      description: What the sheet says, what you think is true instead, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A counter-example, a computation, a script, data, or a reference. Reproducible evidence carries the most weight.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: New status, new assumption, new wording... Optional.

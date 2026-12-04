@@ -4,13 +4,17 @@ Thank you for helping to turn poker claims into evidence.
 
 ## Ways to contribute
 
+Each of these starts with an issue form ("New issue" on GitHub):
+
 * **Review a sheet.** Re-run its evidence, check its assumptions and
-  references, and say in a pull request whether you agree with the verdict.
-  A sheet becomes `reviewed` once someone other than its author has done this.
-* **Challenge a verdict.** Open a pull request with new evidence: a
-  counter-example to a `counterexample` sheet's surviving claim, a model
-  that breaks a `conditional` verdict's assumptions, data.
-* **Add a claim.** Copy [docs/CLAIM_TEMPLATE.md](docs/CLAIM_TEMPLATE.md) to
+  references, and report it with the *Review a sheet* form. A sheet
+  becomes `reviewed` once someone other than its author has done this.
+* **Challenge a verdict.** Use the *Challenge a verdict* form, with new
+  evidence: a counter-example to a `counterexample` sheet's surviving claim,
+  a model that breaks a `conditional` verdict's assumptions, data. A pull
+  request with the evidence is even better.
+* **Propose a claim.** Use the *Propose a claim* form, or go straight to a
+  pull request: copy [docs/CLAIM_TEMPLATE.md](docs/CLAIM_TEMPLATE.md) to
   `claims/<ID>.md`, state the claim in its strongest common form, and add
   the evidence. `open` is a fine starting status.
 

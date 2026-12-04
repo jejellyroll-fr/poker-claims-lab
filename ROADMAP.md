@@ -2,7 +2,7 @@
 
 | priority | work item | done when |
 | --- | --- | --- |
-| P0 | Independent review of the first 13 sheets | every sheet is `reviewed` by someone other than its author, and every reference is checked against the publisher's record |
+| P0 | Independent review of the first 13 sheets | every sheet is `reviewed` by someone other than its author. References checked against publisher records: done (2026-12-04) |
 | P0 | Formalise the scientific protocol | [docs/PROTOCOL.md](docs/PROTOCOL.md) agreed by reviewers, including the pre-registration format for empirical studies |
 | P1 | Best-response and exploitability benchmark | exploitability measured for poker-eval CFR outputs on games larger than Kuhn (Leduc, river subgames) |
 | P1 | Sensitivity of solutions to opponent ranges | GTO-002 extended from the one-street toy game to full solved trees |

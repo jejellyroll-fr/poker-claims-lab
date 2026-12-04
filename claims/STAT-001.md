@@ -29,7 +29,7 @@ What luck does not produce is **persistence**: the correlation between the
 same players' results over two disjoint periods is about 0 (r ≈ −0.01) in
 the zero-skill population. With 10 % of players given a real +5 bb/100 edge,
 persistence becomes positive but small at this sample size (r ≈ +0.09).
-Persistence is the test van Loon et al. (2015) use on real data.
+Persistence is the test Potter van Loon et al. (2015) use on real data.
 
 ## Why the claim stays open
 
