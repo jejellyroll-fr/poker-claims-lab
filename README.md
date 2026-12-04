@@ -61,22 +61,38 @@ python examples/kuhn_gto_vs_best_response.py
 | `population` | STAT-001 | zero-skill populations: concentration vs persistence |
 | `icm` | ICM-001 | Malmuth-Harville ICM, risk premium of an all-in call |
 | `equity` | EQ-001 | auditable pure-Python hold'em equity (exact or seeded Monte Carlo) |
+| `subgame` | GTO-002, benchmarks | exact one-street river game on real cards: EV, best responses, exploitability, CFR+ |
+| `benchmarks` | benchmarks | reference games with closed-form answers, used to check solvers |
 
 The `examples/` scripts print the numbers quoted in the sheets, and the tests
 assert those numbers, so a sheet cannot drift away from its evidence.
 
+## Checking solvers
+
+poker-claims-lab re-checks the strategies a solver returns exactly, instead of
+trusting the convergence figures the solver reports about itself. See
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md) and `examples/solver_verification.py`.
+
 ### Optional: poker-eval
 
-[poker-eval](https://github.com/jejellyroll-fr/poker-eval) can serve as a fast
-equity backend (`poker_claims_lab.backends.pokereval_backend`). The test suite
-cross-checks it against the pure-Python engine when it is installed. poker-eval
-is GPL-3.0-or-later; poker-claims-lab (Apache-2.0) never bundles it and only
-imports it when that backend is used.
+[poker-eval](https://github.com/jejellyroll-fr/poker-eval) serves two optional
+backends:
+
+* equity (`poker_claims_lab.backends.pokereval_backend`, Python bindings),
+  cross-checked against the pure-Python engine when installed;
+* CFR solver (`poker_claims_lab.backends.pokereval_solver`), which runs
+  `pe-preflop-solve` found through `POKER_EVAL_TOOLS`. Its recorded outputs
+  live in `data/pokereval/`, so CI re-checks them without poker-eval.
+
+poker-eval is GPL-3.0-or-later; poker-claims-lab (Apache-2.0) never bundles
+it: it imports the bindings or runs the solver only when those backends are
+used.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md). Integrations with poker-eval (solver), FPDB-3
-(hand-history data) and FPDB-new (visual analysis) are planned, not built.
+See [ROADMAP.md](ROADMAP.md). The poker-eval integration covers equity and
+river subgames; FPDB-3 (hand-history data) and FPDB-new (visual analysis) are
+planned, not built.
 
 ## Contributing
 
