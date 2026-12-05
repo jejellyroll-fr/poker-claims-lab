@@ -86,6 +86,7 @@ python examples/kuhn_gto_vs_best_response.py
 | `kuhn` | GTO-001, GTO-003, EXP-001, COMPLEX-001 | Kuhn poker: exact values, best responses, exploitability, the equilibrium family |
 | `cfr` | benchmark | vanilla CFR (Zinkevich et al., 2007) with exploitability tracking |
 | `river` | GTO-002 | polarised bettor vs bluff-catcher, sensitivity to the real bluff share |
+| `guarantees` | GTO-002 | what an equilibrium guarantees: security values, NashConv bounds, a three-player counterexample, abstraction and node-locking costs |
 | `stats` | STAT-002, STAT-003 | winrate intervals, sample sizes, long-run spread |
 | `noninferiority` | HEUR-001 | does a rule generalise? Margin-based non-inferiority and equivalence tests, cluster-robust errors, power |
 | `population` | STAT-001 | zero-skill populations: concentration vs persistence |
@@ -103,6 +104,32 @@ assert those numbers, so a sheet cannot drift away from its evidence.
 poker-claims-lab re-checks the strategies a solver returns exactly, instead of
 trusting the convergence figures the solver reports about itself. See
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and `examples/solver_verification.py`.
+
+### What a solver result does and does not say
+
+A solver returns an **equilibrium of the game it was given**, which is
+usually a simplified copy of the real game (fewer bet sizes, fixed ranges,
+no rake), and it usually stops before reaching an exact equilibrium. So
+two distinctions matter whenever a sheet quotes a solver:
+
+* **exact or approximate**: how far the strategy is from an equilibrium,
+  measured by a best-response residual (NashConv, or half of it, depending
+  on the tool: always state which);
+* **abstract or full game**: a guarantee proved in the simplified game
+  holds in the real game only if the mapping back is bounded or measured.
+
+Even an exact equilibrium of the real game guarantees a *floor* only in
+two-player zero-sum games, and it is not the most profitable play against
+a specific opponent. [GTO-002](claims/GTO-002.md) works through each point
+on small exact games.
+
+```mermaid
+flowchart LR
+    R["Real game"] -->|"model +<br/>abstraction"| A["Solver's game"]
+    A -->|"finite<br/>iterations"| S["Approximate<br/>equilibrium"]
+    S -->|"guarantee holds here,<br/>minus the residual"| A
+    S -.->|"guarantee in the real game<br/>only with a bound or a check"| R
+```
 
 ### Optional: poker-eval
 
