@@ -44,6 +44,14 @@ Each claim has a sheet in [`claims/`](claims) with its hypothesis in its
 strongest reasonable form, its scope, every assumption the verdict depends
 on, the method, and the scripts and tests that produce the evidence.
 
+> [!TIP]
+> 🇫🇷 **Every sheet also exists in French**: see
+> [`claims/fr/`](claims/fr/README.md). Each French sheet links to its
+> English original and back. The English sheet is the reference: the
+> verdict, review state, evidence and references of the French version are
+> generated from it, and a test flags any French sheet whose English
+> original changed since it was translated.
+
 | id | claim | status |
 | --- | --- | --- |
 | [EV-001](claims/EV-001.md) | A bad price for the opponent makes a bet profitable | 🔴 counter-example |

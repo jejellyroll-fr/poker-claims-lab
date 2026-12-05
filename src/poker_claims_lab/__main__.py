@@ -32,10 +32,17 @@ def _cmd_check() -> int:
         for problem in validate(claim, root):
             print(f"{claim.id}: {problem}", file=sys.stderr)
             failed = True
-    from .render import stale_sheets
+    from .render import stale_files, translation_problems
 
-    for path in stale_sheets(root / "claims"):
-        print(f"{path.name}: header out of date, run `python -m poker_claims_lab render`", file=sys.stderr)
+    try:
+        for path in stale_files(root):
+            print(f"{path.relative_to(root)}: out of date, run `python -m poker_claims_lab render`", file=sys.stderr)
+            failed = True
+        for problem in translation_problems(root):
+            print(problem, file=sys.stderr)
+            failed = True
+    except ClaimFormatError as exc:
+        print(exc, file=sys.stderr)
         failed = True
     if not failed:
         print(f"{len(claims)} claim sheets valid")
@@ -45,10 +52,11 @@ def _cmd_check() -> int:
 def _cmd_render() -> int:
     from .render import render_all
 
-    changed = render_all(repo_root() / "claims")
+    root = repo_root()
+    changed = render_all(root)
     for path in changed:
-        print(f"rendered {path.name}")
-    print(f"{len(changed)} sheet(s) updated")
+        print(f"rendered {path.relative_to(root)}")
+    print(f"{len(changed)} file(s) updated")
     return 0
 
 

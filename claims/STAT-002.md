@@ -23,7 +23,7 @@ references = []
 
 <img alt="verdict: Conditional" src="https://img.shields.io/badge/verdict-Conditional-bf8700?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
-[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md)
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [🇫🇷 Version française](fr/STAT-002.md)
 
 </div>
 

@@ -51,6 +51,34 @@ does not show it as raw text. `render` turns it into the coloured header
 readers see (title, verdict badge, summary card), and `check` fails if the
 header and the metadata disagree.
 
+### French versions
+
+Every sheet has a French version in [`claims/fr/`](claims/fr/README.md).
+The English sheet is the reference; the French file holds only what needs
+translating (title, claim, scope, method, assumptions, body) plus a
+`source` fingerprint of the English sheet it was translated from.
+
+```mermaid
+flowchart LR
+    E["Edit claims/ID.md<br/>(English)"] --> K{"python -m poker_claims_lab check"}
+    K -->|"the English sheet changed<br/>since the translation"| F["Update claims/fr/ID.md<br/>and paste the new source<br/>fingerprint that check prints"]
+    F --> R["python -m poker_claims_lab render<br/>(both headers, French index)"]
+    K -->|"in step"| R
+    classDef warn fill:#fff8c5,stroke:#bf8700,color:#0d1117
+    classDef info fill:#ddf4ff,stroke:#0969da,color:#0d1117
+    class F warn
+    class E,K,R info
+```
+
+* Status, review, evidence and references are never translated by hand:
+  `render` writes them into the French header from the English metadata.
+* Keep the maths, the numbers and the diagrams' structure identical; only
+  the words change. Numbers keep the decimal point (0.25) so that they
+  match the scripts. `tests/test_sheet_style.py` checks that each French
+  sheet has the same maths, mermaid and code blocks as its English original.
+* If you cannot write French, edit the English sheet only and say so in the
+  pull request: `check` will list the translations to update.
+
 ## Rules for sheets
 
 * Follow [docs/PROTOCOL.md](docs/PROTOCOL.md).
