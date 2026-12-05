@@ -4,7 +4,7 @@
 
 poker-claims-lab does not take a solver's word for its own convergence. It
 re-checks the strategies a solver returns **exactly**, on games small enough
-to compute best responses without sampling.
+to compute [best responses](GLOSSARY.md#best-response) without sampling.
 
 ## Reference game: polarised river
 
@@ -20,9 +20,9 @@ Closed form (`poker_claims_lab.river`): bet all value, bluff with 1.5 of the 6
 air combos (bluffs = 1/3 of the betting range), call 50 %. The air combos are
 strategically identical, so only their total bluffing is determined.
 
-The exact model is `poker_claims_lab.subgame.RiverGame`: exact EV, best
-responses and exploitability (half the NashConv, chips per hand), plus a
-CFR+ solver. Its CFR+ reaches 1.500 bluff combos and 50.0 % calls with an
+The exact model is `poker_claims_lab.subgame.RiverGame`: exact [EV](GLOSSARY.md#expected-value), best
+responses and [exploitability](GLOSSARY.md#exploitability) (half the [NashConv](GLOSSARY.md#nashconv), chips per hand), plus a
+[CFR+](GLOSSARY.md#regret) solver. Its CFR+ reaches 1.500 bluff combos and 50.0 % calls with an
 exact exploitability of 0.0004 chips/hand after 2,000 iterations.
 
 ## poker-eval `pe-preflop-solve` (sampled external MCCFR)
@@ -57,6 +57,91 @@ exploitability, their average. The table compares them on the same scale.
 
 All values in chips per hand (`exploitability_raw`, unit `chips/game`).
 
+**How to read the columns:**
+
+| column | meaning | at [equilibrium](GLOSSARY.md#nash-equilibrium) |
+| --- | --- | --- |
+| iterations | how long the solver ran | — |
+| seed | the random seed of the run; two seeds show run-to-run noise | — |
+| bluff combos | how many of the 6 missed hands the bettor bluffs with, in total | 1.5 |
+| call | how often the caller calls a bet | 0.5 |
+| exact NashConv | the truth: how far the strategies are from equilibrium, computed exactly here | 0 |
+| reported, sampled BR | what poker-eval prints by default | should be close to the exact NashConv |
+| reported, `--br-mode exact` | what poker-eval prints with its exact measurement | should equal the exact NashConv |
+
+### The table in pictures
+
+**1. What the solver reports versus the truth.** The default figure (red)
+stays between 3.6 and 7.6 chips whatever the number of iterations, while
+the true distance from equilibrium (green) falls towards 0:
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#cf222e, #1a7f37"}}}}%%
+xychart-beta
+    title "NashConv per run: reported by default (red) vs exact (green), chips per hand"
+    x-axis "iterations · seed" ["2k · 1", "2k · 2", "20k · 1", "20k · 2", "200k · 1", "200k · 2"]
+    y-axis "chips per hand" 0 --> 8
+    line [6.641, 4.844, 7.617, 4.961, 4.570, 3.594]
+    line [0.589, 0.582, 0.068, 0.201, 0.071, 0.018]
+```
+
+How many times too high the default figure is (reported sampled ÷ exact):
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#cf222e"}}}}%%
+xychart-beta
+    title "Default report divided by the exact value"
+    x-axis "iterations · seed" ["2k · 1", "2k · 2", "20k · 1", "20k · 2", "200k · 1", "200k · 2"]
+    y-axis "× too high" 0 --> 210
+    bar [11.3, 8.3, 112.0, 24.7, 64.4, 199.7]
+```
+
+The better the strategies get, the worse the overstatement: the default
+figure measures something that does not shrink (see finding 2).
+
+**2. The exact measurement agrees, and shows the convergence.** Zoomed on
+the exact values. The checker here (green) and poker-eval's
+`--br-mode exact` (blue) are drawn on top of each other: the lines overlap
+because they differ by at most 0.003 chips.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#1a7f37, #0969da"}}}}%%
+xychart-beta
+    title "Exact NashConv: this checker (green) and --br-mode exact (blue)"
+    x-axis "iterations · seed" ["2k · 1", "2k · 2", "20k · 1", "20k · 2", "200k · 1", "200k · 2"]
+    y-axis "chips per hand" 0 --> 0.65
+    line [0.589, 0.582, 0.068, 0.201, 0.071, 0.018]
+    line [0.589, 0.583, 0.071, 0.203, 0.072, 0.016]
+```
+
+**3. The strategies approach the equilibrium.** Grey: the equilibrium value
+(1.5 bluff combos, calling half the time).
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#bf8700, #8c959f"}}}}%%
+xychart-beta
+    title "Bluff combos per run (equilibrium: 1.5)"
+    x-axis "iterations · seed" ["2k · 1", "2k · 2", "20k · 1", "20k · 2", "200k · 1", "200k · 2"]
+    y-axis "bluff combos" 1 --> 1.7
+    line [1.249, 1.130, 1.537, 1.615, 1.547, 1.499]
+    line [1.5, 1.5, 1.5, 1.5, 1.5, 1.5]
+```
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0969da, #8c959f"}}}}%%
+xychart-beta
+    title "Call frequency per run (equilibrium: 0.5)"
+    x-axis "iterations · seed" ["2k · 1", "2k · 2", "20k · 1", "20k · 2", "200k · 1", "200k · 2"]
+    y-axis "call frequency" 0.45 --> 0.62
+    line [0.593, 0.551, 0.497, 0.522, 0.506, 0.498]
+    line [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+```
+
+After 2,000 iterations both runs bluff too little and call too much; from
+20,000 iterations on, they sit close to the equilibrium. Seed 2 at 20,000
+iterations bluffs a little too much (1.615), which is why its exact
+NashConv (0.201) is higher than seed 1's (0.068).
+
 ### Findings
 
 1. **The strategies converge.** Aggregated as the closed form states them,
@@ -67,8 +152,25 @@ All values in chips per hand (`exploitability_raw`, unit `chips/game`).
    exact value, and the figure does not decrease with iterations. The cause
    is that the sampled best response deals every hand first, then picks the
    best action per dealt history. It therefore sees the opponent's cards: a
-   clairvoyant upper bound that no sample count lowers. Reported as poker-eval
+   clairvoyant upper bound that no [sample](GLOSSARY.md#sample) count lowers. Reported as poker-eval
    issue [#579](https://github.com/jejellyroll-fr/poker-eval/issues/579).
+
+   ```mermaid
+   flowchart LR
+       subgraph S["Sampled best response (default)"]
+           D1["Deal both hands"] --> C1["Pick the best action<br/>knowing the opponent's cards"]
+           C1 --> O1["❌ clairvoyant:<br/>stays high forever"]
+       end
+       subgraph E["Exact best response"]
+           D2["Only your own hand<br/>is known"] --> C2["Pick the best action<br/>against the opponent's range"]
+           C2 --> O2["✅ true NashConv:<br/>falls as the solver converges"]
+       end
+       classDef bad fill:#ffebe9,stroke:#cf222e,color:#0d1117
+       classDef good fill:#dafbe1,stroke:#1a7f37,color:#0d1117
+       class O1 bad
+       class O2 good
+   ```
+
    The default stopping rule (`--target-mbb`) relies on this figure, so the
    fixtures are recorded with `--target-mbb 0`.
 3. **The exact measurement agrees.** With `--br-mode exact`

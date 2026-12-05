@@ -124,3 +124,13 @@ def test_icm_is_not_independence():
 def test_glossary_links_do_not_change_the_translation_fingerprint():
     text = (ROOT / "claims" / "EV-001.md").read_text(encoding="utf-8")
     assert fingerprint(text) == fingerprint(strip_glossary_links(text))
+
+
+def test_indented_fences_are_protected():
+    text = (
+        "<!-- END GENERATED HEADER -->\n\n1. A list item about equity.\n\n"
+        "   ```mermaid\n   flowchart LR\n       A[\"the opponent's range\"]\n   ```\n"
+    )
+    linked, ids = link_terms(text, "en", "GLOSSARY.md")
+    assert ids == ["equity"]
+    assert "A[\"the opponent's range\"]" in linked
