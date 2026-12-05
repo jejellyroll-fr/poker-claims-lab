@@ -29,45 +29,67 @@ exact exploitability of 0.0004 chips/hand after 2,000 iterations.
 
 Outputs stored in [`data/pokereval/`](../data/pokereval), with the command,
 date and poker-eval revision in each file's header. Recorded with
-`scripts/record_pokereval_fixtures.py`; re-checked by
-`examples/solver_verification.py` and `tests/test_subgame.py`.
+`scripts/record_pokereval_fixtures.py` from a clean poker-eval build, and
+re-checked by `examples/solver_verification.py` and `tests/test_subgame.py`.
+Each run is stored twice with the same seed, so with the same strategies:
 
-| iterations | seed | bluff combos | call | exact exploitability | exploitability reported by the solver |
-| --- | --- | --- | --- | --- | --- |
-| 2,000 | 1 | 1.249 | 0.593 | 0.2944 | 6.172 |
-| 2,000 | 2 | 1.130 | 0.551 | 0.2911 | 6.406 |
-| 20,000 | 1 | 1.537 | 0.497 | 0.0339 | 5.508 |
-| 20,000 | 2 | 1.615 | 0.522 | 0.1006 | 2.773 |
-| 200,000 | 1 | 1.547 | 0.506 | 0.0356 | 10.000 |
-| 200,000 | 2 | 1.499 | 0.498 | 0.0089 | 10.977 |
+* once with the solver's default exploitability measurement (sampled best
+  response);
+* once with `--br-mode exact` (files ending in `_exact`).
 
-All values in chips per hand (the solver's `exploitability_raw`, unit
-`chips/game`).
+The revision recorded is poker-eval
+[#580](https://github.com/jejellyroll-fr/poker-eval/pull/580), which adds
+`--br-mode`. Its default (sampled) output is the same as master `d61617e6`,
+checked run by run.
+
+poker-eval reports the **NashConv**, the sum of both players' best-response
+gains, in `exploitability_raw`. The exact checker here reports
+exploitability, their average. The table compares them on the same scale.
+
+| iterations | seed | bluff combos | call | exact NashConv (checker × 2) | reported, sampled BR | reported, `--br-mode exact` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2,000 | 1 | 1.249 | 0.593 | 0.589 | 6.641 | 0.589 |
+| 2,000 | 2 | 1.130 | 0.551 | 0.582 | 4.844 | 0.583 |
+| 20,000 | 1 | 1.537 | 0.497 | 0.068 | 7.617 | 0.071 |
+| 20,000 | 2 | 1.615 | 0.522 | 0.201 | 4.961 | 0.203 |
+| 200,000 | 1 | 1.547 | 0.506 | 0.071 | 4.570 | 0.072 |
+| 200,000 | 2 | 1.499 | 0.498 | 0.018 | 3.594 | 0.016 |
+
+All values in chips per hand (`exploitability_raw`, unit `chips/game`).
 
 ### Findings
 
 1. **The strategies converge.** Aggregated as the closed form states them,
-   poker-eval's strategies approach the equilibrium, and their exact
-   exploitability falls from about 0.29 to 0.01–0.04 chips per hand.
-2. **The reported exploitability does not track convergence.** The figure
-   the solver prints is 20 to 1,000 times the exact value and does not
-   decrease with iterations (it is highest at 200,000). It cannot be used to
-   decide when the solve has converged, and the solver's default stopping
-   rule (`--target-mbb`, 1 mbb) relies on it: without `--target-mbb 0`, the
-   same spot stopped after 256 iterations reporting 0 mbb, with strategies
-   still far from equilibrium.
-3. **Pot-sized bets.** With `"pot_sizing": true` and `"sizes": [1.0]` at a
-   river root with `--pot 10`, the report shows the caller facing
-   `to_call=1.00` (pot 11): a bet of 1 chip, not of the pot. The stored
-   fixtures therefore use an absolute size (`"pot_sizing": false`,
-   `"sizes": [10.0]`). This was observed once and is not stored as a fixture.
+   poker-eval's strategies approach the equilibrium. Their exact NashConv
+   falls from about 0.59 to 0.02–0.07 chips per hand.
+2. **The default reported exploitability does not track convergence.** With
+   the default sampled best response, the solver reports 8 to 200 times the
+   exact value, and the figure does not decrease with iterations. The cause
+   is that the sampled best response deals every hand first, then picks the
+   best action per dealt history. It therefore sees the opponent's cards: a
+   clairvoyant upper bound that no sample count lowers. Reported as poker-eval
+   issue [#579](https://github.com/jejellyroll-fr/poker-eval/issues/579).
+   The default stopping rule (`--target-mbb`) relies on this figure, so the
+   fixtures are recorded with `--target-mbb 0`.
+3. **The exact measurement agrees.** With `--br-mode exact`
+   ([#580](https://github.com/jejellyroll-fr/poker-eval/pull/580)), poker-eval
+   enumerates the river deals and reports the exact NashConv. It agrees with
+   the checker here within the 0.1 % rounding of the printed frequencies
+   (at most 0.003 chips).
+
+Two earlier observations did not hold. They came from a poker-eval build with
+uncommitted local changes, and neither reproduces on a clean master:
+
+* a pot-sized bet (`"pot_sizing": true`, `"sizes": [1.0]`) did come out as a
+  bet of 1 chip on that build, but not on master;
+* without `--target-mbb 0` the solve did stop after 256 iterations on that
+  build, but not on master.
 
 ### Scope and caveats
 
 * One game, one solver configuration (`external-mccfr`, `cpu_ref`, f64,
-  `--br-samples 64`), one poker-eval build whose working tree had
-  uncommitted solver changes (see the fixture headers). Findings 2 and 3
-  are observations to be confirmed in poker-eval, not a verdict on it.
+  `--br-samples 64`). The fixtures use an absolute bet size so that the bet
+  the solver plays is exactly the game's (`to_call=10.00` in the report).
 * The solver prints frequencies with one decimal; strategies read back
   carry up to 0.05 percentage point of rounding per action, which is
   negligible against the exploitabilities above.

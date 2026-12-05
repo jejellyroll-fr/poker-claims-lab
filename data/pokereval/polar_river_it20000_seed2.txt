@@ -1,11 +1,11 @@
 # poker-eval pe-preflop-solve output, recorded by scripts/record_pokereval_fixtures.py
-# date: 2026-12-04
-# poker-eval revision: 49b7ed47d6c92239670c49fc5f393e7f999b6191 (working tree has uncommitted changes)
+# date: 2026-12-05
+# poker-eval revision: c3a0ba7bdfe2b4b238f325508a3c921e1d27359e
 # command: pe-preflop-solve --game holdem --players 2 --samples 1 --br-samples 64 --algorithm external-mccfr --backend cpu_ref --precision f64 --threads 1 --seed 2 --target-mbb 0 --tree river.tree.json --street river --board As7d4c2hKs --pot 10 --iterations 20000 --range1 AhAd,AhAc,AdAc,6h5h,6d5d,6c5c,6s5s,9h8h,9d8d --range0 KhQh,KdQd,KcQc
 # tree: poker_claims_lab.backends.pokereval_solver.river_tree(bet)
 iterations=20000 complete=1 infosets=12
-guarantee=empirical exploitability_raw=2.773438 exploitability_mbb=2773.437500 br_samples=64 br_mode=sampled nash_conv_raw=2.773438 nash_conv_mbb=2773.437500 max_br_gap_mbb=2343.750000 mean_br_gap_mbb=1386.718750 unit=chips/game measurement_iteration=20000 sample_count=256 metrics_available=1 br_estimator=confidence-guided
-STRATEGY REPORT variant=holdem rows=12/12 ev=empirical-rollout samples=1
+guarantee=empirical exploitability_raw=4.960938 exploitability_mbb=4960.937500 br_samples=64 br_mode=sampled nash_conv_raw=4.960938 nash_conv_mbb=4960.937500 max_br_gap_mbb=4062.500000 mean_br_gap_mbb=2480.468750 unit=chips/game measurement_iteration=20000 sample_count=256 metrics_available=1 br_estimator=confidence-guided
+STRATEGY REPORT variant=holdem rows=12/12 ev=frozen-policy-conditional samples=8
 tree_step node=0 id=bettor actor=P2 branches=CALL/CHECK->3|RAISE 10.00->1
 tree_step node=1 id=caller actor=P1 branches=FOLD->2|CALL/CHECK->3
 step node=0 actor=P2 hand=8h9h pot=10.00 to_call=0.00 actions=check|bet

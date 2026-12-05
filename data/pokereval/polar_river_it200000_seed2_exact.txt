@@ -1,0 +1,24 @@
+# poker-eval pe-preflop-solve output, recorded by scripts/record_pokereval_fixtures.py
+# date: 2026-12-05
+# poker-eval revision: c3a0ba7bdfe2b4b238f325508a3c921e1d27359e
+# command: pe-preflop-solve --br-mode exact --game holdem --players 2 --samples 1 --br-samples 64 --algorithm external-mccfr --backend cpu_ref --precision f64 --threads 1 --seed 2 --target-mbb 0 --tree river.tree.json --street river --board As7d4c2hKs --pot 10 --iterations 200000 --range1 AhAd,AhAc,AdAc,6h5h,6d5d,6c5c,6s5s,9h8h,9d8d --range0 KhQh,KdQd,KcQc
+# tree: poker_claims_lab.backends.pokereval_solver.river_tree(bet)
+iterations=200000 complete=1 infosets=12
+guarantee=nash exploitability_raw=0.015917 exploitability_mbb=15.916570 br_samples=64 br_mode=exact nash_conv_raw=0.015917 nash_conv_mbb=15.916570 max_br_gap_mbb=15.182181 mean_br_gap_mbb=7.958285 unit=chips/game measurement_iteration=200000 sample_count=0 metrics_available=1 br_estimator=confidence-guided
+STRATEGY REPORT variant=holdem rows=12/12 ev=frozen-policy-conditional samples=8
+tree_step node=0 id=bettor actor=P2 branches=CALL/CHECK->3|RAISE 10.00->1
+tree_step node=1 id=caller actor=P1 branches=FOLD->2|CALL/CHECK->3
+step node=0 actor=P2 hand=8h9h pot=10.00 to_call=0.00 actions=check|bet
+step node=1 actor=P1 hand=QdKd pot=20.00 to_call=10.00 actions=fold|call
+8h9h	0	P2	check=85.3%,bet=14.7%	check=pending,bet=pending	4c7d2hKsAs
+5d6d	0	P2	check=81.4%,bet=18.6%	check=pending,bet=pending	4c7d2hKsAs
+QdKd	1	P1	fold=34.2%,call=65.8%	fold=pending,call=pending	4c7d2hKsAs
+5h6h	0	P2	check=87.9%,bet=12.1%	check=pending,bet=pending	4c7d2hKsAs
+QhKh	1	P1	fold=47.0%,call=53.0%	fold=pending,call=pending	4c7d2hKsAs
+QcKc	1	P1	fold=69.3%,call=30.7%	fold=pending,call=pending	4c7d2hKsAs
+AdAh	0	P2	check=0.0%,bet=100.0%	check=pending,bet=pending	4c7d2hKsAs
+5s6s	0	P2	check=54.8%,bet=45.2%	check=pending,bet=pending	4c7d2hKsAs
+8d9d	0	P2	check=52.1%,bet=47.9%	check=pending,bet=pending	4c7d2hKsAs
+5c6c	0	P2	check=88.6%,bet=11.4%	check=pending,bet=pending	4c7d2hKsAs
+AcAh	0	P2	check=0.0%,bet=100.0%	check=pending,bet=pending	4c7d2hKsAs
+AcAd	0	P2	check=0.0%,bet=100.0%	check=pending,bet=pending	4c7d2hKsAs
