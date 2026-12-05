@@ -48,6 +48,7 @@ on, the method, and the scripts and tests that produce the evidence.
 | --- | --- | --- |
 | [EV-001](claims/EV-001.md) | A bad price for the opponent makes a bet profitable | counter-example |
 | [EV-002](claims/EV-002.md) | Protection bets are profitable | counter-example |
+| [EV-003](claims/EV-003.md) | A bet is pointless if the opponent can call profitably | counter-example |
 | [EQ-001](claims/EQ-001.md) | Equity determines playability | open |
 | [GTO-001](claims/GTO-001.md) | GTO maximises winnings | conditional |
 | [GTO-002](claims/GTO-002.md) | Solver outputs apply to real opponents | conditional |
@@ -79,7 +80,7 @@ python examples/kuhn_gto_vs_best_response.py
 
 | module | used by | what it does |
 | --- | --- | --- |
-| `ev` | EV-001, EV-002 | EV of check vs bet against an explicit range and response |
+| `ev` | EV-001, EV-002, EV-003 | EV of check vs bet against an explicit range and response; exact value-bet vs call gains |
 | `kuhn` | GTO-001, GTO-003, EXP-001, COMPLEX-001 | Kuhn poker: exact values, best responses, exploitability, the equilibrium family |
 | `cfr` | benchmark | vanilla CFR (Zinkevich et al., 2007) with exploitability tracking |
 | `river` | GTO-002 | polarised bettor vs bluff-catcher, sensitivity to the real bluff share |

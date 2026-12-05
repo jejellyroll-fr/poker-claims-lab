@@ -9,6 +9,7 @@ CLAIMS = load_claims(ROOT / "claims")
 EXPECTED = {
     "EV-001": "counterexample",
     "EV-002": "counterexample",
+    "EV-003": "counterexample",
     "EQ-001": "open",
     "GTO-001": "conditional",
     "GTO-002": "conditional",
