@@ -104,3 +104,50 @@ def test_example_numbers():
 def test_invalid_inputs(call):
     with pytest.raises(ValueError):
         call()
+
+
+# --- STAT-004: signed EV contributions ----------------------------------------
+
+from poker_claims_lab.spots import band_verdict, cluster_bootstrap_top_share, signed_report, toy_records  # noqa: E402
+
+
+def test_signed_report_synthetic_cases():
+    equal = signed_report([1.0] * 10)
+    assert equal["top_share_positive"] == pytest.approx(0.2) and equal["top_share_negative"] is None
+    concentrated = signed_report([40, 40] + [2.5] * 8)
+    assert concentrated["top_share_positive"] == pytest.approx(0.8)
+    signed = signed_report([5, 3, 2, 0, 0, 0, 0, 0, -1, -4])
+    assert (signed["net"], signed["positive_total"], signed["negative_total"]) == (5, 10, 5)
+    assert signed["top_share_positive"] == pytest.approx(0.8) and signed["top_share_negative"] == pytest.approx(1.0)
+    assert signed["naive_signed_top_share"] == pytest.approx(1.6)  # over 100 %: why it is not used
+    zero = signed_report([3, 2, 0, 0, 0, 0, 0, 0, -2, -3])
+    assert zero["net"] == 0 and zero["naive_signed_top_share"] is None  # zero denominator
+    assert zero["top_share_positive"] == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("low, high, verdict", [
+    (0.72, 0.88, "consistent"), (0.70, 0.90, "consistent"), (0.53, 0.73, "inconclusive"),
+    (0.40, 0.69, "outside"), (0.91, 0.99, "outside"), (0.60, 0.95, "inconclusive"),
+])
+def test_band_verdict(low, high, verdict):
+    assert band_verdict(low, high, (0.70, 0.90)) == verdict
+
+
+def test_cluster_bootstrap_is_reproducible_and_matches_the_sheet():
+    records = toy_records([0.4, 0.3] + [0.05] * 8, clusters=1000, seed=1)
+    est, lo, hi = cluster_bootstrap_top_share(records, resamples=500, seed=1)
+    assert (est, lo, hi) == cluster_bootstrap_top_share(records, resamples=500, seed=1)
+    assert [round(x, 2) for x in (est, lo, hi)] == [0.62, 0.53, 0.73]
+    assert lo <= 0.7 / 1.1 <= hi  # the true share is inside this draw's interval
+    assert band_verdict(lo, hi) == "inconclusive"
+    coarse = [(c, f"P{(int(s[1:]) - 1) % 5 + 1}", v) for c, s, v in records]
+    assert round(cluster_bootstrap_top_share(coarse, resamples=500, seed=1)[0], 2) == 0.42
+
+
+def test_cluster_bootstrap_rejects_bad_input():
+    with pytest.raises(ValueError):
+        cluster_bootstrap_top_share([(1, "S1", 1.0)], resamples=50)
+    with pytest.raises(ValueError):
+        cluster_bootstrap_top_share([(1, "S1", 1.0), (2, "S1", 1.0)], resamples=5)
+    with pytest.raises(ValueError):
+        band_verdict(0.5, 0.4)
