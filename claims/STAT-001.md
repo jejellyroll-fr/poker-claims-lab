@@ -1,3 +1,4 @@
+<!--
 +++
 id = "STAT-001"
 title = "Pareto concentration of profits shows skill"
@@ -13,6 +14,40 @@ method = "Simulate zero-skill populations to get the null distribution; planned:
 evidence = ["examples/zero_skill_pareto.py", "tests/test_models.py"]
 references = ["vanloon2015"]
 +++
+-->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<div align="center">
+
+# STAT-001 · Pareto concentration of profits shows skill
+
+<img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md)
+
+</div>
+
+> 💬 **Claim under test**
+>
+> *About 20 % of players earn about 80 % of poker profits, and this concentration reflects skill.*
+
+**Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
+
+| | |
+| :-- | :-- |
+| 🎯 **Scope** | Populations of online cash-game players. |
+| 🧪 **Method** | Simulate zero-skill populations to get the null distribution; planned: measure concentration and persistence in real data. |
+| 📂 **Evidence** | [`examples/zero_skill_pareto.py`](../examples/zero_skill_pareto.py) · [`tests/test_models.py`](../tests/test_models.py) |
+| 📚 **References** | [Potter van Loon et al. (2015)](https://doi.org/10.1371/journal.pone.0115479) |
+
+<details>
+<summary>📌 <b>Assumptions the verdict depends on</b> (2)</summary>
+
+1. Per-player totals are approximately normal (central limit theorem), sd 100 bb/100.
+2. Simulated players are independent; rake is ignored.
+
+</details>
+
+<!-- END GENERATED HEADER -->
 
 ## Claim
 

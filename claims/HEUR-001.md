@@ -1,3 +1,4 @@
+<!--
 +++
 id = "HEUR-001"
 title = "Heuristics generalise across spots"
@@ -16,6 +17,43 @@ method = "Pre-registered non-inferiority test of the degradation (hold-out minus
 evidence = ["examples/heur001_noninferiority.py", "tests/test_noninferiority.py"]
 references = []
 +++
+-->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<div align="center">
+
+# HEUR-001 · Heuristics generalise across spots
+
+<img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md)
+
+</div>
+
+> 💬 **Claim under test**
+>
+> *A heuristic that works in the spots where it was designed (e.g. 'c-bet small on dry boards') works about as well in other spots.*
+
+**Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
+
+| | |
+| :-- | :-- |
+| 🎯 **Scope** | Postflop heuristics in NLHE, judged by EV loss per decision against a stated baseline policy. |
+| 🧪 **Method** | Pre-registered non-inferiority test of the degradation (hold-out minus development loss) against a margin delta, plus an absolute-loss ceiling; outcome classes supported within margin / fails / inconclusive. Illustrated on seeded synthetic losses; to be run on solved spots. |
+| 📂 **Evidence** | [`examples/heur001_noninferiority.py`](../examples/heur001_noninferiority.py) · [`tests/test_noninferiority.py`](../tests/test_noninferiority.py) |
+| 📚 **References** | — |
+
+<details>
+<summary>📌 <b>Assumptions the verdict depends on</b> (5)</summary>
+
+1. A heuristic is a rule mapping observable features (board, position, stacks) to an action or frequency.
+2. Its quality is its EV loss per decision against a pre-registered baseline policy (an equilibrium approximation or an exploitative reference), in bb per decision.
+3. 'Works about as well' means: the hold-out loss exceeds the development loss by less than a pre-registered margin delta, AND the hold-out loss stays below a pre-registered absolute ceiling.
+4. Development and hold-out spots are disjoint and split by a variable the heuristic does not use; nothing from the hold-out set is used to design the heuristic.
+5. Confidence bounds use the normal approximation, at the level of the independent unit (decision, hand or board cluster), with a Bonferroni correction when several heuristics or subgroups are tested.
+
+</details>
+
+<!-- END GENERATED HEADER -->
 
 ## Claim
 

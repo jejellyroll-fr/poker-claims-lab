@@ -1,4 +1,4 @@
-"""Command line: ``python -m poker_claims_lab list|check``."""
+"""Command line: ``python -m poker_claims_lab list|check|render``."""
 
 from __future__ import annotations
 
@@ -32,16 +32,31 @@ def _cmd_check() -> int:
         for problem in validate(claim, root):
             print(f"{claim.id}: {problem}", file=sys.stderr)
             failed = True
+    from .render import stale_sheets
+
+    for path in stale_sheets(root / "claims"):
+        print(f"{path.name}: header out of date, run `python -m poker_claims_lab render`", file=sys.stderr)
+        failed = True
     if not failed:
         print(f"{len(claims)} claim sheets valid")
     return 1 if failed else 0
 
 
+def _cmd_render() -> int:
+    from .render import render_all
+
+    changed = render_all(repo_root() / "claims")
+    for path in changed:
+        print(f"rendered {path.name}")
+    print(f"{len(changed)} sheet(s) updated")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="poker_claims_lab")
-    parser.add_argument("command", choices=["list", "check"])
+    parser.add_argument("command", choices=["list", "check", "render"])
     args = parser.parse_args(argv)
-    return _cmd_list() if args.command == "list" else _cmd_check()
+    return {"list": _cmd_list, "check": _cmd_check, "render": _cmd_render}[args.command]()
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+<!--
 +++
 id = "STAT-005"
 title = "The most common spots hold most of the recoverable EV and should be studied first"
@@ -16,6 +17,43 @@ method = "Exact arithmetic on a two-spot counter-example (frequency versus impac
 evidence = ["examples/stat005_spot_priority.py", "tests/test_spots.py"]
 references = []
 +++
+-->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<div align="center">
+
+# STAT-005 · The most common spots hold most of the recoverable EV and should be studied first
+
+<img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md)
+
+</div>
+
+> 💬 **Claim under test**
+>
+> *About 20 % of spots account for about 80 % of a player's recoverable EV loss, and the most common spots should be studied first.*
+
+**Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
+
+| | |
+| :-- | :-- |
+| 🎯 **Scope** | NLHE cash games; one player's decisions grouped into a mutually exclusive spot taxonomy; EV loss against a stated reference policy. |
+| 🧪 **Method** | Exact arithmetic on a two-spot counter-example (frequency versus impact rank), a priority score under stated learning assumptions, concentration curves on synthetic strata, and a seeded simulation of how estimation noise inflates concentration. Empirical part: planned pre-registered study on hand histories. |
+| 📂 **Evidence** | [`examples/stat005_spot_priority.py`](../examples/stat005_spot_priority.py) · [`tests/test_spots.py`](../tests/test_spots.py) |
+| 📚 **References** | — |
+
+<details>
+<summary>📌 <b>Assumptions the verdict depends on</b> (5)</summary>
+
+1. Spots form a mutually exclusive taxonomy (position, street, pot type, stack depth, action history); each decision belongs to exactly one spot.
+2. EV loss per decision is measured against a stated reference policy (an equilibrium approximation or an opponent model), as a local regret with the rest of the strategy held fixed; upstream and downstream gains are not summed.
+3. Impact = frequency per 100 hands x average loss per occurrence, in bb/100.
+4. Recoverable fraction and study hours are assumptions about learning, not measurements; they are reported separately from the EV estimate.
+5. The counter-example and the toy strata are synthetic numbers chosen for illustration.
+
+</details>
+
+<!-- END GENERATED HEADER -->
 
 ## Claim
 

@@ -1,3 +1,4 @@
+<!--
 +++
 id = "STAT-004"
 title = "About 20 % of spots generate about 80 % of expected value"
@@ -18,6 +19,45 @@ method = "Pre-registered concentration curve of per-spot EV contributions, posit
 evidence = ["examples/stat004_spot_ev_concentration.py", "tests/test_spots.py"]
 references = []
 +++
+-->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<div align="center">
+
+# STAT-004 · About 20 % of spots generate about 80 % of expected value
+
+<img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md)
+
+</div>
+
+> 💬 **Claim under test**
+>
+> *Approximately 20 % of decision situations (spots) generate approximately 80 % of a player's expected value.*
+
+**Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
+
+| | |
+| :-- | :-- |
+| 🎯 **Scope** | NLHE cash games, by stake, format and population; one player's (or a population's) decisions grouped into a mutually exclusive spot taxonomy. |
+| 🧪 **Method** | Pre-registered concentration curve of per-spot EV contributions, positive and negative parts separately, with a cluster bootstrap interval for the top-20 % share compared with a pre-registered band; sensitivity to granularity and stakes; validation on a disjoint sample. Checked first on synthetic equal, concentrated, signed and zero-total cases. |
+| 📂 **Evidence** | [`examples/stat004_spot_ev_concentration.py`](../examples/stat004_spot_ev_concentration.py) · [`tests/test_spots.py`](../tests/test_spots.py) |
+| 📚 **References** | — |
+
+<details>
+<summary>📌 <b>Assumptions the verdict depends on</b> (7)</summary>
+
+1. Spots form a mutually exclusive taxonomy with a fixed observation unit (one decision); no decision and no EV is counted in two spots or on two streets.
+2. The EV measured is the expected net contribution of each decision under a stated policy or model, relative to an explicit baseline, in bb/100. It is neither realised profit nor avoidable EV loss (STAT-005).
+3. Per-spot contribution = occurrence rate x conditional expected contribution, with the same denominator (per 100 hands) for every spot.
+4. Contributions are signed. Positive and negative parts are reported separately, each with its own denominator; a share of a signed net total is not used.
+5. What counts as 'approximately 80 %' is a band fixed before the data is seen (the example uses 70-90 %, an illustration).
+6. Uncertainty is estimated by resampling the independent unit (hand, session or player), not individual decisions.
+7. The synthetic cases are illustrations, not measurements of real players.
+
+</details>
+
+<!-- END GENERATED HEADER -->
 
 ## Claim
 

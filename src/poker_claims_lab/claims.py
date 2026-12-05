@@ -4,6 +4,11 @@ A claim sheet is a Markdown file in ``claims/`` that starts with a TOML
 front-matter block delimited by ``+++`` lines. The front matter holds the
 machine-checkable part of the sheet (status, assumptions, evidence...); the
 Markdown body holds the argument itself.
+
+The front matter may be wrapped in an HTML comment (a ``<!--`` line before
+the first ``+++`` and a ``-->`` line after the second), so that GitHub does
+not display it as raw text. ``python -m poker_claims_lab render`` then turns
+it into a readable header (see ``render.py``).
 """
 
 from __future__ import annotations
@@ -66,17 +71,32 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def front_matter_bounds(lines: list[str], where: str = "") -> tuple[int, int, int]:
+    """Indices of the opening ``+++``, the closing ``+++`` and the first body line."""
+    commented = bool(lines) and lines[0].strip() == "<!--"
+    start = 1 if commented else 0
+    if len(lines) <= start or lines[start].strip() != "+++":
+        raise ClaimFormatError(f"{where}missing opening '+++' front-matter line")
+    try:
+        end = next(i for i in range(start + 1, len(lines)) if lines[i].strip() == "+++")
+    except StopIteration:
+        raise ClaimFormatError(f"{where}missing closing '+++' front-matter line") from None
+    body_start = end + 1
+    if commented:
+        if len(lines) <= body_start or lines[body_start].strip() != "-->":
+            raise ClaimFormatError(f"{where}front matter opened with '<!--' must close with '-->' after '+++'")
+        body_start += 1
+    if any("-->" in line for line in lines[start:end]):
+        raise ClaimFormatError(f"{where}front matter must not contain '-->'")
+    return start, end, body_start
+
+
 def parse_claim(text: str, path: Path | None = None) -> Claim:
     where = f"{path}: " if path else ""
     lines = text.splitlines()
-    if not lines or lines[0].strip() != "+++":
-        raise ClaimFormatError(f"{where}missing opening '+++' front-matter line")
+    start, end, body_start = front_matter_bounds(lines, where)
     try:
-        end = next(i for i in range(1, len(lines)) if lines[i].strip() == "+++")
-    except StopIteration:
-        raise ClaimFormatError(f"{where}missing closing '+++' front-matter line") from None
-    try:
-        meta = tomllib.loads("\n".join(lines[1:end]))
+        meta = tomllib.loads("\n".join(lines[start + 1 : end]))
     except tomllib.TOMLDecodeError as exc:
         raise ClaimFormatError(f"{where}invalid TOML front matter: {exc}") from exc
     missing = [name for name in REQUIRED_FIELDS if name not in meta]
@@ -85,7 +105,7 @@ def parse_claim(text: str, path: Path | None = None) -> Claim:
     unknown = sorted(set(meta) - set(REQUIRED_FIELDS))
     if unknown:
         raise ClaimFormatError(f"{where}unknown fields: {', '.join(unknown)}")
-    body = "\n".join(lines[end + 1 :]).strip()
+    body = "\n".join(lines[body_start:]).strip()
     return Claim(**meta, body=body, path=path)
 
 

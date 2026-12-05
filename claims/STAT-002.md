@@ -1,3 +1,4 @@
+<!--
 +++
 id = "STAT-002"
 title = "A few thousand hands reveal your true winrate"
@@ -14,6 +15,41 @@ method = "Closed-form confidence interval half-width: z * sd / sqrt(hands / 100)
 evidence = ["examples/variance_long_run.py", "tests/test_models.py"]
 references = []
 +++
+-->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<div align="center">
+
+# STAT-002 · A few thousand hands reveal your true winrate
+
+<img alt="verdict: Conditional" src="https://img.shields.io/badge/verdict-Conditional-bf8700?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md)
+
+</div>
+
+> 💬 **Claim under test**
+>
+> *After a few thousand (or tens of thousands of) hands, your results show your true winrate.*
+
+**Verdict:** 🟠 **Conditional**. Holds only under the assumptions listed in the sheet. **Review:** unreviewed, not yet checked by a second contributor.
+
+| | |
+| :-- | :-- |
+| 🎯 **Scope** | Cash games; NLHE with an illustrative standard deviation of 100 bb/100. |
+| 🧪 **Method** | Closed-form confidence interval half-width: z * sd / sqrt(hands / 100). |
+| 📂 **Evidence** | [`examples/variance_long_run.py`](../examples/variance_long_run.py) · [`tests/test_models.py`](../tests/test_models.py) |
+| 📚 **References** | — |
+
+<details>
+<summary>📌 <b>Assumptions the verdict depends on</b> (3)</summary>
+
+1. Hands are independent with a fixed true winrate (real winrates drift).
+2. Normal approximation for the total over many hands.
+3. Standard deviation 100 bb/100; the formula takes any value.
+
+</details>
+
+<!-- END GENERATED HEADER -->
 
 ## Claim
 

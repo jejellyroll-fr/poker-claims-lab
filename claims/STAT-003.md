@@ -1,3 +1,4 @@
+<!--
 +++
 id = "STAT-003"
 title = "Variance disappears in the long run"
@@ -13,6 +14,40 @@ method = "Closed-form spread of the total result and probability of being far be
 evidence = ["examples/variance_long_run.py", "tests/test_models.py"]
 references = []
 +++
+-->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<div align="center">
+
+# STAT-003 · Variance disappears in the long run
+
+<img alt="verdict: Counter-example" src="https://img.shields.io/badge/verdict-Counter--example-cf222e?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md)
+
+</div>
+
+> 💬 **Claim under test**
+>
+> *In the long run, variance disappears and results converge to expectation.*
+
+**Verdict:** 🔴 **Counter-example**. A reproducible counter-example refutes the claim as stated. **Review:** unreviewed, not yet checked by a second contributor.
+
+| | |
+| :-- | :-- |
+| 🎯 **Scope** | Cash games, total results of one player. |
+| 🧪 **Method** | Closed-form spread of the total result and probability of being far below expectation as the sample grows. |
+| 📂 **Evidence** | [`examples/variance_long_run.py`](../examples/variance_long_run.py) · [`tests/test_models.py`](../tests/test_models.py) |
+| 📚 **References** | — |
+
+<details>
+<summary>📌 <b>Assumptions the verdict depends on</b> (2)</summary>
+
+1. Hands are independent with a fixed true winrate of 2 bb/100 and sd 100 bb/100.
+2. Normal approximation for the total over many hands.
+
+</details>
+
+<!-- END GENERATED HEADER -->
 
 ## Claim
 
