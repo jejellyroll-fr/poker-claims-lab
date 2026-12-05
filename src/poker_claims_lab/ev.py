@@ -76,6 +76,57 @@ def villain_call_price(pot: float, bet: float) -> float:
     return required_equity(pot + bet, bet)
 
 
+# --- Value bet against a single calling hand (EV-003) -----------------------
+#
+# Terminal heads-up model: hero has equity ``e`` against villain's hand, the
+# pot is ``pot``, hero may check (the hand is checked down) or bet ``bet``,
+# and villain then folds or calls (no raise, no later betting, no rake).
+# EVs are measured from the decision point. These functions accept
+# ``fractions.Fraction`` as well as floats, so examples and tests can use
+# exact arithmetic.
+
+
+def ev_check_showdown(equity, pot):
+    """Hero's EV of checking down: ``e * pot``."""
+    _check_probability(equity=equity)
+    _check_positive(pot=pot)
+    return equity * pot
+
+
+def ev_bet_called(equity, pot, bet):
+    """Hero's EV of betting when villain calls: ``e * (pot + 2 bet) - bet``."""
+    _check_probability(equity=equity)
+    _check_positive(pot=pot, bet=bet)
+    return equity * (pot + 2 * bet) - bet
+
+
+def villain_call_gain(equity, pot, bet):
+    """Villain's EV of calling minus folding: ``(1 - e) (pot + 2 bet) - bet``.
+
+    ``equity`` is hero's; villain wins the rest. Folding is worth 0 to villain
+    from the decision point.
+    """
+    _check_probability(equity=equity)
+    _check_positive(pot=pot, bet=bet)
+    return (1 - equity) * (pot + 2 * bet) - bet
+
+
+def value_bet_gain(equity, pot, bet):
+    """Hero's EV of bet-and-called minus check: ``(2 e - 1) bet``."""
+    return ev_bet_called(equity, pot, bet) - ev_check_showdown(equity, pot)
+
+
+def mutual_profit_interval(pot, bet):
+    """Hero equities for which the bet beats checking AND the call beats folding.
+
+    Returns the open interval ``(1/2, (pot + bet) / (pot + 2 bet))``. It is
+    never empty when ``pot > 0``; at either end one of the two gains is 0.
+    """
+    _check_positive(pot=pot, bet=bet)
+    half = (pot + bet) / (2 * (pot + bet))  # 1/2 in the inputs' own number type
+    return (half, (pot + bet) / (pot + 2 * bet))
+
+
 def _normalised(villain_range: Iterable[Holding]) -> list[tuple[float, Holding]]:
     parts = list(villain_range)
     if not parts:
