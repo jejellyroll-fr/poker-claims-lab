@@ -17,6 +17,10 @@ French index) is generated too.
 ``python -m poker_claims_lab check`` fails if one is out of date, if an
 English sheet has no French version, or if an English sheet changed since
 its translation (its fingerprint no longer matches ``source``).
+
+The glossaries (``docs/GLOSSARY.md``, ``docs/GLOSSAIRE.md``) end with a
+generated table of the sheets that link to each notion; ``render`` keeps it
+up to date too (see ``glossary.py``).
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
 
+from .glossary import GLOSSARY, strip_glossary_links
 from .claims import STATUSES, Claim, ClaimFormatError, front_matter_bounds, load_claims, parse_claim, repo_root
 
 BEGIN = "<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->"
@@ -75,6 +80,7 @@ TEXT = {
         "none": "none yet",
         "assumptions": "Assumptions the verdict depends on",
         "other": "🇫🇷 Version française",
+        "glossary": "📘 glossary",
     },
     "fr": {
         "status": {
@@ -112,6 +118,7 @@ TEXT = {
         "none": "aucune pour l'instant",
         "assumptions": "Hypothèses dont dépend le verdict",
         "other": "🇬🇧 English version",
+        "glossary": "📘 glossaire",
     },
 }
 
@@ -186,6 +193,7 @@ def fingerprint(english_text: str) -> str:
     The generated header is left out, so re-rendering does not change it.
     """
     front, body = _split(english_text)
+    body = strip_glossary_links(body)  # adding a glossary link needs no new translation
     return hashlib.sha256(("\n".join(front) + "\n" + body).encode("utf-8")).hexdigest()[:12]
 
 
@@ -221,7 +229,7 @@ def render_header(claim: Claim, refs: dict[str, tuple[str, str]], lang: str = "e
     references = " · ".join(f"[{refs[r][0]}]({refs[r][1]})" if r in refs else f"`{r}`" for r in claim.references) or "—"
     assumptions = "\n".join(f"{i}. {a}" for i, a in enumerate(src.assumptions, 1))
     back = "../README.md#the-corpus" if lang == "en" else "README.md"
-    links = f"[{t['back']}]({back}) · [{t['protocol']}]({up}docs/PROTOCOL.md)"
+    links = f"[{t['back']}]({back}) · [{t['protocol']}]({up}docs/PROTOCOL.md) · [{t['glossary']}]({up}{GLOSSARY[lang]})"
     if has_other:
         links += f" · [{t['other']}]({'fr/' if lang == 'en' else '../'}{claim.id}.md)"
     return "\n".join(
@@ -306,7 +314,7 @@ def render_french_index(claims: list[Claim], translations: dict[str, Translation
             "",
             "# poker-claims-lab · fiches en français",
             "",
-            "**Des affirmations aux preuves.** [🇬🇧 English version](../../README.md#the-corpus)",
+            "**Des affirmations aux preuves.** [🇬🇧 English version](../../README.md#the-corpus) · [📘 glossaire des notions mathématiques](../../docs/GLOSSAIRE.md)",
             "",
             "</div>",
             "",
@@ -392,7 +400,34 @@ def expected_files(root: Path | None = None) -> dict[Path, str]:
         out[claim.path] = render_sheet(claim.path.read_text(encoding="utf-8"), refs, claim.path, cid in translations)
     if translations:
         out[fdir / "README.md"] = render_french_index(list(claims.values()), translations)
+    for lang, rel in GLOSSARY.items():
+        path = root / rel
+        if path.exists():
+            folder = fdir if lang == "fr" else cdir
+            sheets = {p.stem: t for p, t in out.items() if p.parent == folder and p.name != "README.md"}
+            out[path] = render_glossary_usage(path.read_text(encoding="utf-8"), sheets, lang)
     return out
+
+
+USAGE_BEGIN = "<!-- BEGIN GENERATED USAGE -->"
+USAGE_END = "<!-- END GENERATED USAGE -->"
+
+
+def render_glossary_usage(glossary: str, sheets: dict[str, str], lang: str) -> str:
+    """Rewrite the table, at the end of a glossary, of the sheets linking to each notion."""
+    if USAGE_BEGIN not in glossary or USAGE_END not in glossary:
+        raise ClaimFormatError(f"{GLOSSARY[lang]}: missing {USAGE_BEGIN} / {USAGE_END}")
+    name = Path(GLOSSARY[lang]).name
+    folder = "../claims/" if lang == "en" else "../claims/fr/"
+    titles = dict(re.findall(r'<a id="([a-z0-9-]+)"></a>\n### (.+)', glossary))
+    head = "| notion | sheets |" if lang == "en" else "| notion | fiches |"
+    rows = [head, "| --- | --- |"]
+    for anchor in titles:
+        users = sorted(i for i, text in sheets.items() if f"{name}#{anchor})" in text)
+        cell = " · ".join(f"[{i}]({folder}{i}.md)" for i in users) or "—"
+        rows.append(f"| [{titles[anchor]}](#{anchor}) | {cell} |")
+    start = glossary.index(USAGE_BEGIN) + len(USAGE_BEGIN)
+    return glossary[:start] + "\n" + "\n".join(rows) + "\n" + glossary[glossary.index(USAGE_END):]
 
 
 def translation_problems(root: Path | None = None) -> list[str]:

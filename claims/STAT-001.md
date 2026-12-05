@@ -22,7 +22,7 @@ references = ["vanloon2015"]
 
 <img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
-[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [🇫🇷 Version française](fr/STAT-001.md)
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/STAT-001.md)
 
 </div>
 
@@ -64,18 +64,18 @@ references = ["vanloon2015"]
 
 | word | meaning, in plain terms |
 | --- | --- |
-| **80/20 rule** (Pareto) | the idea that a small share of people collect most of a total |
+| **[80/20](../docs/GLOSSARY.md#pareto) rule** (Pareto) | the idea that a small share of people collect most of a total |
 | **profits** | here, the sum of the results of all players who finished ahead; losers' results are not counted |
 | **zero skill** | every player's true winrate is exactly 0: results differ only by luck |
-| **bb/100** | big blinds won per 100 hands, the usual winrate unit |
-| **standard deviation** (sd) | the typical size of a result's random swing; about 100 bb/100 in no-limit hold'em |
-| **persistence** | the correlation between the same players' results in two separate periods. 0 = no link, 1 = identical ranking |
-| **correlation** $r$ | a number from −1 to 1 measuring how two lists move together |
+| [**bb/100**](../docs/GLOSSARY.md#winrate) | big blinds won per 100 hands, the usual winrate unit |
+| [**standard deviation**](../docs/GLOSSARY.md#standard-deviation) (sd) | the typical size of a result's random swing; about 100 bb/100 in no-limit hold'em |
+| [**persistence**](../docs/GLOSSARY.md#persistence) | the correlation between the same players' results in two separate periods. 0 = no link, 1 = identical ranking |
+| [**correlation**](../docs/GLOSSARY.md#correlation) $r$ | a number from −1 to 1 measuring how two lists move together |
 
 ## 🧮 The maths
 
 **Concentration under pure luck.** With zero skill, a player's result after
-many hands is approximately normal with mean 0 and some spread $\sigma$
+many hands is [approximately normal](../docs/GLOSSARY.md#normal-distribution) with mean 0 and some spread $\sigma$
 (the same for everyone). Let $z_{0.8} \approx 0.8416$ be the point above
 which the top 20 % of a standard normal lies. The top 20 % then take this
 share of all profits:
@@ -86,10 +86,10 @@ share of all profits:
 ```
 
 $\sigma$ cancels out: the 70 % does not depend on the number of hands, the
-stakes or the variance. **Any** zero-skill population shows it.
+stakes or the [variance](../docs/GLOSSARY.md#variance). **Any** zero-skill population shows it.
 
 **Persistence.** If a player's observed winrate is their true winrate plus
-independent noise, the correlation between two periods is
+[independent](../docs/GLOSSARY.md#independence) noise, the correlation between two periods is
 
 ```math
 r = \frac{\operatorname{Var}(\text{true winrates})}{\operatorname{Var}(\text{true winrates}) + \operatorname{Var}(\text{noise})}.

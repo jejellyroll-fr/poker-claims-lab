@@ -22,7 +22,7 @@ assumptions = [
 
 <img alt="verdict: Ouvert" src="https://img.shields.io/badge/verdict-Ouvert-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
-[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [🇬🇧 English version](../STAT-005.md)
+[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../STAT-005.md)
 
 </div>
 
@@ -56,14 +56,14 @@ assumptions = [
 
 > [!TIP]
 > L'hypothèse a deux parties : *environ 20 % des spots représentent
-> environ 80 % de la perte d'EV récupérable d'un joueur* (un énoncé sur de
+> environ 80 % de la perte d'[EV](../../docs/GLOSSAIRE.md#expected-value) récupérable d'un joueur* (un énoncé sur de
 > vrais joueurs), et *il faut donc étudier d'abord les spots les plus
 > fréquents* (une règle pour choisir quoi étudier). La seconde partie
 > tombe par la seule arithmétique : un spot vu **40 fois plus souvent**
 > peut coûter **deux fois moins**. Et « quoi étudier d'abord » dépend
 > aussi de la part d'une perte qu'on peut récupérer et du temps que cela
 > prend, ce que les données d'EV ne mesurent pas. La partie empirique
-> 80/20 reste **ouverte** : pas encore de données réelles. À ne pas
+> [80/20](../../docs/GLOSSAIRE.md#pareto) reste **ouverte** : pas encore de données réelles. À ne pas
 > confondre avec [STAT-001](STAT-001.md), qui porte sur les profits entre
 > **joueurs**.
 
@@ -74,11 +74,11 @@ assumptions = [
 | **spot** | un type de décision, par exemple « big blind face à un open du bouton, 100 bb de profondeur » |
 | **fréquence** $f$ | à quelle fréquence le spot se présente, pour 100 mains |
 | **perte par occurrence** $\ell$ | l'EV abandonnée en moyenne à chaque fois, en bb, par rapport à une stratégie de référence |
-| **impact** | fréquence × perte par occurrence, en bb/100 : le seul de ces nombres qu'on peut comparer et additionner d'un spot à l'autre |
+| **impact** | fréquence × perte par occurrence, en [bb/100](../../docs/GLOSSAIRE.md#winrate) : le seul de ces nombres qu'on peut comparer et additionner d'un spot à l'autre |
 | **part récupérable** $r$ | la partie de la perte qu'un joueur corrigerait réellement en étudiant (une hypothèse) |
 | **heures d'étude** $h$ | le temps nécessaire pour la corriger (une hypothèse) |
 | **strate** | un groupe de spots traité comme un seul dans l'analyse |
-| **courbe de concentration** | la part de la perte totale portée par les x % de strates du haut, classées par impact |
+| [**courbe de concentration**](../../docs/GLOSSAIRE.md#concentration-curve) | la part de la perte totale portée par les x % de strates du haut, classées par impact |
 
 ## 🧮 Les maths
 
@@ -112,7 +112,7 @@ avant de voir les données.
 <summary>🔎 Pourquoi le bruit gonfle la concentration</summary>
 
 Prenons $n$ strates de **même** impact réel $\mu$, donc $C(0.2) = 0.2$
-exactement. Chacune est estimée avec un bruit indépendant :
+exactement. Chacune est estimée avec un bruit [indépendant](../../docs/GLOSSAIRE.md#independence) :
 $\hat I_k = \mu + \varepsilon_k$, avec des erreurs de moyenne nulle.
 Classer par $\hat I$ met en tête les strates dont l'$\varepsilon$ s'est
 trouvé le plus grand, donc la moyenne du cinquième du haut des $\hat I$
@@ -216,10 +216,10 @@ xychart-beta
     bar [43, 28, 21, 20]
 ```
 
-Une vraie étude doit préenregistrer comment elle traite les strates
+Une vraie étude doit [préenregistrer](../../docs/GLOSSAIRE.md#pre-registration) comment elle traite les strates
 clairsemées (par exemple en regroupant celles qui ont trop peu de
 décisions, `pool_sparse`), les totaux nuls (aucune concentration ne peut
-être calculée) et les décisions corrélées (erreurs types par main ou par
+être calculée) et les décisions [corrélées](../../docs/GLOSSAIRE.md#correlation) ([erreurs types](../../docs/GLOSSAIRE.md#standard-error) par main ou par
 session, comme dans [HEUR-001](HEUR-001.md)).
 
 ### Comment la partie empirique serait testée
@@ -227,10 +227,10 @@ session, comme dans [HEUR-001](HEUR-001.md)).
 1. Préenregistrer la taxonomie des spots, la politique de référence, la
    mesure de perte et le regroupement
    ([PROTOCOL](../../docs/PROTOCOL.md), section 4, en anglais).
-2. Sur un échantillon de développement, estimer la fréquence et la perte
+2. Sur un [échantillon](../../docs/GLOSSAIRE.md#sample) de développement, estimer la fréquence et la perte
    conditionnelle par spot avec des intervalles ; regrouper les spots
    clairsemés selon la règle préenregistrée.
-3. Sur un échantillon de test disjoint, présenter la courbe de
+3. Sur un [échantillon de test](../../docs/GLOSSAIRE.md#hold-out) disjoint, présenter la courbe de
    concentration de la perte positive avec des intervalles, et sa
    sensibilité à la politique de référence, à la population et au
    regroupement.

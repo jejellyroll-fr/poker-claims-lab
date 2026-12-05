@@ -25,7 +25,7 @@ references = []
 
 <img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
-[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [🇫🇷 Version française](fr/HEUR-001.md)
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/HEUR-001.md)
 
 </div>
 
@@ -60,10 +60,10 @@ references = []
 > [!TIP]
 > The hypothesis: *a simple rule that works on the spots used to design it
 > works about as well on new spots*. For example "on dry boards, c-bet
-> small at high frequency", designed from a sample of solved spots and
+> small at high frequency", designed from a [sample](../docs/GLOSSARY.md#sample) of solved spots and
 > then applied everywhere. Testing it properly needs more than "the
 > difference is not significant", which a small study almost always
-> finds. This sheet defines the test (a **non-inferiority** test with a
+> finds. This sheet defines the test (a [**non-inferiority**](../docs/GLOSSARY.md#non-inferiority) test with a
 > margin fixed in advance), shows on synthetic data what each outcome
 > looks like, and stays **open** until a real rule is tested.
 
@@ -72,15 +72,15 @@ references = []
 | word | meaning, in plain terms |
 | --- | --- |
 | **heuristic** | a simple rule of thumb that replaces a full solution |
-| **EV loss** | how many big blinds per decision the rule gives up compared with a reference strategy (the **baseline**) |
+| **[EV](../docs/GLOSSARY.md#expected-value) loss** | how many big blinds per decision the rule gives up compared with a reference strategy (the **baseline**) |
 | **development set** | the spots used to build the rule |
-| **hold-out set** | separate spots the rule has never seen, used once, for the test |
+| **[hold-out](../docs/GLOSSARY.md#hold-out) set** | separate spots the rule has never seen, used once, for the test |
 | **degradation** $D$ | how much more the rule loses on the hold-out set than on the development set |
 | **margin** $\delta$ | the largest degradation that would not matter in practice, fixed **before** looking at the data |
 | **ceiling** | the largest acceptable loss on new spots, also fixed in advance |
-| **confidence bound** | the highest (or lowest) value of $D$ still compatible with the data, at a chosen confidence level |
-| **cluster** | a group of decisions that are not independent (same board, same hand) |
-| **power** | the chance that a study concludes *supported* when the rule really generalises |
+| [**confidence bound**](../docs/GLOSSARY.md#confidence-interval) | the highest (or lowest) value of $D$ still compatible with the data, at a chosen confidence level |
+| **cluster** | a group of decisions that are not [independent](../docs/GLOSSARY.md#independence) (same board, same hand) |
+| [**power**](../docs/GLOSSARY.md#power) | the chance that a study concludes *supported* when the rule really generalises |
 
 ## 🧮 The maths
 
@@ -109,7 +109,7 @@ U \lt \delta
 If the **lower** bound of $D$ is above $\delta$, or that of the hold-out
 loss above the ceiling, the rule **fails**; anything else is
 **inconclusive**. With $k$ rules or subgroups tested, use $\alpha / k$
-(Bonferroni).
+([Bonferroni](../docs/GLOSSARY.md#multiple-comparisons)).
 
 **Power** with $n$ independent decisions per set, spread $s$ and a true
 degradation $D$:
@@ -136,7 +136,7 @@ margin that matters**. A wide interval cannot pass, a precise interval
 with a negligible $D$ can.
 
 **Power formula.** With equal $n$ and spread $s$ per set,
-$\text{SE}(\hat D) = s\sqrt{2/n}$. $\hat D$ is approximately normal with mean
+$\text{SE}(\hat D) = s\sqrt{2/n}$. $\hat D$ is [approximately normal](../docs/GLOSSARY.md#normal-distribution) with mean
 $D$, so $\Pr[U \lt \delta] = \Pr\bigl[\hat D \lt \delta - z_{1-\alpha}\text{SE}\bigr]
 = \Phi\bigl((\delta - D)/\text{SE} - z_{1-\alpha}\bigr)$. $\blacksquare$
 
@@ -221,13 +221,13 @@ xychart-beta
 > **Open.** The protocol is defined and implemented
 > (`poker_claims_lab.noninferiority`), and the toy example shows each
 > outcome. No real heuristic has been tested yet: that needs solved spots
-> as a baseline (poker-eval CFR solver), a pre-registered study and a
+> as a baseline (poker-eval [CFR](../docs/GLOSSARY.md#regret) solver), a [pre-registered](../docs/GLOSSARY.md#pre-registration) study and a
 > hold-out set.
 
 ## ❓ Open questions
 
-* Which baseline: a solver equilibrium (is the heuristic a good
-  *approximation*?) or a best response to a population (is it
+* Which baseline: a solver [equilibrium](../docs/GLOSSARY.md#nash-equilibrium) (is the heuristic a good
+  *approximation*?) or a [best response](../docs/GLOSSARY.md#best-response) to a population (is it
   *profitable*)? The two can disagree (see [GTO-001](GTO-001.md),
   [GTO-002](GTO-002.md)).
 * Which margin is economically meaningful for a given format and stake?

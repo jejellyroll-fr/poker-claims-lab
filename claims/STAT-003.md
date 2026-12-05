@@ -22,7 +22,7 @@ references = []
 
 <img alt="verdict: Counter-example" src="https://img.shields.io/badge/verdict-Counter--example-cf222e?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
-[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [🇫🇷 Version française](fr/STAT-003.md)
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/STAT-003.md)
 
 </div>
 
@@ -52,10 +52,10 @@ references = []
 ## 💡 In one minute
 
 > [!TIP]
-> "Variance evens out in the long run" confuses two quantities. Your
-> **average** result per hand does settle down to your true winrate. But
+> "[Variance](../docs/GLOSSARY.md#variance) evens out in the [long run](../docs/GLOSSARY.md#law-of-large-numbers)" confuses two quantities. Your
+> **average** result per hand does settle down to your true [winrate](../docs/GLOSSARY.md#winrate). But
 > the gap between your **total** result and what you "should" have won
-> keeps **growing**, like the square root of the number of hands. Luck
+> keeps **growing**, like the [square root](../docs/GLOSSARY.md#square-root-law) of the number of hands. Luck
 > never evens out; a winning player simply **outgrows** it, because the
 > edge grows faster (in proportion to the hands).
 
@@ -63,9 +63,9 @@ references = []
 
 | word | meaning, in plain terms |
 | --- | --- |
-| **expected result** (EV) | what you would win on average with your true winrate: here 2 bb per 100 hands |
+| **expected result** ([EV](../docs/GLOSSARY.md#expected-value)) | what you would win on average with your true winrate: here 2 bb per 100 hands |
 | **total result** | the chips actually won over all the hands played |
-| **standard deviation** $\sigma$ | the typical swing per 100 hands, here 100 bb |
+| [**standard deviation**](../docs/GLOSSARY.md#standard-deviation) $\sigma$ | the typical swing per 100 hands, here 100 bb |
 | **buy-in** | 100 big blinds; 10 buy-ins = 1 000 bb |
 | **$\sqrt n$** | the square root of $n$: it grows, but slower and slower (×10 hands → ×3.16 swing) |
 
@@ -82,7 +82,7 @@ and standard deviation $\sigma$ per block:
 \underbrace{\text{sd of the average} = \sigma / \sqrt{k}}_{\text{shrinks like } 1/\sqrt n}
 ```
 
-Two consequences, with $\Phi$ the standard normal distribution function:
+Two consequences, with $\Phi$ the [standard normal](../docs/GLOSSARY.md#normal-distribution) distribution function:
 
 ```math
 \Pr[\text{at least } D \text{ below EV}] = \Phi\!\left(-\frac{D}{\sigma\sqrt k}\right) \xrightarrow[k\to\infty]{} \tfrac12,
@@ -98,13 +98,13 @@ Two consequences, with $\Phi$ the standard normal distribution function:
 <details>
 <summary>🔎 Proof</summary>
 
-The total is a sum of $k$ independent blocks with mean $\mu$ and variance
+The total is a sum of $k$ [independent](../docs/GLOSSARY.md#independence) blocks with mean $\mu$ and variance
 $\sigma^2$: its mean is $\mu k$ and its variance $k\sigma^2$ (variances of
 independent terms add), so its standard deviation is $\sigma\sqrt k$. The
 average is the total divided by $k$: standard deviation $\sigma/\sqrt k$.
-By the central limit theorem the total is approximately normal, so
+By the [central limit theorem](../docs/GLOSSARY.md#central-limit-theorem) the total is approximately normal, so
 
-* being at least $D$ below its mean has probability
+* being at least $D$ below its mean has [probability](../docs/GLOSSARY.md#probability)
   $\Phi(-D/(\sigma\sqrt k))$; the argument tends to 0 and $\Phi(0) = \tfrac12$;
 * being below 0 has probability $\Phi(-\mu k/(\sigma\sqrt k)) = \Phi(-\mu\sqrt k/\sigma)$;
   for $\mu \gt 0$ the argument tends to $-\infty$ and $\Phi \to 0$. $\blacksquare$

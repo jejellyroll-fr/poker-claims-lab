@@ -3,7 +3,7 @@
 
 # poker-claims-lab · fiches en français
 
-**Des affirmations aux preuves.** [🇬🇧 English version](../../README.md#the-corpus)
+**Des affirmations aux preuves.** [🇬🇧 English version](../../README.md#the-corpus) · [📘 glossaire des notions mathématiques](../../docs/GLOSSAIRE.md)
 
 </div>
 

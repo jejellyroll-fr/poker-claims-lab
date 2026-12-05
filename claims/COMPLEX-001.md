@@ -22,7 +22,7 @@ references = ["kuhn1950"]
 
 <img alt="verdict: Counter-example" src="https://img.shields.io/badge/verdict-Counter--example-cf222e?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
-[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [🇫🇷 Version française](fr/COMPLEX-001.md)
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/COMPLEX-001.md)
 
 </div>
 
@@ -53,7 +53,7 @@ references = ["kuhn1950"]
 
 > [!TIP]
 > An **edge** is not a property of a game: it is a property of **two
-> strategies facing each other**. Kuhn poker has only 12 decision points,
+> strategies facing each other**. [Kuhn poker](../docs/GLOSSARY.md#kuhn-poker) has only 12 decision points,
 > yet a well-adapted player wins
 > $\color{#1a7f37}{\textsf{+0.333}}$ chip per hand against a reckless
 > one, a swing of almost 0.39 chip with an ante of 1. And in a game of
@@ -66,10 +66,10 @@ references = ["kuhn1950"]
 | word | meaning, in plain terms |
 | --- | --- |
 | **edge** | how much one player wins from another on average, per hand, here in chips |
-| **information set** | a decision point as the player sees it: their card plus the actions so far. Kuhn poker has 12 |
+| [**information set**](../docs/GLOSSARY.md#information-set) | a decision point as the player sees it: their card plus the actions so far. Kuhn poker has 12 |
 | **symmetric game** | a game where both seats are the same once players switch seats (rotation of the button) |
-| **best response** | the most profitable strategy against one fixed opponent strategy |
-| **game value** | P1's result when both play equilibrium; in Kuhn, −1/18 ≈ −0.0556 |
+| [**best response**](../docs/GLOSSARY.md#best-response) | the most profitable strategy against one fixed opponent strategy |
+| [**game value**](../docs/GLOSSARY.md#game-value) | P1's result when both play [equilibrium](../docs/GLOSSARY.md#nash-equilibrium); in Kuhn, −1/18 ≈ −0.0556 |
 
 ## 🧮 The maths
 
@@ -77,7 +77,7 @@ Write $u(s, t)$ for what strategy $s$ wins per hand against strategy $t$.
 The edge depends on **both** arguments: the game only fixes the function
 $u$, not the values it takes.
 
-**Equal strategies, zero edge.** In a two-player zero-sum game where
+**Equal strategies, zero edge.** In a two-player [zero-sum](../docs/GLOSSARY.md#zero-sum) game where
 players alternate seats, a player using $s$ against an opponent also
 using $s$ wins on average, over one rotation:
 
@@ -142,7 +142,7 @@ flowchart LR
 > **Counter-example** to the universal claim. Complexity does not create
 > edges by itself: a tiny game supports a large edge, and any game gives
 > zero edge between equal strategies. What survives, as an open empirical
-> question: in real populations, does the spread of winrates grow with
+> question: in real populations, does the spread of [winrates](../docs/GLOSSARY.md#winrate) grow with
 > game complexity?
 
 ## ❓ Open questions

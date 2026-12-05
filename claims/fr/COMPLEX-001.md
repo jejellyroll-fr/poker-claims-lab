@@ -19,7 +19,7 @@ assumptions = [
 
 <img alt="verdict: Contre-exemple" src="https://img.shields.io/badge/verdict-Contre--exemple-cf222e?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
-[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [🇬🇧 English version](../COMPLEX-001.md)
+[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../COMPLEX-001.md)
 
 </div>
 
@@ -50,7 +50,7 @@ assumptions = [
 
 > [!TIP]
 > Un **avantage** n'est pas une propriété d'un jeu : c'est une propriété
-> de **deux stratégies qui s'affrontent**. Le poker de Kuhn n'a que 12
+> de **deux stratégies qui s'affrontent**. Le [poker de Kuhn](../../docs/GLOSSAIRE.md#kuhn-poker) n'a que 12
 > points de décision, et pourtant un joueur bien adapté gagne
 > $\color{#1a7f37}{\textsf{+0.333}}$ jeton par main face à un joueur
 > téméraire, un écart de près de 0.39 jeton avec une ante de 1. Et dans un
@@ -64,10 +64,10 @@ assumptions = [
 | mot | sens, en termes simples |
 | --- | --- |
 | **avantage** | ce qu'un joueur gagne en moyenne contre un autre, par main, ici en jetons |
-| **ensemble d'information** | un point de décision tel que le joueur le voit : sa carte et les actions passées. Le poker de Kuhn en a 12 |
+| [**ensemble d'information**](../../docs/GLOSSAIRE.md#information-set) | un point de décision tel que le joueur le voit : sa carte et les actions passées. Le poker de Kuhn en a 12 |
 | **jeu symétrique** | un jeu où les deux places sont identiques une fois que les joueurs échangent leurs places (rotation du bouton) |
-| **meilleure réponse** | la stratégie la plus rentable face à une stratégie adverse fixée |
-| **valeur du jeu** | le résultat de J1 quand les deux jouent l'équilibre ; au Kuhn, −1/18 ≈ −0.0556 |
+| [**meilleure réponse**](../../docs/GLOSSAIRE.md#best-response) | la stratégie la plus rentable face à une stratégie adverse fixée |
+| [**valeur du jeu**](../../docs/GLOSSAIRE.md#game-value) | le résultat de J1 quand les deux jouent l'[équilibre](../../docs/GLOSSAIRE.md#nash-equilibrium) ; au Kuhn, −1/18 ≈ −0.0556 |
 
 ## 🧮 Les maths
 
@@ -91,7 +91,7 @@ taille du jeu n'intervient jamais.
 <details>
 <summary>🔎 Preuve</summary>
 
-Somme nulle signifie qu'à chaque main le joueur en place 2 gagne
+[Somme nulle](../../docs/GLOSSAIRE.md#zero-sum) signifie qu'à chaque main le joueur en place 2 gagne
 exactement ce que perd le joueur en place 1 :
 $u_{\text{place 2}}(s, t) = -u_{\text{place 1}}(t, s)$ (le joueur en
 place 1 est maintenant celui qui utilise $t$). Avec $t = s$, cela donne
@@ -144,7 +144,7 @@ flowchart LR
 > pas d'avantage à elle seule : un tout petit jeu permet un gros avantage,
 > et tout jeu donne un avantage nul entre stratégies égales. Ce qui reste,
 > comme question empirique ouverte : dans les populations réelles, la
-> dispersion des winrates augmente-t-elle avec la complexité du jeu ?
+> dispersion des [winrates](../../docs/GLOSSAIRE.md#winrate) augmente-t-elle avec la complexité du jeu ?
 
 ## ❓ Questions ouvertes
 

@@ -25,7 +25,7 @@ references = []
 
 <img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
-[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [🇫🇷 Version française](fr/STAT-005.md)
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/STAT-005.md)
 
 </div>
 
@@ -59,12 +59,12 @@ references = []
 
 > [!TIP]
 > The hypothesis has two parts: *about 20 % of spots account for about
-> 80 % of a player's recoverable EV loss* (a statement about real players),
+> 80 % of a player's recoverable [EV](../docs/GLOSSARY.md#expected-value) loss* (a statement about real players),
 > and *the most common spots should therefore be studied first* (a rule for
 > choosing what to study). The second part fails on arithmetic alone: a
 > spot seen **40 times more often** can cost **half as much**. And "what to
 > study first" also depends on how much of a loss can be recovered and how
-> long that takes, which EV data cannot measure. The empirical 80/20 part
+> long that takes, which EV data cannot measure. The empirical [80/20](../docs/GLOSSARY.md#pareto) part
 > stays **open**: no real data yet. Not to be confused with
 > [STAT-001](STAT-001.md), which is about profits across **players**.
 
@@ -75,11 +75,11 @@ references = []
 | **spot** | a type of decision, e.g. "big blind facing a button open, 100 bb deep" |
 | **frequency** $f$ | how often the spot happens, per 100 hands |
 | **loss per occurrence** $\ell$ | the EV given up on average each time, in bb, compared with a reference strategy |
-| **impact** | frequency × loss per occurrence, in bb/100: the only one of these numbers that can be compared and added across spots |
+| **impact** | frequency × loss per occurrence, in [bb/100](../docs/GLOSSARY.md#winrate): the only one of these numbers that can be compared and added across spots |
 | **recoverable share** $r$ | the part of the loss a player would actually fix by studying (an assumption) |
 | **study hours** $h$ | the time needed to fix it (an assumption) |
 | **stratum** | a group of spots treated as one in the analysis (plural: strata) |
-| **concentration curve** | the share of the total loss carried by the top x % of strata, ranked by impact |
+| [**concentration curve**](../docs/GLOSSARY.md#concentration-curve) | the share of the total loss carried by the top x % of strata, ranked by impact |
 
 ## 🧮 The maths
 
@@ -111,7 +111,7 @@ seen.
 <summary>🔎 Why noise inflates concentration</summary>
 
 Take $n$ strata with the **same** true impact $\mu$, so $C(0.2) = 0.2$
-exactly. Each is estimated with independent noise:
+exactly. Each is estimated with [independent](../docs/GLOSSARY.md#independence) noise:
 $\hat I_k = \mu + \varepsilon_k$, with mean-zero errors. Ranking by $\hat I$
 puts at the top the strata whose $\varepsilon$ happened to be largest, so
 the average of the top fifth of the $\hat I$ is **above** $\mu$, while the
@@ -212,18 +212,18 @@ xychart-beta
     bar [43, 28, 21, 20]
 ```
 
-A real study must pre-register how it handles sparse strata (for example
+A real study must [pre-register](../docs/GLOSSARY.md#pre-registration) how it handles sparse strata (for example
 pooling those with too few decisions, `pool_sparse`), zero totals (no
-concentration can be computed) and correlated decisions (standard errors
+concentration can be computed) and [correlated](../docs/GLOSSARY.md#correlation) decisions ([standard errors](../docs/GLOSSARY.md#standard-error)
 per hand or session, as in [HEUR-001](HEUR-001.md)).
 
 ### How the empirical part would be tested
 
 1. Pre-register the spot taxonomy, the reference policy, the loss metric
    and the grouping ([PROTOCOL](../docs/PROTOCOL.md) section 4).
-2. On a development sample, estimate frequency and conditional loss per
+2. On a development [sample](../docs/GLOSSARY.md#sample), estimate frequency and conditional loss per
    spot with intervals; pool sparse spots by the pre-registered rule.
-3. On a disjoint hold-out sample, report the concentration curve of
+3. On a disjoint [hold-out](../docs/GLOSSARY.md#hold-out) sample, report the concentration curve of
    non-negative loss with intervals, and its sensitivity to the reference
    policy, the population and the grouping.
 4. Report impact separately from the assumed recoverable share and study
