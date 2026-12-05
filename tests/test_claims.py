@@ -17,6 +17,7 @@ EXPECTED = {
     "STAT-001": "open",
     "STAT-002": "conditional",
     "STAT-003": "counterexample",
+    "STAT-005": "open",
     "HEUR-001": "open",
     "ICM-001": "conditional",
     "COMPLEX-001": "counterexample",
