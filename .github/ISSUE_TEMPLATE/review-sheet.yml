@@ -21,7 +21,8 @@ body:
       label: What you checked
       options:
         - label: I re-ran the scripts and tests listed in the sheet's `evidence`, and got the numbers the sheet quotes
-        - label: The claim is stated in its strongest common form
+        - label: The claim is stated as a neutral hypothesis, in its strongest reasonable form
+        - label: The sheet follows the editorial policy (no names, links or quotes identifying a teaching source; neutral language)
         - label: Every assumption the verdict depends on is listed
         - label: The references say what the sheet says they say
         - label: I did not write this sheet

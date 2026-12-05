@@ -7,7 +7,9 @@ body:
     attributes:
       value: |
         Thank you for challenging a verdict: this is how the corpus improves.
-        Please read [docs/PROTOCOL.md](https://github.com/jejellyroll-fr/poker-claims-lab/blob/main/docs/PROTOCOL.md) first. Critique the claim and the evidence, not people.
+        Please read [docs/PROTOCOL.md](https://github.com/jejellyroll-fr/poker-claims-lab/blob/main/docs/PROTOCOL.md) first.
+        Critique the claim and the evidence, not people: the [editorial policy](https://github.com/jejellyroll-fr/poker-claims-lab/blob/main/docs/EDITORIAL_POLICY.md)
+        applies to issues too (no names, links or quotes identifying a teaching source).
   - type: input
     id: claim
     attributes:
@@ -48,3 +50,10 @@ body:
     attributes:
       label: Proposed change
       description: New status, new assumption, new wording... Optional.
+  - type: checkboxes
+    id: editorial
+    attributes:
+      label: Editorial policy
+      options:
+        - label: This issue critiques the claim and the evidence, and does not identify or rate any person or organisation
+          required: true

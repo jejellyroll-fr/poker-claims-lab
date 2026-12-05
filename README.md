@@ -1,22 +1,48 @@
 # poker-claims-lab
 
-**From claims to evidence.** poker-claims-lab takes strategy claims that circulate
-in poker teaching (books, courses, videos, forums, solver outputs) and tests
-them: with exact computation in small games, with closed-form models, with
-seeded simulations and, later, with hand-history data.
+**From claims to evidence.** poker-claims-lab takes statements about poker
+strategy, writes each one as a neutral hypothesis, and tests it: with exact
+computation in small games, with closed-form models, with seeded simulations
+and, later, with hand-history data.
 
 > A claim is not a proof.
 > A solver output is not a universal truth.
 > An intuition is not a substitute for evidence.
 
-It does not belong to any school of poker thought, and it critiques claims,
-never people.
+It does not belong to any school of poker thought. It critiques claims,
+never people: no educator, coach, school or organisation is named, rated or
+quoted as the source of an idea (see the
+[editorial policy](docs/EDITORIAL_POLICY.md)).
+
+## How it works
+
+```mermaid
+flowchart LR
+    H["Hypothesis<br/><i>'protection bets<br/>are profitable'</i>"] --> S["Claim sheet<br/>claims/EV-002.md<br/>scope · assumptions"]
+    S --> E["Evidence<br/>examples/*.py<br/>tests/*.py"]
+    E --> V{"Verdict"}
+    V --> V1[open]
+    V --> V2[conditional]
+    V --> V3[counter-example]
+    V --> V4[supported / refuted]
+    E -. "CI re-runs every<br/>script on each change" .-> S
+```
+
+* A **claim sheet** states the hypothesis, where it applies (*scope*), the
+  modelling choices the answer depends on (*assumptions*), and the verdict.
+* Every number in a sheet is printed by a script in `examples/` and checked
+  by a test, so a sheet cannot drift away from its evidence.
+* A **counter-example** breaks an "always" statement but does not prove the
+  opposite; each such sheet says which weaker statement survives.
+
+The rules are in [docs/PROTOCOL.md](docs/PROTOCOL.md), which also has a
+glossary of the poker and statistics terms used in the sheets.
 
 ## The corpus
 
-Each claim has a sheet in [`claims/`](claims) with its strongest common
-wording, its scope, every assumption the verdict depends on, the method, and
-the scripts and tests that produce the evidence.
+Each claim has a sheet in [`claims/`](claims) with its hypothesis in its
+strongest reasonable form, its scope, every assumption the verdict depends
+on, the method, and the scripts and tests that produce the evidence.
 
 | id | claim | status |
 | --- | --- | --- |

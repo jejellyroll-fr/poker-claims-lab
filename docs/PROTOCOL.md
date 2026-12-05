@@ -1,32 +1,84 @@
 # Scientific protocol
 
-poker-claims-lab examines **claims**, not people. A claim is a statement about
-poker strategy that circulates in books, courses, forums, videos or solver
-outputs. Each claim gets one sheet in [`claims/`](../claims), and every
-verdict must be reproducible by anyone with this repository.
+This page explains how poker-claims-lab turns a poker statement into a
+verdict that anyone can check. No prior knowledge of statistics or game
+theory is needed to follow it; technical words are explained in the
+[glossary](#glossary) at the end.
+
+## The idea in one picture
+
+```mermaid
+flowchart LR
+    A["A statement about poker<br/><i>'protection bets are profitable'</i>"] --> B["1. Write it as a<br/>neutral hypothesis"]
+    B --> C["2. Fix the scope<br/>and the assumptions"]
+    C --> D["3. Test it<br/>(maths, simulation, data)"]
+    D --> E["4. Give a verdict<br/>open · conditional · counter-example<br/>supported · refuted"]
+    E --> F["5. Someone else<br/>re-runs it (review)"]
+    F -. new evidence .-> D
+```
+
+Each statement gets one **claim sheet** in [`claims/`](../claims). The sheet
+holds the hypothesis, its limits, the verdict, and links to the scripts and
+tests that produce every number. Because those scripts run in CI, a sheet
+cannot quietly drift away from its evidence.
+
+poker-claims-lab examines **claims, not people**. The
+[editorial policy](EDITORIAL_POLICY.md) explains what that means in practice.
 
 ## 1. Stating the claim
 
-* Quote or paraphrase the claim in its **strongest common form**. A claim
-  that is only refuted in a straw-man wording has not been refuted.
-* If the claim is commonly stated universally ("always", "any", "never"),
-  test that universal form *and* say which weaker form survives.
-* Name the sources the claim comes from only as references; never attribute
-  intent or incompetence to anyone.
+* Write the claim as a **neutral, stand-alone hypothesis**: a sentence that
+  can be true or false, such as "if the opponent can call profitably, the
+  bet is pointless".
+* Test its **strongest reasonable form**. If you only refute a weak,
+  badly worded version (a *straw man*), you have not refuted anything.
+* If the statement is universal ("always", "any", "never"), test that
+  universal form *and* say which weaker form survives. One counter-example
+  is enough to break "always"; it does not prove "never".
+* Do **not** say who made the claim. No names of educators, coaches,
+  schools, channels or organisations, no links, timestamps, screenshots or
+  identifiable quotes.
+* Do **not** say a claim is "common", "widely taught" or "what X says"
+  unless that statement is itself backed by evidence. When a hypothesis was
+  inspired by a source, the sheet can say: *"This is an independently
+  formulated hypothesis, not a quotation or an assessment of any
+  particular speaker."*
+
+Scientific publications, theorems, datasets and software that the work
+relies on are still cited normally (see [REFERENCES.md](REFERENCES.md)).
 
 ## 2. Scope and assumptions
 
-Every sheet lists:
+A verdict is only true **somewhere** and **under some conditions**. Every
+sheet lists both:
 
 * **scope**: game, street, format, stack depths, population.
-* **assumptions**: every modelling choice that the verdict depends on
-  (e.g. "the hand is checked down if hero checks", "results are independent
-  across hands", "ICM finish probabilities are proportional to chips").
+* **assumptions**: every modelling choice the verdict depends on, including
+  the convenient ones (e.g. "the hand is checked down if hero checks",
+  "results are independent across hands", "ICM finish probabilities are
+  proportional to chips").
 
-A verdict is only valid inside its scope and under its assumptions. Changing
-an assumption is a new experiment, not a refutation.
+Changing an assumption is a **new experiment**, not a refutation.
+
+> **Example.** EV-001 assumes that if hero checks, nobody bets afterwards.
+> Someone who thinks villain would bluff after a check is not "refuting"
+> EV-001: they are proposing a different model, which deserves its own test.
 
 ## 3. Verdicts
+
+```mermaid
+flowchart TD
+    S[Claim sheet] --> Q1{Has it been<br/>tested yet?}
+    Q1 -- no --> OPEN[open]
+    Q1 -- yes --> Q2{Is there a concrete case<br/>where it fails as stated?}
+    Q2 -- yes --> Q3{Does it still hold<br/>under some stated<br/>assumptions?}
+    Q3 -- "yes, and we show both sides" --> COND[conditional]
+    Q3 -- "we show the failing case" --> CE[counterexample]
+    Q2 -- no --> Q4{Proof or replicated<br/>out-of-sample evidence<br/>in its whole scope?}
+    Q4 -- "yes, it holds" --> SUP[supported]
+    Q4 -- "yes, it fails everywhere" --> REF[refuted]
+    Q4 -- not yet --> OPEN
+```
 
 | status | meaning | minimum evidence |
 | --- | --- | --- |
@@ -40,24 +92,51 @@ A single counter-example refutes a universal claim; it does **not** show that
 the opposite is true. `counterexample` sheets must say which weaker claim
 survives.
 
+### "Not significant" is not "equal"
+
+A frequent mistake is to read a non-significant difference as proof that two
+things are the same. A small study almost never finds a significant
+difference, even when a large one exists. To claim that a difference is
+**small enough not to matter**, a sheet must:
+
+1. fix in advance a **margin** δ: the largest difference that would not
+   matter in practice, in explicit units (e.g. 0.1 bb per decision);
+2. show that the **confidence interval** of the difference stays below δ.
+
+If the interval is too wide to decide, the verdict is *inconclusive*, never
+*supported*. HEUR-001 applies this rule.
+
 ## 4. Kinds of evidence
 
-* **Formal**: exact computation in a model small enough to solve (Kuhn poker,
-  one-street toy games, closed-form EV), or a proof written in the sheet.
-* **Simulation**: seeded Monte Carlo. The seed, sample size and standard
-  error must be reported.
-* **Empirical**: hand-history data. Required: data source and licence,
-  anonymisation, pre-registered hypothesis and analysis, a hold-out sample
-  that was not used to form the hypothesis, and effect sizes with
-  confidence intervals, not only p-values.
+| kind | what it is | what must be reported |
+| --- | --- | --- |
+| **Formal** | exact computation in a model small enough to solve (Kuhn poker, one-street toy games, closed-form EV), or a proof written in the sheet | the model and every assumption |
+| **Simulation** | seeded Monte Carlo | the seed, the sample size and the standard error |
+| **Empirical** | hand-history data | source and licence, anonymisation, a pre-registered hypothesis and analysis, a hold-out sample not used to form the hypothesis, effect sizes with confidence intervals (not only p-values) |
 
 Every piece of evidence is a file in this repository (`examples/`, `tests/`,
 or a notebook) and is listed in the sheet's `evidence` field. CI checks that
 those paths exist and runs every example.
 
+### Pre-registration (empirical studies)
+
+Before opening real data, write down and commit: the hypothesis, the
+population, the metric and its units, the analysis, the margin or threshold
+that decides the verdict, and how the data is split into a development set
+and a hold-out set. Changing any of these after seeing the results turns the
+study into an exploration, which can suggest a hypothesis but cannot test it.
+
 ## 5. Review
 
 `review` tracks independent review:
+
+```mermaid
+stateDiagram-v2
+    [*] --> unreviewed: sheet written
+    unreviewed --> in_review: a pull request discusses it
+    in_review --> reviewed: another contributor re-runs the evidence and agrees
+    reviewed --> in_review: new evidence or a challenge
+```
 
 * `unreviewed`: written by one contributor, nobody else has checked it.
 * `in-review`: an open pull request discusses it.
@@ -75,4 +154,21 @@ pull request bringing new evidence.
 > An intuition is not a substitute for evidence.
 
 The goal is to replace authority with evidence, not to install a new
-authority. Sheets use neutral language and state their own limits.
+authority. Sheets use neutral language, state their own limits, and never
+identify, rate or guess the motives of the people or organisations whose
+teaching may have inspired a hypothesis. The full rules and the review
+checklist are in [EDITORIAL_POLICY.md](EDITORIAL_POLICY.md).
+
+## Glossary
+
+| term | meaning |
+| --- | --- |
+| **EV** (expected value) | the average result of a decision if it were repeated many times, in chips or big blinds |
+| **equity** | the share of the pot a hand would win on average if all cards were dealt with no more betting |
+| **range** | the set of hands a player can hold in a given situation, with their probabilities |
+| **best response** | the strategy that earns the most against one fixed opponent strategy |
+| **exploitability** | how much a perfect opponent could win against a strategy, compared with the equilibrium value |
+| **equilibrium** (Nash) | a pair of strategies where neither player can gain by changing alone |
+| **hold-out sample** | data kept aside and only used once, to test a hypothesis formed on other data |
+| **confidence interval** | a range of values compatible with the data at a stated confidence level (e.g. 95 %) |
+| **straw man** | a weakened version of a claim, easier to refute than the real one |

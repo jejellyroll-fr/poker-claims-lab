@@ -1,25 +1,33 @@
 name: Propose a claim
-description: Suggest a poker strategy claim that should be tested.
+description: Suggest a poker strategy hypothesis that should be tested.
 title: "[claim] "
 labels: ["new-claim"]
 body:
   - type: markdown
     attributes:
       value: |
-        A claim is a statement about poker strategy that circulates in books, courses, videos, forums or solver outputs.
-        State it in its **strongest common form**: a claim refuted only in a weak wording has not been refuted.
+        A claim is a statement about poker strategy that can be true or false, for example
+        "a bet is pointless if the opponent can call profitably".
+
+        * Write it as a **neutral, stand-alone hypothesis**, in its **strongest reasonable form**:
+          a claim refuted only in a weak wording (a straw man) has not been refuted.
+        * Follow the [editorial policy](https://github.com/jejellyroll-fr/poker-claims-lab/blob/main/docs/EDITORIAL_POLICY.md):
+          do **not** name, link, quote or show the educator, coach, school, channel or organisation
+          the idea may come from, and do not say it is "widely taught" unless you have evidence of that.
   - type: textarea
     id: claim
     attributes:
-      label: The claim
-      placeholder: "Example: Playing GTO maximises your winnings."
+      label: The hypothesis
+      placeholder: "Example: Playing an equilibrium strategy maximises your winnings."
     validations:
       required: true
   - type: textarea
-    id: where
+    id: why
     attributes:
-      label: Where it circulates
-      description: Typical wordings and where they appear. Cite sources as references only, without judging their authors.
+      label: Why it is worth testing
+      description: |
+        What decision it would change, and what would make it true or false.
+        Do not identify who taught it. Scientific papers, datasets and software may be cited.
     validations:
       required: true
   - type: input
@@ -32,3 +40,10 @@ body:
     attributes:
       label: How could it be tested?
       description: Exact computation in a small game, closed-form model, simulation, hand-history data... Optional but very helpful.
+  - type: checkboxes
+    id: editorial
+    attributes:
+      label: Editorial policy
+      options:
+        - label: This issue does not identify an educator, coach, school, channel or organisation as the source of the idea
+          required: true
