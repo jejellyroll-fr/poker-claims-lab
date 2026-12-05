@@ -57,6 +57,7 @@ on, the method, and the scripts and tests that produce the evidence.
 | [STAT-001](claims/STAT-001.md) | Pareto concentration of profits shows skill | open |
 | [STAT-002](claims/STAT-002.md) | A few thousand hands reveal your true winrate | conditional |
 | [STAT-003](claims/STAT-003.md) | Variance disappears in the long run | counter-example |
+| [STAT-005](claims/STAT-005.md) | The most common spots hold most of the recoverable EV and should be studied first | open |
 | [HEUR-001](claims/HEUR-001.md) | Heuristics generalise across spots | open |
 | [ICM-001](claims/ICM-001.md) | ICM gives the true monetary value of a stack | conditional |
 | [COMPLEX-001](claims/COMPLEX-001.md) | More complex games give bigger edges | counter-example |
@@ -87,6 +88,7 @@ python examples/kuhn_gto_vs_best_response.py
 | `stats` | STAT-002, STAT-003 | winrate intervals, sample sizes, long-run spread |
 | `noninferiority` | HEUR-001 | does a rule generalise? Margin-based non-inferiority and equivalence tests, cluster-robust errors, power |
 | `population` | STAT-001 | zero-skill populations: concentration vs persistence |
+| `spots` | STAT-005 | spot frequency vs EV impact vs study priority; concentration curves, partition checks, noise |
 | `icm` | ICM-001 | Malmuth-Harville ICM, risk premium of an all-in call |
 | `equity` | EQ-001 | auditable pure-Python hold'em equity (exact or seeded Monte Carlo) |
 | `subgame` | GTO-002, benchmarks | exact one-street river game on real cards: EV, best responses, exploitability, CFR+ |
