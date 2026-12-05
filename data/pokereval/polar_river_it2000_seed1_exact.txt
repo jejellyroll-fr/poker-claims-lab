@@ -1,0 +1,24 @@
+# poker-eval pe-preflop-solve output, recorded by scripts/record_pokereval_fixtures.py
+# date: 2026-12-05
+# poker-eval revision: c3a0ba7bdfe2b4b238f325508a3c921e1d27359e
+# command: pe-preflop-solve --br-mode exact --game holdem --players 2 --samples 1 --br-samples 64 --algorithm external-mccfr --backend cpu_ref --precision f64 --threads 1 --seed 1 --target-mbb 0 --tree river.tree.json --street river --board As7d4c2hKs --pot 10 --iterations 2000 --range1 AhAd,AhAc,AdAc,6h5h,6d5d,6c5c,6s5s,9h8h,9d8d --range0 KhQh,KdQd,KcQc
+# tree: poker_claims_lab.backends.pokereval_solver.river_tree(bet)
+iterations=2000 complete=1 infosets=12
+guarantee=nash exploitability_raw=0.589386 exploitability_mbb=589.385625 br_samples=64 br_mode=exact nash_conv_raw=0.589386 nash_conv_mbb=589.385625 max_br_gap_mbb=322.286958 mean_br_gap_mbb=294.692812 unit=chips/game measurement_iteration=2000 sample_count=0 metrics_available=1 br_estimator=confidence-guided
+STRATEGY REPORT variant=holdem rows=12/12 ev=frozen-policy-conditional samples=8
+tree_step node=0 id=bettor actor=P2 branches=CALL/CHECK->3|RAISE 10.00->1
+tree_step node=1 id=caller actor=P1 branches=FOLD->2|CALL/CHECK->3
+step node=0 actor=P2 hand=AdAh pot=10.00 to_call=0.00 actions=check|bet
+step node=1 actor=P1 hand=QcKc pot=20.00 to_call=10.00 actions=fold|call
+AdAh	0	P2	check=0.5%,bet=99.5%	check=pending,bet=pending	4c7d2hKsAs
+QcKc	1	P1	fold=61.0%,call=39.0%	fold=pending,call=pending	4c7d2hKsAs
+5h6h	0	P2	check=90.0%,bet=10.0%	check=pending,bet=pending	4c7d2hKsAs
+5d6d	0	P2	check=97.8%,bet=2.2%	check=pending,bet=pending	4c7d2hKsAs
+QdKd	1	P1	fold=42.0%,call=58.0%	fold=pending,call=pending	4c7d2hKsAs
+8h9h	0	P2	check=39.1%,bet=60.9%	check=pending,bet=pending	4c7d2hKsAs
+5s6s	0	P2	check=84.2%,bet=15.8%	check=pending,bet=pending	4c7d2hKsAs
+QhKh	1	P1	fold=19.1%,call=80.9%	fold=pending,call=pending	4c7d2hKsAs
+AcAd	0	P2	check=0.4%,bet=99.6%	check=pending,bet=pending	4c7d2hKsAs
+AcAh	0	P2	check=0.4%,bet=99.6%	check=pending,bet=pending	4c7d2hKsAs
+8d9d	0	P2	check=99.6%,bet=0.4%	check=pending,bet=pending	4c7d2hKsAs
+5c6c	0	P2	check=64.4%,bet=35.6%	check=pending,bet=pending	4c7d2hKsAs

@@ -7,8 +7,10 @@ of air (bluffs = 1/3 of bets), call 50 %.
 
 1. poker-claims-lab's own CFR+ on the exact game.
 2. poker-eval's sampled MCCFR (pe-preflop-solve): the strategies it returned,
-   stored in data/pokereval/, re-checked exactly. If POKER_EVAL_TOOLS points
-   to poker-eval's tools folder, one more run is done live.
+   stored in data/pokereval/, re-checked exactly, next to the exploitability
+   poker-eval reports with its default (sampled) and exact (--br-mode exact)
+   best response. If POKER_EVAL_TOOLS points to poker-eval's tools folder,
+   one more run is done live.
 """
 
 from pathlib import Path
@@ -27,15 +29,16 @@ s = polar_summary(game, bet, call)
 print(f"poker-claims-lab CFR+ (2,000 it.): bluff combos {s['bluff_combos']:.3f}, "
       f"call {s['call_frequency']:.3f}, exact exploitability {s['exploitability']:.5f} chips/hand\n")
 
-print("poker-eval pe-preflop-solve, re-checked exactly (chips/hand):")
-print(f"{'run':<32}{'bluffs':>8}{'call':>8}{'exact expl.':>13}{'reported':>10}")
+print("poker-eval pe-preflop-solve, re-checked exactly (chips/hand).")
+print("poker-eval reports the NashConv (sum of both gains): halved here to compare.")
+print(f"{'run':<32}{'bluffs':>8}{'call':>8}{'exact expl.':>13}{'reported/2':>12}  br_mode")
 
 
 def show(name, report):
     b, c = S.strategies_for(game, report)
     s = polar_summary(game, b, c)
     print(f"{name:<32}{s['bluff_combos']:>8.3f}{s['call_frequency']:>8.3f}"
-          f"{s['exploitability']:>13.4f}{report.reported_exploitability:>10.3f}")
+          f"{s['exploitability']:>13.4f}{report.reported_exploitability / 2:>12.4f}  {report.br_mode}")
 
 
 for path in sorted(DATA.glob("polar_river_*.txt"), key=lambda p: (int(p.stem.split("_it")[1].split("_")[0]), p.stem)):

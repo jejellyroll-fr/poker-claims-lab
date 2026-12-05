@@ -109,8 +109,19 @@ def test_parse_report_rows():
     assert r.bet_probs == {combo("6s5s"): 0.25} and r.call_probs == {combo("KcQc"): 0.5}
 
 
+def test_parse_report_br_mode_and_command():
+    assert S.parse_report("guarantee=nash exploitability_raw=0.5 br_mode=exact\n").br_mode == "exact"
+    game = POLAR_RIVER()
+    cmd = S.command(game, Path("t.json"), 10, 1, Path("pe-preflop-solve"), br_mode="exact")
+    assert cmd[:3] == ["pe-preflop-solve", "--br-mode", "exact"]
+    assert "--br-mode" not in S.command(game, Path("t.json"), 10, 1, Path("pe-preflop-solve"))
+    with pytest.raises(ValueError):
+        S.command(game, Path("t.json"), 10, 1, Path("pe-preflop-solve"), br_mode="clairvoyant")
+
+
 def test_fixtures_exist():
-    assert len(FIXTURES) == 6
+    assert len(FIXTURES) == 12
+    assert sum(p.stem.endswith("_exact") for p in FIXTURES) == 6
 
 
 @pytest.mark.parametrize("path", FIXTURES, ids=lambda p: p.stem)
@@ -125,10 +136,19 @@ def test_pokereval_fixture(path):
     game = POLAR_RIVER()
     s = polar_summary(game, *S.strategies_for(game, report))
     assert s["value_bet_frequency"] > 0.99
-    # The strategies approach the equilibrium as iterations grow...
+    # The strategies approach the equilibrium as iterations grow.
     assert s["exploitability"] < {2_000: 0.35, 20_000: 0.15, 200_000: 0.05}[iterations]
-    # ...while the exploitability the solver reports is far above the exact value.
-    assert report.reported_exploitability > 20 * s["exploitability"]
+    # poker-eval reports the NashConv (sum of both gains), twice our exploitability.
+    nash_conv = 2 * s["exploitability"]
+    if path.stem.endswith("_exact"):
+        # The exact measurement (poker-eval #579) agrees, up to the 0.1 % rounding
+        # of the frequencies the solver prints.
+        assert report.br_mode == "exact"
+        assert report.reported_exploitability == pytest.approx(nash_conv, abs=0.01)
+    else:
+        # The default sampled measurement is clairvoyant: far above the exact value.
+        assert report.br_mode == "sampled"
+        assert report.reported_exploitability > 5 * nash_conv
 
 
 @pytest.mark.skipif(S.find_solver() is None, reason="POKER_EVAL_TOOLS not set")
