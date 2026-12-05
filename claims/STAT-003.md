@@ -11,7 +11,7 @@ assumptions = [
   "Normal approximation for the total over many hands.",
 ]
 method = "Closed-form spread of the total result and probability of being far below expectation as the sample grows."
-evidence = ["examples/variance_long_run.py", "tests/test_models.py"]
+evidence = ["examples/variance_long_run.py", "tests/test_models.py", "tests/test_sheet_maths.py"]
 references = []
 +++
 -->
@@ -36,7 +36,7 @@ references = []
 | :-- | :-- |
 | 🎯 **Scope** | Cash games, total results of one player. |
 | 🧪 **Method** | Closed-form spread of the total result and probability of being far below expectation as the sample grows. |
-| 📂 **Evidence** | [`examples/variance_long_run.py`](../examples/variance_long_run.py) · [`tests/test_models.py`](../tests/test_models.py) |
+| 📂 **Evidence** | [`examples/variance_long_run.py`](../examples/variance_long_run.py) · [`tests/test_models.py`](../tests/test_models.py) · [`tests/test_sheet_maths.py`](../tests/test_sheet_maths.py) |
 | 📚 **References** | — |
 
 <details>

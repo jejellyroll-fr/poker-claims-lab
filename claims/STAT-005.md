@@ -55,31 +55,73 @@ references = []
 
 <!-- END GENERATED HEADER -->
 
-## Claim
+## 💡 In one minute
 
-The hypothesis tested here has two parts:
+> [!TIP]
+> The hypothesis has two parts: *about 20 % of spots account for about
+> 80 % of a player's recoverable EV loss* (a statement about real players),
+> and *the most common spots should therefore be studied first* (a rule for
+> choosing what to study). The second part fails on arithmetic alone: a
+> spot seen **40 times more often** can cost **half as much**. And "what to
+> study first" also depends on how much of a loss can be recovered and how
+> long that takes, which EV data cannot measure. The empirical 80/20 part
+> stays **open**: no real data yet. Not to be confused with
+> [STAT-001](STAT-001.md), which is about profits across **players**.
 
-1. *About 20 % of spots account for about 80 % of a player's recoverable EV
-   loss* (an empirical statement about real players);
-2. *the most common spots should therefore be studied first* (a rule for
-   choosing what to study).
+## 📖 Words to know
 
-It is an independently formulated hypothesis, not a quotation or an
-assessment of any particular speaker. It is different from
-[STAT-001](STAT-001.md), which is about profits concentrated across
-**players**, not EV across **spots**.
+| word | meaning, in plain terms |
+| --- | --- |
+| **spot** | a type of decision, e.g. "big blind facing a button open, 100 bb deep" |
+| **frequency** $f$ | how often the spot happens, per 100 hands |
+| **loss per occurrence** $\ell$ | the EV given up on average each time, in bb, compared with a reference strategy |
+| **impact** | frequency × loss per occurrence, in bb/100: the only one of these numbers that can be compared and added across spots |
+| **recoverable share** $r$ | the part of the loss a player would actually fix by studying (an assumption) |
+| **study hours** $h$ | the time needed to fix it (an assumption) |
+| **stratum** | a group of spots treated as one in the analysis (plural: strata) |
+| **concentration curve** | the share of the total loss carried by the top x % of strata, ranked by impact |
 
-## In plain words
+## 🧮 The maths
 
-* A **spot** is a type of decision, for example "big blind facing a button
-  open, 100 bb deep".
-* The **frequency** of a spot is how often it happens: say 20 times per 100
-  hands.
-* The **loss per occurrence** is how much EV a player gives up on average
-  each time, compared with a reference strategy.
-* The **impact** is frequency × loss per occurrence. It is the only one of
-  these numbers measured in bb/100, so it is the only one that can be
-  compared and added across spots.
+For each spot $i$:
+
+```math
+\underbrace{\text{impact}_i = f_i \cdot \ell_i}_{\text{bb/100}}
+\qquad\qquad
+\underbrace{\text{priority}_i = \frac{f_i \cdot \ell_i \cdot r_i}{h_i}}_{\text{bb/100 recovered per study hour}}
+```
+
+Ranking by $f_i$ alone agrees with ranking by impact only if $\ell_i$ does
+not vary, and with ranking by priority only if $\ell_i r_i / h_i$ does not
+vary. Neither is true in general.
+
+**Concentration.** Rank the $n$ strata by impact, $I_{(1)} \ge I_{(2)} \ge \dots$
+The share carried by the top fraction $x$ is
+
+```math
+C(x) = \frac{\sum_{k \le xn} I_{(k)}}{\sum_{k \le n} I_{(k)}},
+\qquad C(x) = x \text{ when all strata are equal.}
+```
+
+"80/20" is the statement $C(0.2) \approx 0.8$. $C$ depends on how the spots
+are grouped into strata, so the grouping must be fixed before the data is
+seen.
+
+<details>
+<summary>🔎 Why noise inflates concentration</summary>
+
+Take $n$ strata with the **same** true impact $\mu$, so $C(0.2) = 0.2$
+exactly. Each is estimated with independent noise:
+$\hat I_k = \mu + \varepsilon_k$, with mean-zero errors. Ranking by $\hat I$
+puts at the top the strata whose $\varepsilon$ happened to be largest, so
+the average of the top fifth of the $\hat I$ is **above** $\mu$, while the
+overall average stays $\mu$. The apparent $C(0.2)$ is therefore above 0.2,
+and the gap grows with the size of the errors, i.e. with fewer decisions
+per stratum. It disappears only as the errors shrink. $\blacksquare$
+
+</details>
+
+## 📊 The evidence
 
 ```mermaid
 flowchart LR
@@ -89,23 +131,24 @@ flowchart LR
     RF["recoverable share<br/>(assumption)"] --> R
     R --> P["priority<br/>bb/100 per study hour"]
     H["study hours<br/>(assumption)"] --> P
-    style RF stroke-dasharray: 5 5
-    style H stroke-dasharray: 5 5
+    classDef info fill:#ddf4ff,stroke:#0969da,color:#0d1117
+    classDef warn fill:#fff8c5,stroke:#bf8700,color:#0d1117,stroke-dasharray: 5 5
+    class F,L,I,R,P info
+    class RF,H warn
 ```
 
-The dashed boxes are **assumptions about learning**. EV data can measure the
-impact; it cannot measure how much of it a player will recover by studying.
-
-## Analysis
+The dashed yellow boxes are **assumptions about learning**: EV data can
+measure impact, not how much of it studying recovers.
 
 ### 1. Frequency does not rank impact
 
 | spot | frequency per 100 hands | loss per occurrence | impact |
 | --- | ---: | ---: | ---: |
-| common spot | 20 | 0.1 bb | **2 bb/100** |
-| rare spot | 0.5 | 8 bb | **4 bb/100** |
+| common spot | **20** | 0.1 bb | $\color{#1a7f37}{\textsf{2 bb/100}}$ |
+| rare spot | 0.5 | **8 bb** | $\color{#cf222e}{\textsf{4 bb/100}}$ |
 
 ```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0969da"}}}}%%
 xychart-beta
     title "Frequency (per 100 hands) versus impact (bb/100)"
     x-axis ["common: frequency", "rare: frequency", "common: impact", "rare: impact"]
@@ -114,35 +157,29 @@ xychart-beta
 ```
 
 The common spot happens 40 times more often, yet the rare spot costs twice
-as much per 100 hands. Ranking by frequency puts the common spot first;
-ranking by impact puts the rare spot first.
+as much per 100 hands.
 
 ### 2. Study priority needs more than impact
 
-A candidate priority score is
-
-> priority = frequency × loss per occurrence × recoverable share ÷ study hours
-
-With the assumptions in the example (80 % of the common spot's loss
+With the example's assumptions (80 % of the common spot's loss
 recoverable in 2 hours, 50 % of the rare spot's in 10 hours):
 
 | spot | impact | recoverable share | study hours | priority |
 | --- | ---: | ---: | ---: | ---: |
-| common spot | 2.0 bb/100 | 0.8 | 2 | 0.80 bb/100 per hour |
-| rare spot | 4.0 bb/100 | 0.5 | 10 | 0.20 bb/100 per hour |
+| common spot | 2.0 bb/100 | 0.8 | 2 | ✅ $\color{#1a7f37}{\textsf{0.80}}$ bb/100 per hour |
+| rare spot | 4.0 bb/100 | 0.5 | 10 | $\color{#8c959f}{\textsf{0.20}}$ bb/100 per hour |
 
 Now the common spot comes first again. If the rare spot were easier to fix
 (90 % in 2 hours), it would come first. Neither "study the common spots
-first" nor "study the costly spots first" holds in general: the answer
-depends on numbers that must be measured or stated.
+first" nor "study the costly spots first" holds in general.
 
 ### 3. Concentration is measured, not assumed
 
 Ten synthetic strata (total avoidable loss 6.58 bb/100), ranked by impact.
-The curve shows the share of the total loss carried by the top share of
-strata; the straight line is what equal strata would give.
+Blue: the concentration curve. Grey: equal strata.
 
 ```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0969da, #8c959f"}}}}%%
 xychart-beta
     title "Cumulative share of avoidable loss (10 synthetic strata)"
     x-axis "share of strata, ranked by impact" ["0", "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1.0"]
@@ -151,36 +188,36 @@ xychart-beta
     line [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 ```
 
-* The top 20 % of strata carry **32 %** of the loss, not 80 %.
-* 80 % of the loss needs the top **61 %** of strata.
-* The two **most frequent** strata carry only **21 %** of the loss.
-* Grouping the same spots into 5 coarser strata changes the top-20 % share
-  to **27 %**: concentration depends on how spots are cut.
+| question | answer on the synthetic table | 80/20 would say |
+| --- | --- | --- |
+| share carried by the top 20 % of strata | **32 %** | 80 % |
+| strata needed for 80 % of the loss | top **61 %** | 20 % |
+| share carried by the 2 most frequent strata | **21 %** | — |
+| top-20 % share with 5 coarser strata | **27 %** | — |
 
 These numbers describe the synthetic table, not real players. They show
-what must be computed, and why the taxonomy must be fixed before looking
-at the data.
+what must be computed, and why the grouping must be fixed in advance.
 
 ### 4. Noise creates concentration
 
-Twenty strata with the **same** true loss have no concentration at all: the
-top 20 % carry 20 %. Estimated from few decisions, they look concentrated,
-because the strata that happen to be over-estimated rise to the top:
+Twenty strata with the **same** true loss (true top-20 % share: 20 %),
+estimated from few or many decisions:
 
 ```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#cf222e"}}}}%%
 xychart-beta
-    title "Apparent top-20 % share of 20 equal strata"
+    title "Apparent top-20 % share of 20 equal strata (%)"
     x-axis "decisions per stratum" ["10", "100", "10,000", "true value"]
     y-axis "share (%)" 0 --> 50
     bar [43, 28, 21, 20]
 ```
 
-A real study must therefore pre-register how it handles sparse strata (for
-example pooling those with too few decisions, `pool_sparse`), zero totals
-(no concentration can be computed), and correlated decisions (standard
-errors per hand or session, as in [HEUR-001](HEUR-001.md)).
+A real study must pre-register how it handles sparse strata (for example
+pooling those with too few decisions, `pool_sparse`), zero totals (no
+concentration can be computed) and correlated decisions (standard errors
+per hand or session, as in [HEUR-001](HEUR-001.md)).
 
-## How the empirical part would be tested
+### How the empirical part would be tested
 
 1. Pre-register the spot taxonomy, the reference policy, the loss metric
    and the grouping ([PROTOCOL](../docs/PROTOCOL.md) section 4).
@@ -192,27 +229,32 @@ errors per hand or session, as in [HEUR-001](HEUR-001.md)).
 4. Report impact separately from the assumed recoverable share and study
    cost.
 5. A claim about **learning efficiency** ("studying common spots first
-   improves results faster") needs a prospective, controlled comparison of
-   performance before and after study. Observed losses alone cannot show it.
+   improves results faster") needs a prospective, controlled comparison
+   of performance before and after study. Observed losses alone cannot
+   show it.
 
-## Verdict
+## ⚖️ Verdict
 
-**Open** for the empirical 80/20 statement: no real data has been analysed.
+> [!NOTE]
+> **Open** for the empirical 80/20 statement: no real data has been
+> analysed. The inference from frequency to study priority has a
+> **mathematical counter-example**: a spot seen 20 times per 100 hands at
+> 0.1 bb (2 bb/100) costs less than a spot seen 0.5 times at 8 bb
+> (4 bb/100). Study priority further depends on assumptions (recoverable
+> share, study time) that can reverse the ranking either way. This is a
+> statement about arithmetic and measurement, not about real players or
+> about any way of studying.
 
-The inference from frequency to study priority has a **mathematical
-counter-example**: a spot seen 20 times per 100 hands at 0.1 bb (2 bb/100)
-costs less than a spot seen 0.5 times at 8 bb (4 bb/100). Frequency alone
-cannot rank economic impact. Study priority depends on further assumptions
-(recoverable share, study time) that can reverse the ranking either way.
-
-This is a statement about arithmetic and measurement, not evidence about
-real players or about the effectiveness of any coaching. It does not say
-that rare spots are unimportant, or that common spots are; it does not say
-that 80/20 holds or fails in general.
-
-## Open questions
+## ❓ Open questions
 
 * The empirical concentration of avoidable loss by stake and format, on
   anonymised hand histories (FPDB-3 integration, roadmap).
 * How sensitive the ranking is to the reference policy.
 * A controlled study of learning outcomes.
+
+## 🔁 Reproduce
+
+```bash
+python examples/stat005_spot_priority.py
+python -m pytest tests/test_spots.py
+```

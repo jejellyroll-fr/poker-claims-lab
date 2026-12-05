@@ -12,7 +12,7 @@ assumptions = [
   "Standard deviation 100 bb/100; the formula takes any value.",
 ]
 method = "Closed-form confidence interval half-width: z * sd / sqrt(hands / 100)."
-evidence = ["examples/variance_long_run.py", "tests/test_models.py"]
+evidence = ["examples/variance_long_run.py", "tests/test_models.py", "tests/test_sheet_maths.py"]
 references = []
 +++
 -->
@@ -37,7 +37,7 @@ references = []
 | :-- | :-- |
 | 🎯 **Scope** | Cash games; NLHE with an illustrative standard deviation of 100 bb/100. |
 | 🧪 **Method** | Closed-form confidence interval half-width: z * sd / sqrt(hands / 100). |
-| 📂 **Evidence** | [`examples/variance_long_run.py`](../examples/variance_long_run.py) · [`tests/test_models.py`](../tests/test_models.py) |
+| 📂 **Evidence** | [`examples/variance_long_run.py`](../examples/variance_long_run.py) · [`tests/test_models.py`](../tests/test_models.py) · [`tests/test_sheet_maths.py`](../tests/test_sheet_maths.py) |
 | 📚 **References** | — |
 
 <details>

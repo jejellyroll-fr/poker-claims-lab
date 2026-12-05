@@ -29,7 +29,7 @@ def test_no_dollar_display_blocks(claim):
 @pytest.mark.parametrize("claim", CLAIMS, ids=lambda c: c.id)
 def test_inline_math_is_github_safe(claim):
     for segment in re.findall(r"(?<![\\$])\$(?!\$)([^$\n]+?)\$", prose(claim.body)):
-        for bad in ("<", ">", "\\,", "\\;", "\\!", "\\{", "\\}", "\\%", "*"):
+        for bad in ("<", ">", "\\,", "\\;", "\\!", "\\{", "\\}", "\\%", "*", "}_"):
             assert bad not in segment, f"{bad!r} in inline maths ${segment}$"
 
 

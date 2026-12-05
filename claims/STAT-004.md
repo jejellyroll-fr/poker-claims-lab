@@ -59,28 +59,86 @@ references = []
 
 <!-- END GENERATED HEADER -->
 
-## Claim
+## 💡 In one minute
 
-The hypothesis tested here: *about 20 % of decision situations generate
-about 80 % of expected value*. It is an independently stated research
-hypothesis, not a measured fact, not a quotation and not an assessment of
-any particular speaker. No 80/20 ratio is assumed.
+> [!TIP]
+> The hypothesis: *about 20 % of decision situations generate about 80 % of
+> expected value*. It is a research question, not a measured fact: no
+> 80/20 ratio is assumed. Measuring it raises two traps. EV contributions
+> can be **negative**, so a "share of the total" can exceed 100 % or be
+> undefined. And a share measured on a sample needs an **interval**: on
+> synthetic data, a true share of 64 % comes out as 62 % with an interval
+> of 53–73 %, which neither confirms nor refutes "about 80 %". The sheet
+> stays **open** until real data is analysed.
 
-It is **not** the same question as:
+## 📖 Words to know
 
-* [STAT-001](STAT-001.md): profits concentrated across **players**;
-* [STAT-005](STAT-005.md): **avoidable EV loss** across spots, and what to
-  study first.
+| word | meaning, in plain terms |
+| --- | --- |
+| **spot** | a type of decision ("button open, 100 bb deep", "big blind facing a river overbet"...) |
+| **EV contribution** $c_i$ | how much expected value the player's decisions in spot $i$ add per 100 hands, compared with a stated baseline. It can be **negative** |
+| **positive / negative part** | the sum of the positive contributions, and the sum of the losses (as positive numbers), each reported on its own |
+| **top-20 % share** | the part of a total carried by the best fifth of the spots |
+| **session** | a block of play; decisions in one session are correlated (same opponents, same mood) |
+| **cluster bootstrap** | estimating uncertainty by resampling whole sessions, with replacement, many times |
+| **pre-registered band** | the range that counts as "about 80 %", fixed before the data is seen, here 70–90 % |
 
-## In plain words
+Not the same question as [STAT-001](STAT-001.md) (profits across
+**players**) or [STAT-005](STAT-005.md) (avoidable **loss** across spots
+and what to study).
 
-* A **spot** is a type of decision ("button open, 100 bb deep", "big blind
-  facing a river overbet"…).
-* The **EV contribution** of a spot is how much expected value the
-  player's decisions in that spot add per 100 hands, compared with a stated
-  baseline. It can be **negative**: some spots cost money.
-* The claim says: rank the spots by contribution, take the top fifth, and
-  they hold about four fifths of the total.
+## 🧮 The maths
+
+Split the contributions into their positive and negative parts:
+
+```math
+P = \sum_i \max(c_i, 0), \qquad
+N = \sum_i \max(-c_i, 0), \qquad
+\text{net} = P - N .
+```
+
+The top-20 % share is computed **within each part**, with its own
+denominator:
+
+```math
+\text{share}^{+}_{20\%} = \frac{\text{sum of the largest fifth of the positive } c_i}{P},
+\qquad
+\text{share}^{-}_{20\%} = \frac{\text{sum of the largest fifth of the losses}}{N}.
+```
+
+Both lie between 0 and 1. A share of the **net**, top-fifth sum ÷
+$(P - N)$, does not: when losses pull the net down it can exceed 1, and
+when $P = N$ it is a division by zero.
+
+**Verdict against the band.** With a 90 % interval $[a, b]$ for the share
+and the pre-registered band $[0.70, 0.90]$:
+
+```math
+[a, b] \subseteq [0.70, 0.90] \Rightarrow \text{consistent with 80/20},
+\qquad
+[a, b] \cap [0.70, 0.90] = \varnothing \Rightarrow \text{not 80/20},
+\qquad
+\text{otherwise inconclusive}.
+```
+
+<details>
+<summary>🔎 Why resample sessions, not decisions</summary>
+
+If decisions within a session share a random shift $u_s$, their results
+are positively correlated. The variance of a session's total is then
+larger than the sum of its decisions' variances (it adds the covariance
+terms). Resampling single decisions treats them as independent and
+ignores those terms, so the interval comes out too narrow. Resampling
+whole sessions keeps each session's internal correlation, and the
+bootstrap distribution of the share then reflects the true sampling
+variability. On the synthetic data below, these 90 % intervals contained
+the true value in 95 % of 40 seeds. $\blacksquare$
+
+</details>
+
+## 📊 The evidence
+
+**The pipeline:**
 
 ```mermaid
 flowchart LR
@@ -91,27 +149,25 @@ flowchart LR
     P --> S["top-20 % share<br/>with a cluster bootstrap interval"]
     N --> S2["top-20 % share<br/>of the losses"]
     S --> B{"inside the<br/>pre-registered band?"}
+    classDef good fill:#dafbe1,stroke:#1a7f37,color:#0d1117
+    classDef bad fill:#ffebe9,stroke:#cf222e,color:#0d1117
+    classDef info fill:#ddf4ff,stroke:#0969da,color:#0d1117
+    class P,S good
+    class N,S2 bad
+    class D,T,C info
 ```
 
-## Why signed EV needs care
+**Why signed EV needs care.** Four synthetic cases of 10 spots (bb/100):
 
-A "20/80" curve works for quantities that are all positive. EV
-contributions are not. Four synthetic cases of 10 spots (bb/100) show the
-problem and the fix:
-
-| case | contributions | net | positive part: top-20 % share | negative part: top-20 % share | share of the **net** (not used) |
+| case | contributions | net | positive part: top-20 % | negative part: top-20 % | share of the **net** (not used) |
 | --- | --- | ---: | ---: | ---: | ---: |
 | A equal | 1 × 10 | +10 | 20 % | none | 20 % |
 | B concentrated | 40, 40, 2.5 × 8 | +100 | 80 % | none | 80 % |
-| C signed | 5, 3, 2, 0 × 5, −1, −4 | +5 | 80 % | 100 % | **160 %** |
-| D zero net | 3, 2, 0 × 6, −2, −3 | 0 | 100 % | 100 % | **undefined** |
-
-In case C the top two spots "hold 160 % of the EV", because the negative
-spots pull the net total down. In case D the net is zero and no share can
-be computed. Reporting the **positive and negative parts separately**, each
-with its own denominator, gives meaningful numbers in every case.
+| C signed | 5, 3, 2, 0 × 5, −1, −4 | +5 | 80 % | 100 % | ❌ $\color{#cf222e}{\textsf{160}}$ % |
+| D zero net | 3, 2, 0 × 6, −2, −3 | 0 | 100 % | 100 % | ❌ $\color{#cf222e}{\textsf{undefined}}$ |
 
 ```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0969da"}}}}%%
 xychart-beta
     title "Case C: contribution of each spot (bb/100)"
     x-axis ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"]
@@ -119,63 +175,76 @@ xychart-beta
     bar [5, 3, 2, 0, 0, 0, 0, 0, -1, -4]
 ```
 
-## Measuring it: a synthetic dress rehearsal
+In case C the top two spots "hold 160 % of the EV" because the negative
+spots pull the net total down. Reporting the two parts separately gives
+meaningful numbers in every case.
 
-Before any real data, the full method runs on synthetic decision records:
-1,000 sessions of 20 decisions, 10 spots, each session with its own random
-shift (decisions in the same session are correlated). The true top-20 %
-share is 64 %.
+**A synthetic dress rehearsal.** 1,000 sessions of 20 decisions, 10
+spots, each session with its own random shift. True top-20 % share: 64 %.
 
-| measurement | top-20 % share | 90 % interval |
-| --- | ---: | --- |
-| all sessions, 10 spots | 62 % | 53 %–73 % |
-| same decisions, 5 coarser spots (true 41 %) | 42 % | 36 %–50 % |
-| development half of the sessions | 60 % | 50 %–75 % |
-| hold-out half of the sessions | 62 % | 51 %–76 % |
+| measurement | top-20 % share | 90 % interval | vs band 70–90 % |
+| --- | ---: | --- | --- |
+| all sessions, 10 spots | 62 % | 53 %–73 % | ⚠️ $\color{#bf8700}{\textsf{inconclusive}}$ (overlaps) |
+| same decisions, 5 coarser spots (true 41 %) | 42 % | 36 %–50 % | ❌ below the band |
+| development half of the sessions | 60 % | 50 %–75 % | ⚠️ overlaps |
+| hold-out half of the sessions | 62 % | 51 %–76 % | ⚠️ overlaps |
 
-What this shows:
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0969da, #bf8700, #bf8700"}}}}%%
+xychart-beta
+    title "Estimated share (blue) and 90 % interval ends (orange), %"
+    x-axis ["10 spots", "5 spots", "development", "hold-out"]
+    y-axis "top-20 % share (%)" 0 --> 100
+    bar [62, 42, 60, 62]
+    line [53, 36, 50, 51]
+    line [73, 50, 75, 76]
+```
 
-* **The interval matters.** With the pre-registered band of 70–90 % for
-  "about 80 %", the interval 53–73 % overlaps the band. The verdict is
-  **inconclusive**, not "80/20 confirmed" and not "refuted".
-* **Granularity matters.** The same decisions grouped into 5 spots instead
-  of 10 give 42 % instead of 62 %. The taxonomy must be fixed in advance.
-* **The independent unit is the session**, not the decision: the interval
-  comes from resampling whole sessions (a *cluster bootstrap*). Over 40
-  seeds, these 90 % intervals contained the true value 95 % of the time
-  with 1,000 sessions.
-* A **disjoint split** (development / hold-out sessions) checks that the
-  result is not an accident of one sample.
+* **The interval matters.** 53–73 % overlaps the band 70–90 %: the verdict
+  is *inconclusive*, neither "80/20 confirmed" nor "refuted".
+* **Granularity matters.** The same decisions grouped into 5 spots
+  instead of 10 give 42 % instead of 62 %. The taxonomy must be fixed in
+  advance.
+* **The independent unit is the session**, and a disjoint split
+  (development / hold-out) checks that the result is not an accident of
+  one sample.
 
-## Protocol for real data
+**Protocol for real data:**
 
-1. Pre-register ([template](../docs/PREREGISTRATION_TEMPLATE.md)): the spot
-   taxonomy, the EV estimator and its baseline, the denominator (bb/100),
-   the band that counts as "about 80 %", the independent unit, and the
-   development / hold-out split.
+1. Pre-register ([template](../docs/PREREGISTRATION_TEMPLATE.md)) the spot
+   taxonomy, the EV estimator and its baseline, the unit (bb/100), the
+   band that counts as "about 80 %", the independent unit and the split.
 2. Start with offline NLHE cash-game hand histories, by stake, format and
-   population (FPDB-3 import, roadmap). Rake, sampling and selection must be
-   documented.
-3. For each spot, estimate the occurrence rate and the conditional expected
-   contribution, then the contribution in bb/100.
-4. Report the net total, the positive part and the negative part, the
-   concentration curve of each, and the top-20 % share with a cluster
-   bootstrap interval.
+   population (FPDB-3 import, roadmap), documenting rake, sampling and
+   selection.
+3. For each spot, estimate the occurrence rate and the conditional
+   expected contribution, then the contribution in bb/100.
+4. Report the net total, both parts, their concentration curves and the
+   top-20 % share with a cluster bootstrap interval.
 5. Check sensitivity to granularity and stakes, and validate on the
-   hold-out sample. No threshold is tuned after looking at the results.
+   hold-out sample. No threshold is tuned after seeing the results.
 
-## Verdict
+## ⚖️ Verdict
 
-**Open.** The method is defined and implemented (`poker_claims_lab.spots`:
-`signed_report`, `cluster_bootstrap_top_share`, `band_verdict`) and checked
-on synthetic equal, concentrated, signed and zero-total cases. No real data
-has been analysed. Spot-level concentration, whatever it turns out to be,
-says nothing by itself about a player's skill or about what to study (see
-STAT-005).
+> [!NOTE]
+> **Open.** The method is defined and implemented
+> (`poker_claims_lab.spots`: `signed_report`,
+> `cluster_bootstrap_top_share`, `band_verdict`) and checked on synthetic
+> equal, concentrated, signed and zero-total cases. No real data has been
+> analysed. Spot-level concentration, whatever it turns out to be, says
+> nothing by itself about a player's skill or about what to study (see
+> [STAT-005](STAT-005.md)).
 
-## Open questions
+## ❓ Open questions
 
 * The result on authorised, anonymised hand histories, with a defensible
   EV estimator.
 * How much the answer depends on the baseline policy.
 * Whether the share is stable across stakes, formats and years.
+
+## 🔁 Reproduce
+
+```bash
+python examples/stat004_spot_ev_concentration.py
+python -m pytest tests/test_spots.py
+```

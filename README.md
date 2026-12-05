@@ -46,22 +46,36 @@ on, the method, and the scripts and tests that produce the evidence.
 
 | id | claim | status |
 | --- | --- | --- |
-| [EV-001](claims/EV-001.md) | A bad price for the opponent makes a bet profitable | counter-example |
-| [EV-002](claims/EV-002.md) | Protection bets are profitable | counter-example |
-| [EV-003](claims/EV-003.md) | A bet is pointless if the opponent can call profitably | counter-example |
-| [EQ-001](claims/EQ-001.md) | Equity determines playability | open |
-| [GTO-001](claims/GTO-001.md) | GTO maximises winnings | conditional |
-| [GTO-002](claims/GTO-002.md) | Solver outputs apply to real opponents | conditional |
-| [GTO-003](claims/GTO-003.md) | Simplified mixed strategies cost nothing | conditional |
-| [EXP-001](claims/EXP-001.md) | Any deviation from GTO makes you exploitable | counter-example |
-| [STAT-001](claims/STAT-001.md) | Pareto concentration of profits shows skill | open |
-| [STAT-002](claims/STAT-002.md) | A few thousand hands reveal your true winrate | conditional |
-| [STAT-003](claims/STAT-003.md) | Variance disappears in the long run | counter-example |
-| [STAT-004](claims/STAT-004.md) | About 20 % of spots generate about 80 % of expected value | open |
-| [STAT-005](claims/STAT-005.md) | The most common spots hold most of the recoverable EV and should be studied first | open |
-| [HEUR-001](claims/HEUR-001.md) | Heuristics generalise across spots | open |
-| [ICM-001](claims/ICM-001.md) | ICM gives the true monetary value of a stack | conditional |
-| [COMPLEX-001](claims/COMPLEX-001.md) | More complex games give bigger edges | counter-example |
+| [EV-001](claims/EV-001.md) | A bad price for the opponent makes a bet profitable | 🔴 counter-example |
+| [EV-002](claims/EV-002.md) | Protection bets are profitable | 🔴 counter-example |
+| [EV-003](claims/EV-003.md) | A bet is pointless if the opponent can call profitably | 🔴 counter-example |
+| [EQ-001](claims/EQ-001.md) | Equity determines playability | ⚪ open |
+| [GTO-001](claims/GTO-001.md) | GTO maximises winnings | 🟠 conditional |
+| [GTO-002](claims/GTO-002.md) | Solver outputs apply to real opponents | 🟠 conditional |
+| [GTO-003](claims/GTO-003.md) | Simplified mixed strategies cost nothing | 🟠 conditional |
+| [EXP-001](claims/EXP-001.md) | Any deviation from GTO makes you exploitable | 🔴 counter-example |
+| [STAT-001](claims/STAT-001.md) | Pareto concentration of profits shows skill | ⚪ open |
+| [STAT-002](claims/STAT-002.md) | A few thousand hands reveal your true winrate | 🟠 conditional |
+| [STAT-003](claims/STAT-003.md) | Variance disappears in the long run | 🔴 counter-example |
+| [STAT-004](claims/STAT-004.md) | About 20 % of spots generate about 80 % of expected value | ⚪ open |
+| [STAT-005](claims/STAT-005.md) | The most common spots hold most of the recoverable EV and should be studied first | ⚪ open |
+| [HEUR-001](claims/HEUR-001.md) | Heuristics generalise across spots | ⚪ open |
+| [ICM-001](claims/ICM-001.md) | ICM gives the true monetary value of a stack | 🟠 conditional |
+| [COMPLEX-001](claims/COMPLEX-001.md) | More complex games give bigger edges | 🔴 counter-example |
+
+What the verdicts mean:
+
+| verdict | meaning |
+| --- | --- |
+| 🔴 counter-example | a reproducible counter-example refutes the claim as stated; a weaker version may survive |
+| 🟠 conditional | the claim holds only under the assumptions listed in the sheet |
+| ⚪ open | not assessed yet: the tooling or the data is still missing |
+| 🟢 supported | proof or replicated evidence supports the claim within its scope (none yet) |
+
+Every sheet follows the same layout, written for beginners: the claim, a
+one-minute summary, the words to know, the maths (with proofs you can
+unfold), the evidence (tables, diagrams, charts), the verdict, and the
+commands that reproduce every number.
 
 All sheets are **unreviewed**: written by one contributor, not yet checked by
 another. Verdicts are open to challenge; see [the protocol](docs/PROTOCOL.md).
@@ -74,6 +88,7 @@ Python 3.11 or later, no runtime dependencies.
 python -m pip install -e ".[dev]"
 python -m poker_claims_lab list      # the corpus and its statuses
 python -m poker_claims_lab check     # validate every claim sheet
+python -m poker_claims_lab render    # rebuild each sheet's header from its metadata
 python -m pytest                  # models, claims and examples
 python examples/kuhn_gto_vs_best_response.py
 ```

@@ -11,7 +11,7 @@ assumptions = [
   "Simulated players are independent; rake is ignored.",
 ]
 method = "Simulate zero-skill populations to get the null distribution; planned: measure concentration and persistence in real data."
-evidence = ["examples/zero_skill_pareto.py", "tests/test_models.py"]
+evidence = ["examples/zero_skill_pareto.py", "tests/test_models.py", "tests/test_sheet_maths.py"]
 references = ["vanloon2015"]
 +++
 -->
@@ -36,7 +36,7 @@ references = ["vanloon2015"]
 | :-- | :-- |
 | 🎯 **Scope** | Populations of online cash-game players. |
 | 🧪 **Method** | Simulate zero-skill populations to get the null distribution; planned: measure concentration and persistence in real data. |
-| 📂 **Evidence** | [`examples/zero_skill_pareto.py`](../examples/zero_skill_pareto.py) · [`tests/test_models.py`](../tests/test_models.py) |
+| 📂 **Evidence** | [`examples/zero_skill_pareto.py`](../examples/zero_skill_pareto.py) · [`tests/test_models.py`](../tests/test_models.py) · [`tests/test_sheet_maths.py`](../tests/test_sheet_maths.py) |
 | 📚 **References** | [Potter van Loon et al. (2015)](https://doi.org/10.1371/journal.pone.0115479) |
 
 <details>
