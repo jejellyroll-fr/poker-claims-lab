@@ -1,8 +1,24 @@
 # Contributing
 
-Thank you for helping to turn poker claims into evidence.
+Thank you for helping to turn poker claims into evidence. You do not need to
+be a poker professional or a mathematician: re-running a script and saying
+"I get the same numbers" is already a useful review.
 
 ## Ways to contribute
+
+```mermaid
+flowchart TD
+    START([You want to help]) --> Q{What do you have?}
+    Q -- "time to check<br/>someone else's work" --> R["Review a sheet<br/>(issue form)"]
+    Q -- "doubts about<br/>a verdict" --> C["Challenge a verdict<br/>(issue form + evidence)"]
+    Q -- "a statement worth<br/>testing" --> P["Propose a claim<br/>(issue form or pull request)"]
+    R --> PR[Pull request]
+    C --> PR
+    P --> PR
+    PR --> CHK{"CI green and<br/>editorial checklist ok?"}
+    CHK -- yes --> M[Merged]
+    CHK -- no --> FIX[Fix and push again] --> CHK
+```
 
 Each of these starts with an issue form ("New issue" on GitHub):
 
@@ -15,24 +31,44 @@ Each of these starts with an issue form ("New issue" on GitHub):
   request with the evidence is even better.
 * **Propose a claim.** Use the *Propose a claim* form, or go straight to a
   pull request: copy [docs/CLAIM_TEMPLATE.md](docs/CLAIM_TEMPLATE.md) to
-  `claims/<ID>.md`, state the claim in its strongest common form, and add
-  the evidence. `open` is a fine starting status.
+  `claims/<ID>.md`, write the claim as a neutral hypothesis in its strongest
+  reasonable form, and add the evidence. `open` is a fine starting status.
 
 ## Rules for sheets
 
 * Follow [docs/PROTOCOL.md](docs/PROTOCOL.md).
-* Critique claims, not people. Cite sources as references, without
-  attributing intent.
+* Follow the [editorial policy](docs/EDITORIAL_POLICY.md): critique claims,
+  never people. Do not name, link, quote or show the educators, coaches,
+  schools, channels or organisations whose teaching inspired a hypothesis,
+  and do not rate anyone or guess their motives. Scientific papers,
+  datasets and software the work relies on are still cited in full.
 * Every number quoted in a sheet must come from a script in `examples/` or a
   test, and a test should assert it.
 * State the assumptions the verdict depends on, including the convenient ones.
+* Write for a beginner: explain each technical term the first time it
+  appears, and add a diagram or a table when it makes the argument easier to
+  follow. GitHub renders [mermaid](https://mermaid.js.org/) diagrams written
+  in a ` ```mermaid ` block.
+
+## Editorial review
+
+Every pull request is checked against the
+[editorial review checklist](docs/EDITORIAL_POLICY.md#editorial-review-checklist),
+which is also in the pull-request template. `tests/test_editorial.py` catches
+links to video and social-media platforms automatically, but it cannot
+recognise a name or a paraphrased quote, so a person always checks too.
+
+Removing something from a file does not erase it from Git history, from
+GitHub's edit history or from copies made elsewhere. Do not publish
+identifying material in the first place. Rewriting history is never part of
+a routine pull request.
 
 ## Development
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m poker_claims_lab check
-python -m pytest
+python -m poker_claims_lab check   # validates every claim sheet
+python -m pytest                   # models, sheets, examples, editorial checks
 ```
 
 Code is standard-library Python 3.11+. Keep models small and readable: the
