@@ -19,7 +19,7 @@ assumptions = [
 
 <img alt="verdict: Ouvert" src="https://img.shields.io/badge/verdict-Ouvert-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
-[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [🇬🇧 English version](../STAT-001.md)
+[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../STAT-001.md)
 
 </div>
 
@@ -62,18 +62,18 @@ assumptions = [
 
 | mot | sens, en termes simples |
 | --- | --- |
-| **règle des 80/20** (Pareto) | l'idée qu'une petite partie des gens récolte l'essentiel d'un total |
+| **règle des [80/20](../../docs/GLOSSAIRE.md#pareto)** (Pareto) | l'idée qu'une petite partie des gens récolte l'essentiel d'un total |
 | **profits** | ici, la somme des résultats de tous les joueurs gagnants ; les résultats des perdants ne sont pas comptés |
 | **sans talent** | le vrai winrate de chaque joueur vaut exactement 0 : les résultats ne diffèrent que par la chance |
-| **bb/100** | big blinds gagnées pour 100 mains, l'unité habituelle de winrate |
-| **écart type** | la taille typique de la variation aléatoire d'un résultat ; environ 100 bb/100 en no-limit hold'em |
-| **persistance** | la corrélation entre les résultats des mêmes joueurs sur deux périodes séparées. 0 = aucun lien, 1 = classement identique |
-| **corrélation** $r$ | un nombre entre −1 et 1 qui mesure à quel point deux listes varient ensemble |
+| [**bb/100**](../../docs/GLOSSAIRE.md#winrate) | big blinds gagnées pour 100 mains, l'unité habituelle de winrate |
+| [**écart type**](../../docs/GLOSSAIRE.md#standard-deviation) | la taille typique de la variation aléatoire d'un résultat ; environ 100 bb/100 en no-limit hold'em |
+| [**persistance**](../../docs/GLOSSAIRE.md#persistence) | la corrélation entre les résultats des mêmes joueurs sur deux périodes séparées. 0 = aucun lien, 1 = classement identique |
+| [**corrélation**](../../docs/GLOSSAIRE.md#correlation) $r$ | un nombre entre −1 et 1 qui mesure à quel point deux listes varient ensemble |
 
 ## 🧮 Les maths
 
 **La concentration sous la pure chance.** Sans talent, le résultat d'un
-joueur après beaucoup de mains est à peu près normal, de moyenne 0 et de
+joueur après beaucoup de mains est [à peu près normal](../../docs/GLOSSAIRE.md#normal-distribution), de moyenne 0 et de
 dispersion $\sigma$ (la même pour tous). Soit $z_{0.8} \approx 0.8416$ le
 point au-dessus duquel se trouvent les 20 % du haut d'une loi normale
 centrée réduite. Les 20 % du haut prennent alors cette part de tous les
@@ -85,10 +85,10 @@ profits :
 ```
 
 $\sigma$ se simplifie : les 70 % ne dépendent ni du nombre de mains, ni des
-limites, ni de la variance. **Toute** population sans talent le montre.
+limites, ni de la [variance](../../docs/GLOSSAIRE.md#variance). **Toute** population sans talent le montre.
 
 **La persistance.** Si le winrate observé d'un joueur est son vrai winrate
-plus un bruit indépendant, la corrélation entre deux périodes vaut
+plus un bruit [indépendant](../../docs/GLOSSAIRE.md#independence), la corrélation entre deux périodes vaut
 
 ```math
 r = \frac{\operatorname{Var}(\text{vrais winrates})}{\operatorname{Var}(\text{vrais winrates}) + \operatorname{Var}(\text{bruit})}.

@@ -22,7 +22,7 @@ assumptions = [
 
 <img alt="verdict: Ouvert" src="https://img.shields.io/badge/verdict-Ouvert-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
-[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [🇬🇧 English version](../HEUR-001.md)
+[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../HEUR-001.md)
 
 </div>
 
@@ -58,10 +58,10 @@ assumptions = [
 > L'hypothèse : *une règle simple qui marche sur les spots utilisés pour la
 > concevoir marche à peu près aussi bien sur de nouveaux spots*. Par
 > exemple « sur les boards secs, c-bet petit à haute fréquence », conçue à
-> partir d'un échantillon de spots résolus puis appliquée partout. La
+> partir d'un [échantillon](../../docs/GLOSSAIRE.md#sample) de spots résolus puis appliquée partout. La
 > tester correctement demande plus que « la différence n'est pas
 > significative », ce qu'une petite étude trouve presque toujours. Cette
-> fiche définit le test (un test de **non-infériorité** avec une marge
+> fiche définit le test (un test de [**non-infériorité**](../../docs/GLOSSAIRE.md#non-inferiority) avec une marge
 > fixée à l'avance), montre sur des données synthétiques à quoi ressemble
 > chaque issue, et reste **ouverte** tant qu'aucune vraie règle n'a été
 > testée.
@@ -71,20 +71,20 @@ assumptions = [
 | mot | sens, en termes simples |
 | --- | --- |
 | **heuristique** | une règle simple qui remplace une solution complète |
-| **perte d'EV** | combien de big blinds par décision la règle abandonne par rapport à une stratégie de référence |
+| **perte d'[EV](../../docs/GLOSSAIRE.md#expected-value)** | combien de big blinds par décision la règle abandonne par rapport à une stratégie de référence |
 | **échantillon de développement** | les spots qui servent à construire la règle |
-| **échantillon de test** | des spots séparés que la règle n'a jamais vus, utilisés une seule fois, pour le test |
+| [**échantillon de test**](../../docs/GLOSSAIRE.md#hold-out) | des spots séparés que la règle n'a jamais vus, utilisés une seule fois, pour le test |
 | **dégradation** $D$ | de combien la règle perd plus sur l'échantillon de test que sur celui de développement |
 | **marge** $\delta$ | la plus grande dégradation sans importance en pratique, fixée **avant** de regarder les données |
 | **plafond** | la plus grande perte acceptable sur de nouveaux spots, elle aussi fixée à l'avance |
-| **borne de confiance** | la plus haute (ou plus basse) valeur de $D$ encore compatible avec les données, à un niveau de confiance choisi |
-| **grappe** (cluster) | un groupe de décisions qui ne sont pas indépendantes (même board, même main) |
-| **puissance** | la probabilité qu'une étude conclue *étayé* quand la règle se généralise vraiment |
+| [**borne de confiance**](../../docs/GLOSSAIRE.md#confidence-interval) | la plus haute (ou plus basse) valeur de $D$ encore compatible avec les données, à un niveau de confiance choisi |
+| **grappe** (cluster) | un groupe de décisions qui ne sont pas [indépendantes](../../docs/GLOSSAIRE.md#independence) (même board, même main) |
+| [**puissance**](../../docs/GLOSSAIRE.md#power) | la [probabilité](../../docs/GLOSSAIRE.md#probability) qu'une étude conclue *étayé* quand la règle se généralise vraiment |
 
 ## 🧮 Les maths
 
 Pertes moyennes $\bar L_{\text{dev}}$ et $\bar L_{\text{test}}$, avec
-erreurs types $SE_{\text{dev}}$ et $SE_{\text{test}}$ (calculées par
+[erreurs types](../../docs/GLOSSAIRE.md#standard-error) $SE_{\text{dev}}$ et $SE_{\text{test}}$ (calculées par
 grappe quand des décisions partagent un board ou une main) :
 
 ```math
@@ -108,7 +108,7 @@ U \lt \delta
 Si la borne **inférieure** de $D$ est au-dessus de $\delta$, ou celle de la
 perte de test au-dessus du plafond, la règle **échoue** ; tout autre cas
 est **non concluant**. Avec $k$ règles ou sous-groupes testés, on utilise
-$\alpha / k$ (Bonferroni).
+$\alpha / k$ ([Bonferroni](../../docs/GLOSSAIRE.md#multiple-comparisons)).
 
 **Puissance** avec $n$ décisions indépendantes par échantillon, une
 dispersion $s$ et une vraie dégradation $D$ :
@@ -137,7 +137,7 @@ précis avec un $D$ négligeable le peut.
 
 **Formule de puissance.** Avec le même $n$ et la même dispersion $s$ par
 échantillon, $\text{SE}(\hat D) = s\sqrt{2/n}$. $\hat D$ suit à peu près
-une loi normale de moyenne $D$, donc
+une [loi normale](../../docs/GLOSSAIRE.md#normal-distribution) de moyenne $D$, donc
 $\Pr[U \lt \delta] = \Pr\bigl[\hat D \lt \delta - z_{1-\alpha}\text{SE}\bigr]
 = \Phi\bigl((\delta - D)/\text{SE} - z_{1-\alpha}\bigr)$. $\blacksquare$
 
@@ -224,13 +224,13 @@ xychart-beta
 > **Ouvert.** Le protocole est défini et implémenté
 > (`poker_claims_lab.noninferiority`), et l'exemple jouet montre chaque
 > issue. Aucune vraie heuristique n'a encore été testée : il faut des spots
-> résolus comme référence (solveur CFR de poker-eval), une étude
-> préenregistrée et un échantillon de test.
+> résolus comme référence (solveur [CFR](../../docs/GLOSSAIRE.md#regret) de poker-eval), une étude
+> [préenregistrée](../../docs/GLOSSAIRE.md#pre-registration) et un échantillon de test.
 
 ## ❓ Questions ouvertes
 
-* Quelle référence : un équilibre de solveur (l'heuristique est-elle une
-  bonne *approximation* ?) ou une meilleure réponse à une population
+* Quelle référence : un [équilibre](../../docs/GLOSSAIRE.md#nash-equilibrium) de solveur (l'heuristique est-elle une
+  bonne *approximation* ?) ou une [meilleure réponse](../../docs/GLOSSAIRE.md#best-response) à une population
   (est-elle *rentable* ?) ? Les deux peuvent diverger (voir
   [GTO-001](GTO-001.md), [GTO-002](GTO-002.md)).
 * Quelle marge a un sens économique pour un format et une limite donnés ?

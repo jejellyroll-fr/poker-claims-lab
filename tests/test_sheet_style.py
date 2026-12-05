@@ -57,14 +57,18 @@ def test_every_claim_has_a_french_sheet():
     assert sorted(s.id for s in SHEETS if s.lang == "fr") == sorted(c.id for c in CLAIMS)
 
 
-@pytest.mark.parametrize("sheet", SHEETS, ids=str)
-def test_no_dollar_display_blocks(sheet):
-    assert "$$" not in prose(sheet.body), "use a ```math fence for display maths"
+GLOSSARIES = [repo_root() / "docs" / "GLOSSARY.md", repo_root() / "docs" / "GLOSSAIRE.md"]
+MATHS_TEXTS = [(str(s), s.body) for s in SHEETS] + [(p.name, p.read_text(encoding="utf-8")) for p in GLOSSARIES]
 
 
-@pytest.mark.parametrize("sheet", SHEETS, ids=str)
-def test_inline_math_is_github_safe(sheet):
-    for segment in re.findall(r"(?<![\\$])\$(?!\$)([^$\n]+?)\$", prose(sheet.body)):
+@pytest.mark.parametrize("name, body", MATHS_TEXTS, ids=[n for n, _ in MATHS_TEXTS])
+def test_no_dollar_display_blocks(name, body):
+    assert "$$" not in prose(body), "use a ```math fence for display maths"
+
+
+@pytest.mark.parametrize("name, body", MATHS_TEXTS, ids=[n for n, _ in MATHS_TEXTS])
+def test_inline_math_is_github_safe(name, body):
+    for segment in re.findall(r"(?<![\\$])\$(?!\$)([^$\n]+?)\$", prose(body)):
         for bad in ("<", ">", "\\,", "\\;", "\\!", "\\{", "\\}", "\\%", "*", "}_"):
             assert bad not in segment, f"{bad!r} in inline maths ${segment}$"
 
@@ -91,13 +95,16 @@ def test_verdict_box_matches_status(sheet):
     assert VERDICT_BOX[sheet.status] in verdict
 
 
-@pytest.mark.parametrize("sheet", SHEETS, ids=str)
-def test_relative_links_resolve(sheet):
+LINKING_FILES = [s.path for s in SHEETS] + GLOSSARIES + [repo_root() / "README.md", repo_root() / "claims" / "fr" / "README.md"]
+
+
+@pytest.mark.parametrize("path", LINKING_FILES, ids=lambda p: str(p.relative_to(repo_root())))
+def test_relative_links_resolve(path):
     """Every relative link (sheet to sheet, sheet to docs, examples, tests) points to a file."""
-    for target in re.findall(r"\]\(([^)\s#]+)(?:#[^)]*)?\)", sheet.text):
+    for target in re.findall(r"\]\(([^)\s#]+)(?:#[^)]*)?\)", path.read_text(encoding="utf-8")):
         if "://" in target:
             continue
-        assert (sheet.path.parent / target).resolve().exists(), f"broken link {target}"
+        assert (path.parent / target).resolve().exists(), f"broken link {target}"
 
 
 @pytest.mark.parametrize("sheet", [s for s in SHEETS if s.lang == "fr"], ids=str)

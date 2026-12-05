@@ -52,6 +52,13 @@ on, the method, and the scripts and tests that produce the evidence.
 > generated from it, and a test flags any French sheet whose English
 > original changed since it was translated.
 
+> [!NOTE]
+> 📘 **New to the maths?** The glossary ([English](docs/GLOSSARY.md) ·
+> [français](docs/GLOSSAIRE.md)) explains every notion the sheets use, from
+> probability and expected value to variance, confidence intervals and
+> Nash equilibria, with formulas, poker examples and diagrams. Each sheet
+> links the first mention of a notion to its entry.
+
 | id | claim | status |
 | --- | --- | --- |
 | [EV-001](claims/EV-001.md) | A bad price for the opponent makes a bet profitable | 🔴 counter-example |
@@ -97,6 +104,7 @@ python -m pip install -e ".[dev]"
 python -m poker_claims_lab list      # the corpus and its statuses
 python -m poker_claims_lab check     # validate every claim sheet
 python -m poker_claims_lab render    # rebuild each sheet's header from its metadata
+python -m poker_claims_lab link      # link maths notions to the glossary
 python -m pytest                  # models, claims and examples
 python examples/kuhn_gto_vs_best_response.py
 ```

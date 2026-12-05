@@ -35,6 +35,9 @@ Style guide (see any sheet in claims/ for a worked example):
 
 * Write for a beginner: explain each poker or maths term the first time it
   appears, ideally in the "Words to know" table.
+  Maths notions also have an entry in docs/GLOSSARY.md (French:
+  docs/GLOSSAIRE.md); `python -m poker_claims_lab link` links their first
+  mention to it, and `check` fails if one is mentioned but not linked.
 * Every result is backed by maths: state the formula in a $$ ... $$ block,
   explain each symbol in words, and put the derivation in a
   <details><summary>🔎 Proof</summary> ... </details> block so it does not

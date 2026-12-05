@@ -27,7 +27,7 @@ references = []
 
 <img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
-[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [🇫🇷 Version française](fr/STAT-004.md)
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/STAT-004.md)
 
 </div>
 
@@ -63,10 +63,10 @@ references = []
 
 > [!TIP]
 > The hypothesis: *about 20 % of decision situations generate about 80 % of
-> expected value*. It is a research question, not a measured fact: no
-> 80/20 ratio is assumed. Measuring it raises two traps. EV contributions
+> [expected value](../docs/GLOSSARY.md#expected-value)*. It is a research question, not a measured fact: no
+> [80/20](../docs/GLOSSARY.md#pareto) ratio is assumed. Measuring it raises two traps. EV contributions
 > can be **negative**, so a "share of the total" can exceed 100 % or be
-> undefined. And a share measured on a sample needs an **interval**: on
+> undefined. And a share measured on a [sample](../docs/GLOSSARY.md#sample) needs an **interval**: on
 > synthetic data, a true share of 64 % comes out as 62 % with an interval
 > of 53–73 %, which neither confirms nor refutes "about 80 %". The sheet
 > stays **open** until real data is analysed.
@@ -79,9 +79,9 @@ references = []
 | **EV contribution** $c_i$ | how much expected value the player's decisions in spot $i$ add per 100 hands, compared with a stated baseline. It can be **negative** |
 | **positive / negative part** | the sum of the positive contributions, and the sum of the losses (as positive numbers), each reported on its own |
 | **top-20 % share** | the part of a total carried by the best fifth of the spots |
-| **session** | a block of play; decisions in one session are correlated (same opponents, same mood) |
-| **cluster bootstrap** | estimating uncertainty by resampling whole sessions, with replacement, many times |
-| **pre-registered band** | the range that counts as "about 80 %", fixed before the data is seen, here 70–90 % |
+| **session** | a block of play; decisions in one session are [correlated](../docs/GLOSSARY.md#correlation) (same opponents, same mood) |
+| **cluster [bootstrap](../docs/GLOSSARY.md#bootstrap)** | estimating uncertainty by resampling whole sessions, with replacement, many times |
+| **[pre-registered](../docs/GLOSSARY.md#pre-registration) band** | the range that counts as "about 80 %", fixed before the data is seen, here 70–90 % |
 
 Not the same question as [STAT-001](STAT-001.md) (profits across
 **players**) or [STAT-005](STAT-005.md) (avoidable **loss** across spots
@@ -125,9 +125,9 @@ and the pre-registered band $[0.70, 0.90]$:
 <summary>🔎 Why resample sessions, not decisions</summary>
 
 If decisions within a session share a random shift $u_s$, their results
-are positively correlated. The variance of a session's total is then
+are positively correlated. The [variance](../docs/GLOSSARY.md#variance) of a session's total is then
 larger than the sum of its decisions' variances (it adds the covariance
-terms). Resampling single decisions treats them as independent and
+terms). Resampling single decisions treats them as [independent](../docs/GLOSSARY.md#independence) and
 ignores those terms, so the interval comes out too narrow. Resampling
 whole sessions keeps each session's internal correlation, and the
 bootstrap distribution of the share then reflects the true sampling
@@ -157,7 +157,7 @@ flowchart LR
     class D,T,C info
 ```
 
-**Why signed EV needs care.** Four synthetic cases of 10 spots (bb/100):
+**Why signed EV needs care.** Four synthetic cases of 10 spots ([bb/100](../docs/GLOSSARY.md#winrate)):
 
 | case | contributions | net | positive part: top-20 % | negative part: top-20 % | share of the **net** (not used) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -187,7 +187,7 @@ spots, each session with its own random shift. True top-20 % share: 64 %.
 | all sessions, 10 spots | 62 % | 53 %–73 % | ⚠️ $\color{#bf8700}{\textsf{inconclusive}}$ (overlaps) |
 | same decisions, 5 coarser spots (true 41 %) | 42 % | 36 %–50 % | ❌ below the band |
 | development half of the sessions | 60 % | 50 %–75 % | ⚠️ overlaps |
-| hold-out half of the sessions | 62 % | 51 %–76 % | ⚠️ overlaps |
+| [hold-out](../docs/GLOSSARY.md#hold-out) half of the sessions | 62 % | 51 %–76 % | ⚠️ overlaps |
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0969da, #bf8700, #bf8700"}}}}%%
@@ -219,7 +219,7 @@ xychart-beta
    selection.
 3. For each spot, estimate the occurrence rate and the conditional
    expected contribution, then the contribution in bb/100.
-4. Report the net total, both parts, their concentration curves and the
+4. Report the net total, both parts, their [concentration curves](../docs/GLOSSARY.md#concentration-curve) and the
    top-20 % share with a cluster bootstrap interval.
 5. Check sensitivity to granularity and stakes, and validate on the
    hold-out sample. No threshold is tuned after seeing the results.

@@ -20,7 +20,7 @@ assumptions = [
 
 <img alt="verdict: Conditionnel" src="https://img.shields.io/badge/verdict-Conditionnel-bf8700?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
-[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [🇬🇧 English version](../STAT-002.md)
+[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../STAT-002.md)
 
 </div>
 
@@ -63,16 +63,16 @@ assumptions = [
 
 | mot | sens, en termes simples |
 | --- | --- |
-| **winrate** | le résultat moyen, en big blinds pour 100 mains (bb/100) |
-| **écart type** $\sigma$ | la variation typique des résultats sur 100 mains ; ici 100 bb/100, un ordre de grandeur courant en no-limit hold'em |
-| **intervalle de confiance à 95 %** | un intervalle construit pour contenir le vrai winrate dans 95 % des échantillons |
+| [**winrate**](../../docs/GLOSSAIRE.md#winrate) | le résultat moyen, en big blinds pour 100 mains (bb/100) |
+| [**écart type**](../../docs/GLOSSAIRE.md#standard-deviation) $\sigma$ | la variation typique des résultats sur 100 mains ; ici 100 bb/100, un ordre de grandeur courant en no-limit hold'em |
+| **[intervalle de confiance](../../docs/GLOSSAIRE.md#confidence-interval) à 95 %** | un intervalle construit pour contenir le vrai winrate dans 95 % des [échantillons](../../docs/GLOSSAIRE.md#sample) |
 | **demi-largeur** $m$ | la partie « ± » de l'intervalle : sa précision |
 | **taille d'échantillon** $n$ | le nombre de mains jouées |
 
 ## 🧮 Les maths
 
 Sur $n$ mains, il y a $n/100$ blocs de 100 mains. Le winrate moyen
-$\bar x$ a une erreur type $\sigma / \sqrt{n/100}$, et l'intervalle à 95 %
+$\bar x$ a une [erreur type](../../docs/GLOSSAIRE.md#standard-error) $\sigma / \sqrt{n/100}$, et l'intervalle à 95 %
 vaut
 
 ```math
@@ -92,8 +92,8 @@ Diviser $m$ par deux multiplie $n$ par **quatre** : la précision coûte cher.
 
 Le résultat de chaque bloc de 100 mains a une moyenne $\mu$ (le vrai
 winrate) et un écart type $\sigma$. La moyenne de $k = n/100$ blocs
-indépendants a une variance $\sigma^2 / k$, donc un écart type
-$\sigma/\sqrt k$. D'après le théorème central limite, elle est à peu près
+[indépendants](../../docs/GLOSSAIRE.md#independence) a une [variance](../../docs/GLOSSAIRE.md#variance) $\sigma^2 / k$, donc un écart type
+$\sigma/\sqrt k$. D'après le [théorème central limite](../../docs/GLOSSAIRE.md#central-limit-theorem), elle est à peu près
 normale, donc elle tombe à moins de $1.96$ écarts types de $\mu$ 95 % du
 temps. En renversant l'énoncé, on obtient l'intervalle autour de $\bar x$.
 En posant $1.96 \sigma/\sqrt{k} = m$, on obtient $k = (1.96 \sigma/m)^2$,

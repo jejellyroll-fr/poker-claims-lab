@@ -24,7 +24,7 @@ assumptions = [
 
 <img alt="verdict: Ouvert" src="https://img.shields.io/badge/verdict-Ouvert-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
-[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [🇬🇧 English version](../STAT-004.md)
+[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../STAT-004.md)
 
 </div>
 
@@ -60,11 +60,11 @@ assumptions = [
 
 > [!TIP]
 > L'hypothèse : *environ 20 % des situations de décision génèrent environ
-> 80 % de l'espérance de gain*. C'est une question de recherche, pas un
-> fait mesuré : aucun ratio 80/20 n'est supposé. La mesurer pose deux
+> 80 % de l'[espérance de gain](../../docs/GLOSSAIRE.md#expected-value)*. C'est une question de recherche, pas un
+> fait mesuré : aucun ratio [80/20](../../docs/GLOSSAIRE.md#pareto) n'est supposé. La mesurer pose deux
 > pièges. Les contributions d'EV peuvent être **négatives**, donc une
 > « part du total » peut dépasser 100 % ou ne pas être définie. Et une part
-> mesurée sur un échantillon demande un **intervalle** : sur des données
+> mesurée sur un [échantillon](../../docs/GLOSSAIRE.md#sample) demande un **intervalle** : sur des données
 > synthétiques, une vraie part de 64 % ressort à 62 % avec un intervalle
 > de 53 à 73 %, ce qui ne confirme ni ne réfute « environ 80 % ». La fiche
 > reste **ouverte** tant que des données réelles n'ont pas été analysées.
@@ -77,9 +77,9 @@ assumptions = [
 | **contribution d'EV** $c_i$ | l'espérance de gain qu'ajoutent les décisions du joueur dans le spot $i$, pour 100 mains, par rapport à une référence déclarée. Elle peut être **négative** |
 | **partie positive / négative** | la somme des contributions positives, et la somme des pertes (en nombres positifs), chacune présentée à part |
 | **part des 20 % du haut** | la partie d'un total portée par le meilleur cinquième des spots |
-| **session** | un bloc de jeu ; les décisions d'une même session sont corrélées (mêmes adversaires, même humeur) |
-| **bootstrap par grappes** | estimer l'incertitude en rééchantillonnant des sessions entières, avec remise, de nombreuses fois |
-| **bande préenregistrée** | l'intervalle qui compte comme « environ 80 % », fixé avant de voir les données, ici 70 à 90 % |
+| **session** | un bloc de jeu ; les décisions d'une même session sont [corrélées](../../docs/GLOSSAIRE.md#correlation) (mêmes adversaires, même humeur) |
+| **[bootstrap](../../docs/GLOSSAIRE.md#bootstrap) par grappes** | estimer l'incertitude en rééchantillonnant des sessions entières, avec remise, de nombreuses fois |
+| **bande [préenregistrée](../../docs/GLOSSAIRE.md#pre-registration)** | l'intervalle qui compte comme « environ 80 % », fixé avant de voir les données, ici 70 à 90 % |
 
 Ce n'est pas la même question que [STAT-001](STAT-001.md) (les profits
 entre **joueurs**) ou [STAT-005](STAT-005.md) (la **perte** évitable entre
@@ -123,10 +123,10 @@ la part et la bande préenregistrée $[0.70, 0.90]$ :
 <summary>🔎 Pourquoi rééchantillonner des sessions, pas des décisions</summary>
 
 Si les décisions d'une session partagent un décalage aléatoire $u_s$,
-leurs résultats sont positivement corrélés. La variance du total d'une
+leurs résultats sont positivement corrélés. La [variance](../../docs/GLOSSAIRE.md#variance) du total d'une
 session est alors plus grande que la somme des variances de ses décisions
 (elle ajoute les termes de covariance). Rééchantillonner les décisions
-une par une les traite comme indépendantes et ignore ces termes, donc
+une par une les traite comme [indépendantes](../../docs/GLOSSAIRE.md#independence) et ignore ces termes, donc
 l'intervalle sort trop étroit. Rééchantillonner des sessions entières
 garde la corrélation interne de chaque session, et la distribution
 bootstrap de la part reflète alors la vraie variabilité d'échantillonnage.
@@ -157,7 +157,7 @@ flowchart LR
 ```
 
 **Pourquoi une EV signée demande de la prudence.** Quatre cas synthétiques
-de 10 spots (bb/100) :
+de 10 spots ([bb/100](../../docs/GLOSSAIRE.md#winrate)) :
 
 | cas | contributions | net | partie positive : 20 % du haut | partie négative : 20 % du haut | part du **net** (non utilisée) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -225,7 +225,7 @@ xychart-beta
    concentration et la part des 20 % du haut avec un intervalle bootstrap
    par grappes.
 5. Vérifier la sensibilité à la granularité et aux limites, et valider
-   sur l'échantillon de test. Aucun seuil n'est réglé après avoir vu les
+   sur l'[échantillon de test](../../docs/GLOSSAIRE.md#hold-out). Aucun seuil n'est réglé après avoir vu les
    résultats.
 
 ## ⚖️ Verdict

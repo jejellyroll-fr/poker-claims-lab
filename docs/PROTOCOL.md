@@ -55,7 +55,7 @@ sheet lists both:
 * **scope**: game, street, format, stack depths, population.
 * **assumptions**: every modelling choice the verdict depends on, including
   the convenient ones (e.g. "the hand is checked down if hero checks",
-  "results are independent across hands", "ICM finish probabilities are
+  "results are [independent](GLOSSARY.md#independence) across hands", "[ICM](GLOSSARY.md#icm) finish [probabilities](GLOSSARY.md#probability) are
   proportional to chips").
 
 Changing an assumption is a **new experiment**, not a refutation.
@@ -106,16 +106,16 @@ difference, even when a large one exists. To claim that a difference is
 If the interval is too wide to decide, the verdict is *inconclusive*, never
 *supported*. [HEUR-001](../claims/HEUR-001.md) applies this rule, with an
 example of each outcome, and `poker_claims_lab.noninferiority` implements it
-(non-inferiority, equivalence by two one-sided tests, cluster-robust
-standard errors, power).
+([non-inferiority](GLOSSARY.md#non-inferiority), equivalence by two one-sided tests, cluster-robust
+[standard errors](GLOSSARY.md#standard-error), [power](GLOSSARY.md#power)).
 
 ## 4. Kinds of evidence
 
 | kind | what it is | what must be reported |
 | --- | --- | --- |
-| **Formal** | exact computation in a model small enough to solve (Kuhn poker, one-street toy games, closed-form EV), or a proof written in the sheet | the model and every assumption |
-| **Simulation** | seeded Monte Carlo | the seed, the sample size and the standard error |
-| **Empirical** | hand-history data | source and licence, anonymisation, a pre-registered hypothesis and analysis, a hold-out sample not used to form the hypothesis, effect sizes with confidence intervals (not only p-values) |
+| **Formal** | exact computation in a model small enough to solve ([Kuhn poker](GLOSSARY.md#kuhn-poker), one-street toy games, closed-form EV), or a proof written in the sheet | the model and every assumption |
+| **Simulation** | seeded [Monte Carlo](GLOSSARY.md#monte-carlo) | the seed, the [sample size](GLOSSARY.md#sample) and the standard error |
+| **Empirical** | hand-history data | source and licence, anonymisation, a [pre-registered](GLOSSARY.md#pre-registration) hypothesis and analysis, a [hold-out](GLOSSARY.md#hold-out) sample not used to form the hypothesis, effect sizes with confidence intervals (not only p-values) |
 
 Every piece of evidence is a file in this repository (`examples/`, `tests/`,
 or a notebook) and is listed in the sheet's `evidence` field. CI checks that
@@ -167,12 +167,12 @@ checklist are in [EDITORIAL_POLICY.md](EDITORIAL_POLICY.md).
 
 | term | meaning |
 | --- | --- |
-| **EV** (expected value) | the average result of a decision if it were repeated many times, in chips or big blinds |
-| **equity** | the share of the pot a hand would win on average if all cards were dealt with no more betting |
-| **range** | the set of hands a player can hold in a given situation, with their probabilities |
-| **best response** | the strategy that earns the most against one fixed opponent strategy |
-| **exploitability** | how much a perfect opponent could win against a strategy, compared with the equilibrium value |
-| **equilibrium** (Nash) | a pair of strategies where neither player can gain by changing alone |
+| [**EV**](GLOSSARY.md#expected-value) (expected value) | the average result of a decision if it were repeated many times, in chips or big blinds |
+| [**equity**](GLOSSARY.md#equity) | the share of the pot a hand would win on average if all cards were dealt with no more betting |
+| [**range**](GLOSSARY.md#range) | the set of hands a player can hold in a given situation, with their probabilities |
+| [**best response**](GLOSSARY.md#best-response) | the strategy that earns the most against one fixed opponent strategy |
+| [**exploitability**](GLOSSARY.md#exploitability) | how much a perfect opponent could win against a strategy, compared with the equilibrium value |
+| [**equilibrium**](GLOSSARY.md#nash-equilibrium) (Nash) | a pair of strategies where neither player can gain by changing alone |
 | **hold-out sample** | data kept aside and only used once, to test a hypothesis formed on other data |
-| **confidence interval** | a range of values compatible with the data at a stated confidence level (e.g. 95 %) |
+| [**confidence interval**](GLOSSARY.md#confidence-interval) | a range of values compatible with the data at a stated confidence level (e.g. 95 %) |
 | **straw man** | a weakened version of a claim, easier to refute than the real one |

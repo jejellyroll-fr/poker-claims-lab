@@ -19,7 +19,7 @@ assumptions = [
 
 <img alt="verdict: Contre-exemple" src="https://img.shields.io/badge/verdict-Contre--exemple-cf222e?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
-[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [🇬🇧 English version](../STAT-003.md)
+[← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../STAT-003.md)
 
 </div>
 
@@ -49,10 +49,10 @@ assumptions = [
 ## 💡 En une minute
 
 > [!TIP]
-> « La variance s'équilibre sur le long terme » confond deux quantités.
+> « La [variance](../../docs/GLOSSAIRE.md#variance) s'équilibre sur le [long terme](../../docs/GLOSSAIRE.md#law-of-large-numbers) » confond deux quantités.
 > Votre résultat **moyen** par main se stabilise bien vers votre vrai
-> winrate. Mais l'écart entre votre résultat **total** et ce que vous
-> « auriez dû » gagner continue de **grandir**, comme la racine carrée du
+> [winrate](../../docs/GLOSSAIRE.md#winrate). Mais l'écart entre votre résultat **total** et ce que vous
+> « auriez dû » gagner continue de **grandir**, comme la [racine carrée](../../docs/GLOSSAIRE.md#square-root-law) du
 > nombre de mains. La chance ne s'équilibre jamais ; un joueur gagnant la
 > **dépasse** simplement, parce que son avantage grandit plus vite
 > (proportionnellement au nombre de mains).
@@ -61,9 +61,9 @@ assumptions = [
 
 | mot | sens, en termes simples |
 | --- | --- |
-| **résultat espéré** (EV) | ce que vous gagneriez en moyenne avec votre vrai winrate : ici 2 bb pour 100 mains |
+| **résultat espéré** ([EV](../../docs/GLOSSAIRE.md#expected-value)) | ce que vous gagneriez en moyenne avec votre vrai winrate : ici 2 bb pour 100 mains |
 | **résultat total** | les jetons réellement gagnés sur toutes les mains jouées |
-| **écart type** $\sigma$ | la variation typique sur 100 mains, ici 100 bb |
+| [**écart type**](../../docs/GLOSSAIRE.md#standard-deviation) $\sigma$ | la variation typique sur 100 mains, ici 100 bb |
 | **buy-in** | 100 big blinds ; 10 buy-ins = 1 000 bb |
 | **$\sqrt n$** | la racine carrée de $n$ : elle grandit, mais de plus en plus lentement (×10 mains → ×3.16 de variation) |
 
@@ -89,7 +89,7 @@ normale centrée réduite :
 \Pr[\text{perdant au total}] = \Phi\!\left(-\frac{\mu\sqrt k}{\sigma}\right) \xrightarrow[k\to\infty]{} 0 .
 ```
 
-* La probabilité d'être 10 buy-ins **sous l'espérance** **augmente**,
+* La [probabilité](../../docs/GLOSSAIRE.md#probability) d'être 10 buy-ins **sous l'espérance** **augmente**,
   jusqu'à 50 % : la variation finit par dépasser n'importe quel montant
   fixé.
 * La probabilité d'être **perdant au total** **diminue**, jusqu'à 0 :
@@ -98,11 +98,11 @@ normale centrée réduite :
 <details>
 <summary>🔎 Preuve</summary>
 
-Le total est une somme de $k$ blocs indépendants de moyenne $\mu$ et de
+Le total est une somme de $k$ blocs [indépendants](../../docs/GLOSSAIRE.md#independence) de moyenne $\mu$ et de
 variance $\sigma^2$ : sa moyenne vaut $\mu k$ et sa variance $k\sigma^2$
 (les variances de termes indépendants s'additionnent), donc son écart type
 vaut $\sigma\sqrt k$. La moyenne est le total divisé par $k$ : écart type
-$\sigma/\sqrt k$. D'après le théorème central limite, le total est à peu
+$\sigma/\sqrt k$. D'après le [théorème central limite](../../docs/GLOSSAIRE.md#central-limit-theorem), le total est à peu
 près normal, donc
 
 * être au moins $D$ sous sa moyenne a pour probabilité

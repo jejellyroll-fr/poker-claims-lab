@@ -23,7 +23,7 @@ references = []
 
 <img alt="verdict: Conditional" src="https://img.shields.io/badge/verdict-Conditional-bf8700?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
-[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [🇫🇷 Version française](fr/STAT-002.md)
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/STAT-002.md)
 
 </div>
 
@@ -57,7 +57,7 @@ references = []
 > "I'm at 5 bb/100 over 50 000 hands, so I'm a winner." Not so fast: with
 > normal no-limit swings, that result is compatible with anything from
 > **losing 3.8** to **winning 13.8** bb/100. The precision of a winrate
-> improves only with the **square root** of the number of hands: four
+> improves only with the [**square root**](../docs/GLOSSARY.md#square-root-law) of the number of hands: four
 > times more hands for twice the precision. Pinning a winrate down to
 > ± 1 bb/100 takes almost **4 million** hands.
 
@@ -65,16 +65,16 @@ references = []
 
 | word | meaning, in plain terms |
 | --- | --- |
-| **winrate** | average result, in big blinds per 100 hands (bb/100) |
-| **standard deviation** $\sigma$ | the typical swing of results per 100 hands; here 100 bb/100, a usual order of magnitude in no-limit hold'em |
-| **95 % confidence interval** | a range built so that, in 95 % of samples, it contains the true winrate |
+| [**winrate**](../docs/GLOSSARY.md#winrate) | average result, in big blinds per 100 hands (bb/100) |
+| [**standard deviation**](../docs/GLOSSARY.md#standard-deviation) $\sigma$ | the typical swing of results per 100 hands; here 100 bb/100, a usual order of magnitude in no-limit hold'em |
+| **95 % [confidence interval](../docs/GLOSSARY.md#confidence-interval)** | a range built so that, in 95 % of samples, it contains the true winrate |
 | **half-width** $m$ | the "±" part of the interval: its precision |
-| **sample size** $n$ | number of hands played |
+| [**sample size**](../docs/GLOSSARY.md#sample) $n$ | number of hands played |
 
 ## 🧮 The maths
 
 Over $n$ hands there are $n/100$ blocks of 100 hands. The average winrate
-$\bar x$ has a standard error $\sigma / \sqrt{n/100}$, and the 95 % interval
+$\bar x$ has a [standard error](../docs/GLOSSARY.md#standard-error) $\sigma / \sqrt{n/100}$, and the 95 % interval
 is
 
 ```math
@@ -93,9 +93,9 @@ Halving $m$ multiplies $n$ by **four**: precision is expensive.
 <summary>🔎 Where the formula comes from</summary>
 
 The result of each block of 100 hands has mean $\mu$ (the true winrate)
-and standard deviation $\sigma$. The average of $k = n/100$ independent
-blocks has variance $\sigma^2 / k$, so standard deviation $\sigma/\sqrt k$.
-By the central limit theorem it is approximately normal, so it falls
+and standard deviation $\sigma$. The average of $k = n/100$ [independent](../docs/GLOSSARY.md#independence)
+blocks has [variance](../docs/GLOSSARY.md#variance) $\sigma^2 / k$, so standard deviation $\sigma/\sqrt k$.
+By the [central limit theorem](../docs/GLOSSARY.md#central-limit-theorem) it is [approximately normal](../docs/GLOSSARY.md#normal-distribution), so it falls
 within $1.96$ standard deviations of $\mu$ 95 % of the time. Reversing the
 statement gives the interval around $\bar x$. Setting
 $1.96 \sigma/\sqrt{k} = m$ gives $k = (1.96 \sigma/m)^2$, i.e. the second
