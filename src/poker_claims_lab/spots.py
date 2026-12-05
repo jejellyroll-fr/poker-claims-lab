@@ -207,3 +207,113 @@ def apparent_top_share_under_noise(strata: int = 20, true_value: float = 1.0, sd
         share = top_share(estimates, strata_fraction)
         total += share if share is not None else strata_fraction
     return total / trials
+
+
+# --- Signed EV contributions and their concentration (STAT-004) -------------
+
+
+def signed_report(values: Sequence[float], strata_fraction: float = 0.2) -> dict[str, float | None]:
+    """Concentration of signed per-stratum EV contributions, reported safely.
+
+    * ``net``: total contribution (can be zero or negative);
+    * ``positive_total`` / ``negative_total``: the two parts, each its own
+      denominator;
+    * ``top_share_positive`` / ``top_share_negative``: concentration of each
+      part over all strata (None when that part is zero);
+    * ``naive_signed_top_share``: top strata's sum divided by the net total,
+      the misleading figure: it can exceed 100 % or be undefined (None when
+      the net total is zero). Reported only to show why it is not used.
+    """
+    parts = signed_parts(values)
+    k = strata_fraction * len(values)
+    ordered = sorted(values, reverse=True)
+    whole, frac = int(k), k - int(k)
+    top = sum(ordered[:whole]) + (ordered[whole] * frac if whole < len(ordered) and frac else 0.0)
+    net = parts["net"]
+    return {
+        "net": net,
+        "positive_total": parts["positive_total"],
+        "negative_total": parts["negative_total"],
+        # Shares are over ALL strata: "20 % of spots" counts every spot, with
+        # the other sign's spots contributing 0 to this part.
+        "top_share_positive": top_share([max(0.0, v) for v in values], strata_fraction),
+        "top_share_negative": top_share([max(0.0, -v) for v in values], strata_fraction),
+        "naive_signed_top_share": top / net if net else None,
+    }
+
+
+def cluster_bootstrap_top_share(records: Sequence[tuple[Hashable, str, float]], strata_fraction: float = 0.2,
+                                resamples: int = 1000, confidence: float = 0.9,
+                                seed: int = 0) -> tuple[float, float, float]:
+    """Top share of positive stratum contributions, with a cluster bootstrap interval.
+
+    ``records`` are (cluster, stratum, contribution) triples: one per decision,
+    the cluster being the independent unit (hand, session, player). Clusters
+    are resampled with replacement, which keeps the correlation of decisions
+    inside a cluster. Returns (estimate, low, high), a percentile interval.
+    """
+    import random
+
+    if not 0 < confidence < 1 or resamples < 10:
+        raise ValueError("confidence must be in (0, 1) and resamples at least 10")
+    by_cluster: dict[Hashable, list[tuple[str, float]]] = {}
+    for cluster, stratum, value in records:
+        by_cluster.setdefault(cluster, []).append((stratum, value))
+    clusters = list(by_cluster)
+    if len(clusters) < 2:
+        raise ValueError("need at least two clusters")
+    strata = sorted({s for _, s, _ in records})
+
+    def share(chosen):
+        totals = dict.fromkeys(strata, 0.0)
+        for c in chosen:
+            for stratum, value in by_cluster[c]:
+                totals[stratum] += value
+        positive = [max(0.0, v) for v in totals.values()]
+        result = top_share(positive, strata_fraction)
+        return result if result is not None else float("nan")
+
+    rng = random.Random(seed)
+    estimate = share(clusters)
+    draws = sorted(share([rng.choice(clusters) for _ in clusters]) for _ in range(resamples))
+    draws = [d for d in draws if d == d]  # drop resamples with no positive total
+    lo = draws[int((1 - confidence) / 2 * (len(draws) - 1))]
+    hi = draws[int((1 + confidence) / 2 * (len(draws) - 1))]
+    return estimate, lo, hi
+
+
+def band_verdict(low: float, high: float, band: tuple[float, float] = (0.7, 0.9)) -> str:
+    """Compare an interval for the top share with a pre-registered band.
+
+    "consistent" when the whole interval lies inside the band, "outside" when
+    it does not touch the band, "inconclusive" otherwise. The band (what
+    counts as "about 80 %") must be fixed before the data is seen.
+    """
+    b_low, b_high = band
+    if not 0 <= b_low < b_high <= 1 or low > high:
+        raise ValueError("invalid band or interval")
+    if b_low <= low and high <= b_high:
+        return "consistent"
+    if high < b_low or low > b_high:
+        return "outside"
+    return "inconclusive"
+
+
+def toy_records(stratum_means: Sequence[float], clusters: int = 300, decisions_per_cluster: int = 20,
+                sd: float = 1.0, cluster_sd: float = 0.5, seed: int = 4) -> list[tuple[int, str, float]]:
+    """Synthetic decisions: each cluster (session) plays strata uniformly at random.
+
+    Contribution of a decision = its stratum's mean + a session effect + noise.
+    Used by examples/stat004_spot_ev_concentration.py and its tests.
+    """
+    import random
+
+    rng = random.Random(seed)
+    names = [f"S{i + 1}" for i in range(len(stratum_means))]
+    out = []
+    for c in range(clusters):
+        shift = rng.gauss(0, cluster_sd)
+        for _ in range(decisions_per_cluster):
+            i = rng.randrange(len(names))
+            out.append((c, names[i], stratum_means[i] + shift + rng.gauss(0, sd)))
+    return out
