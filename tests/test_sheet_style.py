@@ -4,6 +4,10 @@ GitHub runs Markdown before maths: inside ``$...$`` and ``$$...$$`` it eats
 the backslash of ``\\,`` and ``\\;`` and escapes ``<`` and ``>`` twice. Display
 maths therefore goes in ```math fences (left untouched), and inline maths
 uses ``\\lt`` / ``\\gt``.
+
+GitHub's MathJax also refuses some macros, showing "The following macros
+are not allowed" instead of the formula: ``\\operatorname`` (use
+``\\mathrm``), and macros that define or load things.
 """
 
 import re
@@ -64,6 +68,19 @@ MATHS_TEXTS = [(str(s), s.body) for s in SHEETS] + [(p.name, p.read_text(encodin
 @pytest.mark.parametrize("name, body", MATHS_TEXTS, ids=[n for n, _ in MATHS_TEXTS])
 def test_no_dollar_display_blocks(name, body):
     assert "$$" not in prose(body), "use a ```math fence for display maths"
+
+
+GITHUB_FORBIDDEN_MACROS = re.compile(
+    r"\\(?:operatorname|DeclareMathOperator|newcommand|renewcommand|def|let|href|require|class|cssId|style|unicode)(?![a-zA-Z])"
+)
+ALL_MARKDOWN = sorted(p for p in repo_root().rglob("*.md") if not {".venv", ".git", "node_modules"} & set(p.parts))
+
+
+@pytest.mark.parametrize("path", ALL_MARKDOWN, ids=lambda p: str(p.relative_to(repo_root())))
+def test_no_macro_github_refuses(path):
+    """GitHub renders "The following macros are not allowed" for these."""
+    found = GITHUB_FORBIDDEN_MACROS.findall(path.read_text(encoding="utf-8"))
+    assert not found, f"macros GitHub refuses: {sorted(set(found))} (use \\mathrm{{...}} for operator names)"
 
 
 @pytest.mark.parametrize("name, body", MATHS_TEXTS, ids=[n for n, _ in MATHS_TEXTS])

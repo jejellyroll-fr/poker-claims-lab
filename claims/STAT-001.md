@@ -92,7 +92,7 @@ stakes or the [variance](../docs/GLOSSARY.md#variance). **Any** zero-skill popul
 [independent](../docs/GLOSSARY.md#independence) noise, the correlation between two periods is
 
 ```math
-r = \frac{\operatorname{Var}(\text{true winrates})}{\operatorname{Var}(\text{true winrates}) + \operatorname{Var}(\text{noise})}.
+r = \frac{\mathrm{Var}(\text{true winrates})}{\mathrm{Var}(\text{true winrates}) + \mathrm{Var}(\text{noise})}.
 ```
 
 With zero skill the numerator is 0, so $r = 0$. With 10 % of players at
@@ -116,8 +116,8 @@ $\varphi(z_{0.8})/\varphi(0) = e^{-z_{0.8}^2/2}$. $\blacksquare$
 
 **Persistence.** Write period results as $T + N_1$ and $T + N_2$, with
 true winrate $T$ and independent noises of variance $\sigma_N^2$. Then
-$\operatorname{Cov} = \operatorname{Var}(T)$ and each variance is
-$\operatorname{Var}(T) + \sigma_N^2$, which gives the formula. $\blacksquare$
+$\mathrm{Cov} = \mathrm{Var}(T)$ and each variance is
+$\mathrm{Var}(T) + \sigma_N^2$, which gives the formula. $\blacksquare$
 
 </details>
 

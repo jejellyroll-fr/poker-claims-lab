@@ -241,11 +241,11 @@ How far results typically land from their [expected value](#expected-value),
 measured as the average **squared** gap:
 
 ```math
-\operatorname{Var}(X) = \mathbb E\bigl[(X - \mu)^2\bigr], \qquad \mu = \mathbb E[X] .
+\mathrm{Var}(X) = \mathbb E\bigl[(X - \mu)^2\bigr], \qquad \mu = \mathbb E[X] .
 ```
 
 For [independent](#independence) results, variances **add up**:
-$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$.
+$\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$.
 That simple rule is behind the whole of section 2. Its unit is squared
 (bb²), so in practice one reads its square root, the
 [standard deviation](#standard-deviation).
@@ -253,7 +253,7 @@ That simple rule is behind the whole of section 2. Its unit is squared
 <a id="standard-deviation"></a>
 ### Standard deviation
 
-The square root of the [variance](#variance), $\sigma = \sqrt{\operatorname{Var}}$,
+The square root of the [variance](#variance), $\sigma = \sqrt{\mathrm{Var}}$,
 in the same unit as the results. It is the typical size of a swing. In
 no-limit hold'em, a standard deviation around **100 bb per 100 hands** is a
 usual order of magnitude (the STAT sheets use this value).
@@ -459,7 +459,7 @@ The [correlation](#correlation) between the same players' results in two
 separate periods. If results are true skill $T$ plus independent noise $N$:
 
 ```math
-r = \frac{\operatorname{Var}(T)}{\operatorname{Var}(T) + \operatorname{Var}(N)} .
+r = \frac{\mathrm{Var}(T)}{\mathrm{Var}(T) + \mathrm{Var}(N)} .
 ```
 
 With zero skill $r = 0$; a clearly positive $r$ is evidence of skill

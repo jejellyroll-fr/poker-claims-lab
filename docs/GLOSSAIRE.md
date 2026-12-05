@@ -253,12 +253,12 @@ de 50 %).
 tombent typiquement, mesurée comme la moyenne de l'écart **au carré** :
 
 ```math
-\operatorname{Var}(X) = \mathbb E\bigl[(X - \mu)^2\bigr], \qquad \mu = \mathbb E[X] .
+\mathrm{Var}(X) = \mathbb E\bigl[(X - \mu)^2\bigr], \qquad \mu = \mathbb E[X] .
 ```
 
 Pour des résultats [indépendants](#independence), les variances
 **s'additionnent** :
-$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$.
+$\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$.
 Cette règle simple porte toute la section 2. Son unité est au carré (bb²),
 donc en pratique on lit sa racine carrée, l'[écart type](#standard-deviation).
 
@@ -266,7 +266,7 @@ donc en pratique on lit sa racine carrée, l'[écart type](#standard-deviation).
 ### Écart type
 
 La racine carrée de la [variance](#variance),
-$\sigma = \sqrt{\operatorname{Var}}$, dans la même unité que les résultats.
+$\sigma = \sqrt{\mathrm{Var}}$, dans la même unité que les résultats.
 C'est la taille typique d'une variation. En no-limit hold'em, un écart type
 d'environ **100 bb pour 100 mains** est un ordre de grandeur courant (les
 fiches STAT utilisent cette valeur).
@@ -483,7 +483,7 @@ deux périodes séparées. Si les résultats valent le vrai talent $T$ plus un
 bruit indépendant $N$ :
 
 ```math
-r = \frac{\operatorname{Var}(T)}{\operatorname{Var}(T) + \operatorname{Var}(N)} .
+r = \frac{\mathrm{Var}(T)}{\mathrm{Var}(T) + \mathrm{Var}(N)} .
 ```
 
 Sans talent, $r = 0$ ; un $r$ nettement positif est un signe de talent
