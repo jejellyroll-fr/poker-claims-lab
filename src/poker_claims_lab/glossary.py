@@ -98,7 +98,7 @@ TERM_IDS = [t.id for t in TERMS]
 # links and images, HTML tags, bare URLs.
 _PROTECTED = re.compile(
     r"""
-      ^```.*?^```                                  # fenced block
+      ^[ \t]*```.*?^[ \t]*```                      # fenced block, indented or not
     | <!--.*?-->                                   # HTML comment
     | <!--\ BEGIN\ GENERATED.*?END\ GENERATED\ HEADER\ -->
     | ^\#.*?$                                      # heading
@@ -210,7 +210,7 @@ def linked_files(root: Path | None = None) -> dict[Path, str]:
     root = root or repo_root()
     files = {p: "en" for p in sorted((root / "claims").glob("*.md"))}
     files.update({p: "fr" for p in sorted((root / "claims" / "fr").glob("*.md")) if p.name != "README.md"})
-    for name in ("docs/PROTOCOL.md",):
+    for name in ("docs/PROTOCOL.md", "docs/BENCHMARKS.md"):
         if (root / name).exists():
             files[root / name] = "en"
     return files
