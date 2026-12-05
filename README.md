@@ -85,6 +85,7 @@ python examples/kuhn_gto_vs_best_response.py
 | `cfr` | benchmark | vanilla CFR (Zinkevich et al., 2007) with exploitability tracking |
 | `river` | GTO-002 | polarised bettor vs bluff-catcher, sensitivity to the real bluff share |
 | `stats` | STAT-002, STAT-003 | winrate intervals, sample sizes, long-run spread |
+| `noninferiority` | HEUR-001 | does a rule generalise? Margin-based non-inferiority and equivalence tests, cluster-robust errors, power |
 | `population` | STAT-001 | zero-skill populations: concentration vs persistence |
 | `icm` | ICM-001 | Malmuth-Harville ICM, risk premium of an all-in call |
 | `equity` | EQ-001 | auditable pure-Python hold'em equity (exact or seeded Monte Carlo) |

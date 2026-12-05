@@ -104,7 +104,10 @@ difference, even when a large one exists. To claim that a difference is
 2. show that the **confidence interval** of the difference stays below δ.
 
 If the interval is too wide to decide, the verdict is *inconclusive*, never
-*supported*. HEUR-001 applies this rule.
+*supported*. [HEUR-001](../claims/HEUR-001.md) applies this rule, with an
+example of each outcome, and `poker_claims_lab.noninferiority` implements it
+(non-inferiority, equivalence by two one-sided tests, cluster-robust
+standard errors, power).
 
 ## 4. Kinds of evidence
 
@@ -123,7 +126,8 @@ those paths exist and runs every example.
 Before opening real data, write down and commit: the hypothesis, the
 population, the metric and its units, the analysis, the margin or threshold
 that decides the verdict, and how the data is split into a development set
-and a hold-out set. Changing any of these after seeing the results turns the
+and a hold-out set. [PREREGISTRATION_TEMPLATE.md](PREREGISTRATION_TEMPLATE.md)
+lists every item. Changing any of these after seeing the results turns the
 study into an exploration, which can suggest a hypothesis but cannot test it.
 
 ## 5. Review
