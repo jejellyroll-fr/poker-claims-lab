@@ -23,6 +23,9 @@ How to use this template (delete this comment in your sheet):
 * Editorial policy (docs/EDITORIAL_POLICY.md): no names, links, quotes or
   screenshots identifying who taught the idea, and no "this is commonly
   taught" unless that is itself measured.
+* Never read "not significantly different" as "the same": to claim that a
+  difference is small, pre-register a margin and show the confidence interval
+  stays inside it (docs/PROTOCOL.md section 3, docs/PREREGISTRATION_TEMPLATE.md).
 -->
 
 ## Claim
