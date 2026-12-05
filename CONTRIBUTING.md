@@ -33,6 +33,23 @@ Each of these starts with an issue form ("New issue" on GitHub):
   pull request: copy [docs/CLAIM_TEMPLATE.md](docs/CLAIM_TEMPLATE.md) to
   `claims/<ID>.md`, write the claim as a neutral hypothesis in its strongest
   reasonable form, and add the evidence. `open` is a fine starting status.
+  The comment inside the template explains the layout every sheet follows.
+
+How a new sheet goes from idea to pull request:
+
+```mermaid
+flowchart LR
+    T["Copy<br/>docs/CLAIM_TEMPLATE.md"] --> M["Fill the metadata<br/>(between the +++ lines)"]
+    M --> W["Write the body:<br/>summary, maths, evidence,<br/>diagrams, verdict"]
+    W --> R["python -m poker_claims_lab render<br/>(builds the header)"]
+    R --> C["python -m poker_claims_lab check<br/>python -m pytest"]
+    C --> P["Pull request"]
+```
+
+The metadata sits in an HTML comment at the top of the sheet, so GitHub
+does not show it as raw text. `render` turns it into the coloured header
+readers see (title, verdict badge, summary card), and `check` fails if the
+header and the metadata disagree.
 
 ## Rules for sheets
 
@@ -49,6 +66,11 @@ Each of these starts with an issue form ("New issue" on GitHub):
   appears, and add a diagram or a table when it makes the argument easier to
   follow. GitHub renders [mermaid](https://mermaid.js.org/) diagrams written
   in a ` ```mermaid ` block.
+* Back each result with its maths: the formula in a ` ```math ` block, each
+  symbol explained in words, the proof in a collapsible `<details>` block.
+  `tests/test_sheet_style.py` checks the GitHub-specific pitfalls (inline
+  maths that GitHub's Markdown would break, missing sections, a verdict box
+  that does not match the status).
 
 ## Editorial review
 
@@ -67,6 +89,7 @@ a routine pull request.
 
 ```bash
 python -m pip install -e ".[dev]"
+python -m poker_claims_lab render  # rebuilds sheet headers after editing metadata
 python -m poker_claims_lab check   # validates every claim sheet
 python -m pytest                   # models, sheets, examples, editorial checks
 ```
