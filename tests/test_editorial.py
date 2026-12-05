@@ -15,7 +15,7 @@ from poker_claims_lab.claims import repo_root
 ROOT = repo_root()
 PUBLIC = sorted(
     p
-    for pattern in ("*.md", "claims/*.md", "docs/*.md", "examples/*.py", ".github/**/*.md", ".github/**/*.yml")
+    for pattern in ("*.md", "claims/*.md", "claims/fr/*.md", "docs/*.md", "examples/*.py", ".github/**/*.md", ".github/**/*.yml")
     for p in ROOT.glob(pattern)
 )
 POLICY = ROOT / "docs" / "EDITORIAL_POLICY.md"
@@ -27,7 +27,10 @@ PLATFORMS = re.compile(
     re.I,
 )
 # Prevalence wordings the policy replaced; they assert something unmeasured.
-PREVALENCE = re.compile(r"strongest common (form|wording)|claims that circulate", re.I)
+PREVALENCE = re.compile(
+    r"strongest common (form|wording)|claims that circulate|forme courante la plus forte|affirmations qui circulent",
+    re.I,
+)
 
 
 def test_public_files_found():
@@ -51,6 +54,7 @@ def test_detectors_work():
     assert not PLATFORMS.search("https://doi.org/10.1126/science.aay2400")
     assert not PLATFORMS.search("https://github.com/jejellyroll-fr/poker-eval")
     assert PREVALENCE.search("state it in its strongest common form")
+    assert PREVALENCE.search("les affirmations qui circulent")
 
 
 def test_pull_request_template_has_editorial_checklist():

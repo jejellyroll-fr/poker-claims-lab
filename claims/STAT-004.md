@@ -27,7 +27,7 @@ references = []
 
 <img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
-[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md)
+[← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [🇫🇷 Version française](fr/STAT-004.md)
 
 </div>
 
