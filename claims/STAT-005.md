@@ -35,7 +35,7 @@ references = []
 
 **Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
 
-| | |
+| 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | NLHE cash games; one player's decisions grouped into a mutually exclusive spot taxonomy; EV loss against a stated reference policy. |
 | 🧪 **Method** | Exact arithmetic on a two-spot counter-example (frequency versus impact rank), a priority score under stated learning assumptions, concentration curves on synthetic strata, and a seeded simulation of how estimation noise inflates concentration. Empirical part: planned pre-registered study on hand histories. |

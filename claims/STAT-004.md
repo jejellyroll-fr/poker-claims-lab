@@ -37,7 +37,7 @@ references = []
 
 **Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
 
-| | |
+| 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | NLHE cash games, by stake, format and population; one player's (or a population's) decisions grouped into a mutually exclusive spot taxonomy. |
 | 🧪 **Method** | Pre-registered concentration curve of per-spot EV contributions, positive and negative parts separately, with a cluster bootstrap interval for the top-20 % share compared with a pre-registered band; sensitivity to granularity and stakes; validation on a disjoint sample. Checked first on synthetic equal, concentrated, signed and zero-total cases. |

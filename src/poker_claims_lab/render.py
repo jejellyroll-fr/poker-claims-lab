@@ -96,7 +96,7 @@ def render_header(claim: Claim, refs: dict[str, tuple[str, str]]) -> str:
             f"**Verdict:** {emoji} **{label}**. {STATUSES[claim.status]} "
             f"**Review:** {claim.review}, {review_text}.",
             "",
-            "| | |",
+            "| 🗂️ **At a glance** | |",
             "| :-- | :-- |",
             f"| 🎯 **Scope** | {claim.scope} |",
             f"| 🧪 **Method** | {claim.method} |",

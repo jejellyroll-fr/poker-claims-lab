@@ -32,7 +32,7 @@ references = []
 
 **Verdict:** 🔴 **Counter-example**. A reproducible counter-example refutes the claim as stated. **Review:** unreviewed, not yet checked by a second contributor.
 
-| | |
+| 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | Cash games, total results of one player. |
 | 🧪 **Method** | Closed-form spread of the total result and probability of being far below expectation as the sample grows. |
@@ -49,36 +49,124 @@ references = []
 
 <!-- END GENERATED HEADER -->
 
-## Claim
+## 💡 In one minute
 
-"Variance evens out in the long run."
+> [!TIP]
+> "Variance evens out in the long run" confuses two quantities. Your
+> **average** result per hand does settle down to your true winrate. But
+> the gap between your **total** result and what you "should" have won
+> keeps **growing**, like the square root of the number of hands. Luck
+> never evens out; a winning player simply **outgrows** it, because the
+> edge grows faster (in proportion to the hands).
 
-## Analysis
+## 📖 Words to know
 
-Two different quantities are mixed up:
+| word | meaning, in plain terms |
+| --- | --- |
+| **expected result** (EV) | what you would win on average with your true winrate: here 2 bb per 100 hands |
+| **total result** | the chips actually won over all the hands played |
+| **standard deviation** $\sigma$ | the typical swing per 100 hands, here 100 bb |
+| **buy-in** | 100 big blinds; 10 buy-ins = 1 000 bb |
+| **$\sqrt n$** | the square root of $n$: it grows, but slower and slower (×10 hands → ×3.16 swing) |
 
-* the **average** result per hand converges to the true winrate (its
-  standard error falls like 1/√n);
-* the **total** result's deviation from expectation *grows* like √n.
+## 🧮 The maths
+
+Play $n$ hands, i.e. $k = n/100$ blocks of 100, with true winrate $\mu$
+and standard deviation $\sigma$ per block:
+
+```math
+\underbrace{\text{expected total} = \mu\,k}_{\text{grows like } n}
+\qquad
+\underbrace{\text{sd of the total} = \sigma\sqrt{k}}_{\text{grows like } \sqrt n}
+\qquad
+\underbrace{\text{sd of the average} = \sigma / \sqrt{k}}_{\text{shrinks like } 1/\sqrt n}
+```
+
+Two consequences, with $\Phi$ the standard normal distribution function:
+
+```math
+\Pr[\text{at least } D \text{ below EV}] = \Phi\!\left(-\frac{D}{\sigma\sqrt k}\right) \xrightarrow[k\to\infty]{} \tfrac12,
+\qquad
+\Pr[\text{losing overall}] = \Phi\!\left(-\frac{\mu\sqrt k}{\sigma}\right) \xrightarrow[k\to\infty]{} 0 .
+```
+
+* The chance of being 10 buy-ins **behind expectation** goes **up**, to
+  50 %: the swing outgrows any fixed amount.
+* The chance of being **a net loser** goes **down**, to 0: the edge
+  $\mu k$ outgrows the swing $\sigma\sqrt k$.
+
+<details>
+<summary>🔎 Proof</summary>
+
+The total is a sum of $k$ independent blocks with mean $\mu$ and variance
+$\sigma^2$: its mean is $\mu k$ and its variance $k\sigma^2$ (variances of
+independent terms add), so its standard deviation is $\sigma\sqrt k$. The
+average is the total divided by $k$: standard deviation $\sigma/\sqrt k$.
+By the central limit theorem the total is approximately normal, so
+
+* being at least $D$ below its mean has probability
+  $\Phi(-D/(\sigma\sqrt k))$; the argument tends to 0 and $\Phi(0) = \tfrac12$;
+* being below 0 has probability $\Phi(-\mu k/(\sigma\sqrt k)) = \Phi(-\mu\sqrt k/\sigma)$;
+  for $\mu \gt 0$ the argument tends to $-\infty$ and $\Phi \to 0$. $\blacksquare$
+
+</details>
+
+## 📊 The evidence
+
+True winrate 2 bb/100, $\sigma$ = 100 bb/100:
 
 | hands | sd of total (bb) | P(≥ 10 buy-ins below EV) | P(losing overall) |
 | --- | --- | --- | --- |
-| 10 000 | 1 000 | 15.9 % | 42.1 % |
+| 10 000 | 1 000 | 15.9 % | $\color{#cf222e}{\textsf{42.1}}$ % |
 | 100 000 | 3 162 | 37.6 % | 26.4 % |
 | 1 000 000 | 10 000 | 46.0 % | 2.3 % |
-| 10 000 000 | 31 623 | 48.7 % | ≈ 0 % |
+| 10 000 000 | 31 623 | $\color{#cf222e}{\textsf{48.7}}$ % | $\color{#1a7f37}{\approx \textsf{0}}$ % |
 
-The chance of being at least 1 000 bb (10 buy-ins) behind expectation
-*increases* with volume, towards 50 %. Luck does not "even out"; it is
-outgrown by the edge, which grows like n.
+The expected total (middle line) and the band that contains the total
+95 % of the time (outer lines), in big blinds:
 
-## Verdict
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#cf222e, #0969da, #1a7f37"}}}}%%
+xychart-beta
+    title "Total result after n hands (bb): 95 % band around EV"
+    x-axis "hands" ["0", "100k", "250k", "500k", "1M", "2M", "4M"]
+    y-axis "bb" -10000 --> 120000
+    line [0, -4198, -4800, -3859, 400, 12281, 40800]
+    line [0, 2000, 5000, 10000, 20000, 40000, 80000]
+    line [0, 8198, 14800, 23859, 39600, 67719, 119200]
+```
 
-**Counter-example.** What survives: for a player with a positive edge, the
-probability of being a net loser tends to zero, because the edge (∝ n)
-outgrows the noise (∝ √n). The noise itself never disappears.
+The band **widens** (luck grows), but the middle line rises faster: the
+lower edge only climbs above 0 after about a million hands.
 
-## Open questions
+```mermaid
+flowchart LR
+    N["More hands"] --> A["Average per hand<br/>→ true winrate<br/>(noise ÷ √n)"]
+    N --> T["Total vs EV<br/>gap grows<br/>(noise × √n)"]
+    N --> E["Edge in total<br/>grows × n"]
+    E & T --> W["Winner's chance of<br/>being behind overall → 0"]
+    classDef good fill:#dafbe1,stroke:#1a7f37,color:#0d1117
+    classDef bad fill:#ffebe9,stroke:#cf222e,color:#0d1117
+    class A,E,W good
+    class T bad
+```
+
+## ⚖️ Verdict
+
+> [!CAUTION]
+> **Counter-example.** Variance does not disappear: the gap between
+> results and expectation *grows* with volume. What survives: for a
+> player with a positive edge, the probability of being a net loser tends
+> to zero, because the edge (∝ n) outgrows the noise (∝ √n).
+
+## ❓ Open questions
 
 Downswing length and depth distributions (requires path simulation, not
 only end-point distributions).
+
+## 🔁 Reproduce
+
+```bash
+python examples/variance_long_run.py
+python -m pytest tests/test_models.py tests/test_sheet_maths.py
+```

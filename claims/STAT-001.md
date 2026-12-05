@@ -32,7 +32,7 @@ references = ["vanloon2015"]
 
 **Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
 
-| | |
+| 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | Populations of online cash-game players. |
 | 🧪 **Method** | Simulate zero-skill populations to get the null distribution; planned: measure concentration and persistence in real data. |
@@ -49,30 +49,130 @@ references = ["vanloon2015"]
 
 <!-- END GENERATED HEADER -->
 
-## Claim
+## 💡 In one minute
 
-"Poker follows the 80/20 rule: a small group of winners takes most of the
-money because they are better."
+> [!TIP]
+> "20 % of players take 80 % of the profits, so they must be better." In
+> a simulated population where **nobody has any skill**, the top 20 % still
+> take about **70 %** of all profits. This is not a quirk of the
+> simulation: for pure luck, a short formula gives
+> $e^{-z^2/2} \approx 0.70$. Concentration is what luck produces. The
+> sign of skill is **persistence**: the same players winning again in a
+> new period.
 
-## What the simulation shows
+## 📖 Words to know
 
-In a population of 10 000 players where **nobody has an edge** (50 000 hands
-each), the top 20 % of players still earn about 70 % of all profits. Strong
-concentration of profits is what luck alone produces.
+| word | meaning, in plain terms |
+| --- | --- |
+| **80/20 rule** (Pareto) | the idea that a small share of people collect most of a total |
+| **profits** | here, the sum of the results of all players who finished ahead; losers' results are not counted |
+| **zero skill** | every player's true winrate is exactly 0: results differ only by luck |
+| **bb/100** | big blinds won per 100 hands, the usual winrate unit |
+| **standard deviation** (sd) | the typical size of a result's random swing; about 100 bb/100 in no-limit hold'em |
+| **persistence** | the correlation between the same players' results in two separate periods. 0 = no link, 1 = identical ranking |
+| **correlation** $r$ | a number from −1 to 1 measuring how two lists move together |
 
-What luck does not produce is **persistence**: the correlation between the
-same players' results over two disjoint periods is about 0 (r ≈ −0.01) in
-the zero-skill population. With 10 % of players given a real +5 bb/100 edge,
-persistence becomes positive but small at this sample size (r ≈ +0.09).
-Persistence is the test Potter van Loon et al. (2015) use on real data.
+## 🧮 The maths
 
-## Why the claim stays open
+**Concentration under pure luck.** With zero skill, a player's result after
+many hands is approximately normal with mean 0 and some spread $\sigma$
+(the same for everyone). Let $z_{0.8} \approx 0.8416$ be the point above
+which the top 20 % of a standard normal lies. The top 20 % then take this
+share of all profits:
 
-The simulation only shows that concentration *alone* is not evidence of
-skill. Whether real populations show a 20/80 split, and how much of it
-persists, needs hand-history data (FPDB-3 integration, roadmap P1).
+```math
+\text{share}_{20\%} = \frac{\mathbb E[X \,;\, X \gt z_{0.8}\,\sigma]}{\mathbb E[X \,;\, X \gt 0]}
+= \frac{\varphi(z_{0.8})}{\varphi(0)} = e^{-z_{0.8}^2/2} \approx 0.702 .
+```
 
-## Open questions
+$\sigma$ cancels out: the 70 % does not depend on the number of hands, the
+stakes or the variance. **Any** zero-skill population shows it.
+
+**Persistence.** If a player's observed winrate is their true winrate plus
+independent noise, the correlation between two periods is
+
+```math
+r = \frac{\operatorname{Var}(\text{true winrates})}{\operatorname{Var}(\text{true winrates}) + \operatorname{Var}(\text{noise})}.
+```
+
+With zero skill the numerator is 0, so $r = 0$. With 10 % of players at
++5 bb/100 and the rest at 0: true-winrate variance $0.1 \times 0.9 \times 5^2 = 2.25$,
+noise variance over 50 000 hands $100^2 / 500 = 20$, so $r \approx 0.10$.
+
+<details>
+<summary>🔎 Proof of the concentration formula</summary>
+
+For $X \sim \mathcal N(0, \sigma^2)$ with density $\frac{1}{\sigma}\varphi(x/\sigma)$,
+and any $a \ge 0$:
+
+```math
+\mathbb E[X \,;\, X > a] = \int_a^\infty x \,\tfrac{1}{\sigma}\varphi(x/\sigma)\,dx
+= \sigma \int_{a/\sigma}^\infty t\,\varphi(t)\,dt = \sigma\,\varphi(a/\sigma),
+```
+
+because $\varphi'(t) = -t \varphi(t)$. Taking $a = z_{0.8}\sigma$ for the top
+20 % and $a = 0$ for all winners, the ratio is
+$\varphi(z_{0.8})/\varphi(0) = e^{-z_{0.8}^2/2}$. $\blacksquare$
+
+**Persistence.** Write period results as $T + N_1$ and $T + N_2$, with
+true winrate $T$ and independent noises of variance $\sigma_N^2$. Then
+$\operatorname{Cov} = \operatorname{Var}(T)$ and each variance is
+$\operatorname{Var}(T) + \sigma_N^2$, which gives the formula. $\blacksquare$
+
+</details>
+
+## 📊 The evidence
+
+Simulation: 10 000 players, 50 000 hands each, sd 100 bb/100, two
+independent periods.
+
+| population | top 20 % share of profits | persistence $r$ | formula |
+| --- | --- | --- | --- |
+| nobody has an edge | ⚠️ **70 %** | $\color{#8c959f}{\textsf{-0.010}}$ | 70.2 %, $r = 0$ |
+| 10 % of players at +5 bb/100 | ⚠️ **67 %** | $\color{#1a7f37}{\textsf{+0.093}}$ | $r \approx 0.10$ |
+
+```mermaid
+pie showData
+    title Zero skill: share of all profits (%)
+    "Top 20 % of players" : 70
+    "Other winners" : 30
+```
+
+```mermaid
+flowchart LR
+    C["Profits concentrated<br/>in a few players"] --> Q{"Same players<br/>on top next period?"}
+    Q -->|"no (r ≈ 0)"| L["Luck explains it"]
+    Q -->|"yes (r clearly > 0)"| S["Evidence of skill"]
+    classDef warn fill:#fff8c5,stroke:#bf8700,color:#0d1117
+    classDef bad fill:#ffebe9,stroke:#cf222e,color:#0d1117
+    classDef good fill:#dafbe1,stroke:#1a7f37,color:#0d1117
+    class C warn
+    class L bad
+    class S good
+```
+
+Even with a real edge, persistence is **small** at 50 000 hands
+($r \approx 0.1$): the noise variance (20) dwarfs the skill variance
+(2.25). Persistence is the test Potter van Loon et al. (2015) use on real
+data.
+
+## ⚖️ Verdict
+
+> [!NOTE]
+> **Open.** The simulation and the formula show that concentration
+> *alone* is not evidence of skill: luck produces about 70 % for the top
+> 20 % in any zero-skill population. Whether real populations show a
+> 20/80 split, and how much of it persists, needs hand-history data
+> (FPDB-3 integration, roadmap P1).
+
+## ❓ Open questions
 
 * Concentration and persistence in real data, by stake and by year.
 * Effect of rake, which pushes the median result below zero.
+
+## 🔁 Reproduce
+
+```bash
+python examples/zero_skill_pareto.py
+python -m pytest tests/test_models.py tests/test_sheet_maths.py
+```

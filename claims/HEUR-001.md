@@ -35,7 +35,7 @@ references = []
 
 **Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
 
-| | |
+| 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | Postflop heuristics in NLHE, judged by EV loss per decision against a stated baseline policy. |
 | 🧪 **Method** | Pre-registered non-inferiority test of the degradation (hold-out minus development loss) against a margin delta, plus an absolute-loss ceiling; outcome classes supported within margin / fails / inconclusive. Illustrated on seeded synthetic losses; to be run on solved spots. |
