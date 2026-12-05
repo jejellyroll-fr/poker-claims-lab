@@ -1,7 +1,7 @@
 <!--
 +++
 id = "STAT-001"
-source = "f09043d65a24"
+source = "b229bfe09396"
 title = "La concentration de Pareto des profits montre le talent"
 claim = "Environ 20 % des joueurs gagnent environ 80 % des profits au poker, et cette concentration reflète le talent."
 scope = "Populations de joueurs de cash game en ligne."
@@ -91,7 +91,7 @@ limites, ni de la [variance](../../docs/GLOSSAIRE.md#variance). **Toute** popula
 plus un bruit [indépendant](../../docs/GLOSSAIRE.md#independence), la corrélation entre deux périodes vaut
 
 ```math
-r = \frac{\operatorname{Var}(\text{vrais winrates})}{\operatorname{Var}(\text{vrais winrates}) + \operatorname{Var}(\text{bruit})}.
+r = \frac{\mathrm{Var}(\text{vrais winrates})}{\mathrm{Var}(\text{vrais winrates}) + \mathrm{Var}(\text{bruit})}.
 ```
 
 Sans talent, le numérateur est nul, donc $r = 0$. Avec 10 % des joueurs à
@@ -116,8 +116,8 @@ $\varphi(z_{0.8})/\varphi(0) = e^{-z_{0.8}^2/2}$. $\blacksquare$
 
 **Persistance.** Écrivons les résultats des deux périodes $T + N_1$ et
 $T + N_2$, avec le vrai winrate $T$ et des bruits indépendants de variance
-$\sigma_N^2$. Alors $\operatorname{Cov} = \operatorname{Var}(T)$ et chaque
-variance vaut $\operatorname{Var}(T) + \sigma_N^2$, ce qui donne la
+$\sigma_N^2$. Alors $\mathrm{Cov} = \mathrm{Var}(T)$ et chaque
+variance vaut $\mathrm{Var}(T) + \sigma_N^2$, ce qui donne la
 formule. $\blacksquare$
 
 </details>
