@@ -701,7 +701,9 @@ valeur d'un tapis.
 ## 📍 Où chaque notion est utilisée
 
 Les fiches qui renvoient à chaque entrée. Ce tableau est reconstruit par
-`python -m poker_claims_lab render`.
+`poker_claims_lab render`.
+`python -m poker_claims_lab render` exécute le même code lorsque le dossier de
+scripts de l'environnement n'est pas dans le `PATH`.
 
 <!-- BEGIN GENERATED USAGE -->
 | notion | fiches |

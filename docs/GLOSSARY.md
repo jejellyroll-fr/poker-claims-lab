@@ -672,7 +672,9 @@ blinds: it is a model, not the true value of a stack.
 ## 📍 Where each notion is used
 
 The sheets that link to each entry. This table is rebuilt by
-`python -m poker_claims_lab render`.
+`poker_claims_lab render`.
+`python -m poker_claims_lab render` runs the same code when the environment's
+scripts directory is not on `PATH`.
 
 <!-- BEGIN GENERATED USAGE -->
 | notion | sheets |

@@ -34,9 +34,11 @@ How to use this template (delete this comment in your sheet):
 * Copy it to claims/<ID>.md; the file name must match the id.
 * The block between the +++ lines is the sheet's metadata. It stays inside
   an HTML comment so GitHub does not show it as raw text. Run
-  `python -m poker_claims_lab render`: it writes a header (title, badges,
+  `poker_claims_lab render`: it writes a header (title, badges,
   the claim, its quantifier, strongest and weaker forms) from the metadata.
   `check` fails if you edit the metadata and forget to re-render.
+  `python -m poker_claims_lab render` runs the same code when the
+  environment's scripts directory is not on `PATH`.
 * The metadata keeps four things apart (docs/PROTOCOL.md, section 3):
   `outcome` is what the evidence says; `evidence_types` is what kind of
   evidence it is; `maturity` is how far the work has got; `review` is who
@@ -59,7 +61,7 @@ Style guide (see any sheet in claims/ for a worked example):
 * Write for a beginner: explain each poker or maths term the first time it
   appears, ideally in the "Words to know" table.
   Maths notions also have an entry in docs/GLOSSARY.md (French:
-  docs/GLOSSAIRE.md); `python -m poker_claims_lab link` links their first
+  docs/GLOSSAIRE.md); `poker_claims_lab link` links their first
   mention to it, and `check` fails if one is mentioned but not linked.
 * Every result is backed by maths: state the formula in a ```math block,
   explain each symbol in words, and put the derivation in a
