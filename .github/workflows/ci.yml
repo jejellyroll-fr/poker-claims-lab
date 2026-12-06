@@ -14,6 +14,10 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          # One test compares the release manifest with HEAD~1; a depth-1
+          # checkout has no parent and the test would skip instead of run.
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
