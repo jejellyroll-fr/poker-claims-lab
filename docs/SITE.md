@@ -24,7 +24,8 @@ deliberate decision.
 | `en/index.html`, `fr/index.html` | every claim with its outcome and review state, and what the outcomes mean |
 | `en/<ID>.html`, `fr/<ID>.html` | one page per claim and language: outcome, review state, evidence types, maturity, model and external validity, scope, quantifier, strongest and weaker forms, assumptions, sub-hypotheses, the full argument, and links to the review ledger and the challenge issue form |
 | `en/glossary.html`, `fr/glossaire.html` | the two glossaries, with the list of sheets that use each notion |
-| `en/protocol.html`, `en/editorial-policy.html`, `en/benchmarks.html`, `en/references.html`, `en/review-ledger.html`, `en/preregistration.html`, `en/claim-template.html` | the repository documents, in English |
+| `en/protocol.html`, `en/editorial-policy.html`, `en/benchmarks.html`, `en/references.html`, `en/review-ledger.html`, `en/preregistration.html`, `en/claim-template.html`, `en/data-contract.html` | the repository documents, in English |
+| `en/preregistrations/index.html`, `en/preregistrations/<ID>.html` | the four study designs the protocol links to, each with its registration state |
 | `assets/fixtures.json`, `assets/calc.js` | reference values and the calculator formulas |
 
 URLs are stable: a claim keeps `en/EV-003.html` and `fr/EV-003.html`.
@@ -83,9 +84,11 @@ The Markdown converter is a documented subset, not a full implementation:
 * Headings, paragraphs, lists (including task lists), tables, blockquotes,
   GitHub alerts, `<details>` blocks, fenced blocks, links, images (shown as
   their alt text) and inline emphasis, code and maths are supported.
-* Links to repository files that are not published as pages (for example
-  `data/pokereval`) are shown as plain text with a note instead of a broken
-  link; the build prints a warning naming the page.
+* Code, templates and other repository files outside the documentation set are
+  linked where they live on GitHub (for example `src/poker_claims_lab/spots.py`).
+  A path that is not in the repository at all (the external `data/pokereval`
+  tool) is shown as plain text with a note, and the build prints a warning
+  naming the page; that warning is the only one left.
 * The site index replaces `README.md`, so links written for GitHub's README
   anchors point at the index page without the fragment.
 * Mermaid diagrams that are neither flowcharts nor xycharts are shown only as

@@ -92,6 +92,35 @@ def test_claim_page_states_outcome_and_review(site, claim_id):
     assert "issues/new/choose" in text
 
 
+def test_protocol_links_point_at_published_pages(site):
+    """Every document the protocol sends a reader to is built as a page."""
+    protocol = read(site / "en" / "protocol.html")
+    assert 'href="data-contract.html"' in protocol
+    assert 'href="preregistrations/index.html"' in protocol
+    contract = read(site / "en" / "data-contract.html")
+    assert "data contract" in contract.lower()
+    index = read(site / "en" / "preregistrations" / "index.html")
+    for path in sorted((ROOT / "docs" / "preregistrations").glob("*.md")):
+        assert (site / "en" / "preregistrations" / f"{path.stem}.html").exists(), path
+        assert f'href="{path.stem}.html"' in index, path
+
+
+def test_the_only_link_left_as_text_is_the_external_tool(tmp_path):
+    """Code and templates link to GitHub; only a path outside the repo is text."""
+    result = subprocess.run(
+        [sys.executable, str(BUILD), "--out", str(tmp_path / "site")],
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert result.returncode == 0, result.stderr
+    warnings = [line for line in result.stderr.splitlines() if line.startswith("warning:")]
+    assert len(warnings) == 1, warnings
+    assert "data/pokereval" in warnings[0]
+    contract = read(tmp_path / "site" / "en" / "data-contract.html")
+    assert "blob/main/src/poker_claims_lab/spots.py" in contract
+
+
 def test_relative_links_and_anchors_resolve(site):
     problems = []
     for page in pages(site):

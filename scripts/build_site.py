@@ -65,10 +65,15 @@ DOC_PAGES = {
     "docs/REVIEW_LEDGER.md": "review-ledger.html",
     "docs/PREREGISTRATION_TEMPLATE.md": "preregistration.html",
     "docs/CLAIM_TEMPLATE.md": "claim-template.html",
+    "docs/DATA_CONTRACT.md": "data-contract.html",
 }
+#: Directory of registered study designs; ``protocol.html`` links to it.
+PREREG_DIR = "docs/preregistrations"
 GLOSSARY_PAGES = {"en": ("docs/GLOSSARY.md", "glossary.html"), "fr": ("docs/GLOSSAIRE.md", "glossaire.html")}
 
 CHALLENGE_URL = "https://github.com/jejellyroll-fr/poker-claims-lab/issues/new/choose"
+#: Repository files outside the documentation set are linked where they live.
+REPO_BLOB_URL = "https://github.com/jejellyroll-fr/poker-claims-lab/blob/main"
 
 CSS = """
 :root { --ink:#111827; --soft:#4b5563; --line:#d1d5db; --bg:#ffffff; --tint:#f3f4f6;
@@ -438,6 +443,11 @@ class Site:
                 return f"{code}/{name}"
         if rel in DOC_PAGES:
             return f"en/{DOC_PAGES[rel]}"
+        if rel in (PREREG_DIR, PREREG_DIR + "/"):
+            return f"en/preregistrations/index.html"
+        prereg = re.fullmatch(PREREG_DIR + r"/([A-Z]+-\d{3})\.md", rel)
+        if prereg:
+            return f"en/preregistrations/{prereg.group(1)}.html"
         if rel == "claims/README.md":
             return f"{lang}/index.html"
         return None
@@ -452,6 +462,12 @@ class Site:
         base = posixpath.normpath(posixpath.join(posixpath.dirname(source_rel), path))
         dest = self.page_for(base, page.lang)
         if dest is None:
+            # Source code and templates are not pages: point at the file itself
+            # rather than leaving a link a reader cannot follow. A path that is
+            # not in the repository (an external tool such as data/pokereval)
+            # stays plain text and is reported by the build.
+            if (self.root / base).is_file():
+                return f"{REPO_BLOB_URL}/{base}" + (f"#{anchor}" if anchor else "")
             return None
         href = posixpath.relpath(dest, posixpath.dirname(page.out))
         # The site index replaces README.md and has its own headings, so an
@@ -784,7 +800,7 @@ class Site:
 
 def nav(page: Page, claim: Claim | None = None) -> str:
     t = SITE_TEXT[page.lang]
-    depth = "" if "/" not in page.out else "../"
+    depth = "../" * page.out.count("/")
     links = [f'<a class="brand" href="{depth}{page.lang}/index.html">{t["site"]}</a>']
     links.append(f'<a href="{depth}{page.lang}/index.html">{t["claims"]}</a>')
     links.append(f'<a href="{depth}{page.lang}/{"glossary.html" if page.lang == "en" else "glossaire.html"}">{t["glossary"]}</a>')
@@ -1236,13 +1252,47 @@ def index_page(site: Site, lang: str) -> str:
     return document(f"{st['site']} · {st['claims']}", body, page)
 
 
-def doc_page(site: Site, source_rel: str, lang: str, title: str) -> str:
-    page = Page(f"{'fr' if source_rel == GLOSSARY_PAGES['fr'][0] else 'en'}/{DOC_PAGES.get(source_rel, GLOSSARY_PAGES[lang][1])}",
+def doc_page(site: Site, source_rel: str, lang: str, title: str, out_rel: str | None = None) -> str:
+    page = Page(out_rel or f"{'fr' if source_rel == GLOSSARY_PAGES['fr'][0] else 'en'}/{DOC_PAGES.get(source_rel, GLOSSARY_PAGES[lang][1])}",
                 lang, site)
     text = (site.root / source_rel).read_text(encoding="utf-8")
     body = "\n".join(site.blocks(text.splitlines(), page, source_rel))
     site.pages[page.out] = page
     return document(title, body, page)
+
+
+def prereg_title(path: Path) -> str:
+    """The heading a pre-registration gives itself."""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# "):
+            return line[2:].strip()
+    return path.stem
+
+
+def prereg_index_page(site: Site) -> str:
+    """The studies the protocol points at, with their registration state."""
+    page = Page("en/preregistrations/index.html", "en", site)
+    rows = []
+    for path in sorted((site.root / PREREG_DIR).glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        status = re.search(r"^\|\s*status\s*\|\s*(.+?)\s*\|", text, re.M)
+        state = re.sub(r"[*_`]", "", status.group(1)) if status else "no status recorded"
+        rows.append(
+            f'<li><a class="title" href="{path.stem}.html">{html_mod.escape(prereg_title(path))}</a><br>'
+            f'<span class="id">{path.stem}</span> · <span class="muted">{html_mod.escape(state)}</span></li>'
+        )
+    body = (
+        "<h1>Pre-registrations</h1>"
+        "<p>One pre-registration per empirical study: the population, the estimand, the decision"
+        " bands, the hold-out split, the leakage guards, the multiplicity correction and the"
+        " deviation log are fixed before any data is opened. They are drafts; none is registered"
+        " until a commit hash, a UTC date and a named principal investigator are recorded in it.</p>"
+        f'<ul class="claims">{"".join(rows)}</ul>'
+        '<p><a href="../data-contract.html">Data contract</a> · '
+        '<a href="../protocol.html">Protocol</a></p>'
+    )
+    site.pages[page.out] = page
+    return document("Pre-registrations", body, page)
 
 
 def build(out: Path) -> dict:
@@ -1274,6 +1324,13 @@ def build(out: Path) -> dict:
         if not (ROOT / source_rel).exists():
             continue
         files[f"en/{name}"] = doc_page(site, source_rel, "en", Path(source_rel).stem.replace("_", " ").title())
+    if (ROOT / PREREG_DIR).is_dir():
+        files["en/preregistrations/index.html"] = prereg_index_page(site)
+        for path in sorted((ROOT / PREREG_DIR).glob("*.md")):
+            out_rel = f"en/preregistrations/{path.stem}.html"
+            files[out_rel] = doc_page(
+                site, f"{PREREG_DIR}/{path.name}", "en", prereg_title(path), out_rel=out_rel
+            )
     data = fixtures()
     files["assets/fixtures.json"] = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     files["assets/calc.js"] = CALCULATOR_JS
