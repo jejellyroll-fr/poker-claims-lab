@@ -1,9 +1,13 @@
 <!--
 +++
 id = "STAT-003"
-source = "0f80d2f23816"
+source = "90aeb007a2fa"
 title = "La variance disparaît sur le long terme"
 claim = "Sur le long terme, la variance disparaît et les résultats convergent vers l'espérance."
+strongest_form = "Sur un nombre de mains suffisamment grand, la variance cesse de compter et les résultats convergent vers l'espérance."
+weaker_forms = [
+  "Les écarts relatifs diminuent comme un sur la racine carrée du nombre de mains, mais les écarts absolus en jetons augmentent ; aucun échantillon fini ne supprime la variance.",
+]
 scope = "Cash games, résultats totaux d'un joueur."
 method = "Dispersion en formule fermée du résultat total et probabilité d'être loin sous l'espérance quand l'échantillon grandit."
 assumptions = [
@@ -17,7 +21,7 @@ assumptions = [
 
 # STAT-003 · La variance disparaît sur le long terme
 
-<img alt="verdict: Contre-exemple" src="https://img.shields.io/badge/verdict-Contre--exemple-cf222e?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
+<img alt="verdict: Contredit" src="https://img.shields.io/badge/verdict-Contredit-cf222e?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
 [← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../STAT-003.md)
 
@@ -27,11 +31,16 @@ assumptions = [
 >
 > *Sur le long terme, la variance disparaît et les résultats convergent vers l'espérance.*
 
-**Verdict :** 🔴 **Contre-exemple**. Un contre-exemple reproductible réfute l'affirmation telle qu'elle est formulée. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+**Verdict :** 🔴 **Contredit**. Des preuves reproductibles contredisent l'affirmation telle qu'elle est formulée, dans son champ. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+
+**Type de preuve:** preuve · contre-exemple · simulation · **Maturité:** provisoire · **Validité du modèle:** exact · **Validité externe:** non testée sur données réelles
 
 | 🗂️ **En bref** | |
 | :-- | :-- |
 | 🎯 **Champ** | Cash games, résultats totaux d'un joueur. |
+| 🔢 **Quantificateur** | universelle — Tous les cas du champ (« toujours », « n'importe quel », « jamais »). Un seul contre-exemple la réfute. |
+| 💪 **Forme raisonnable la plus forte** | Sur un nombre de mains suffisamment grand, la variance cesse de compter et les résultats convergent vers l'espérance. |
+| 🪶 **Formes plus faibles qui survivent** | — Les écarts relatifs diminuent comme un sur la racine carrée du nombre de mains, mais les écarts absolus en jetons augmentent ; aucun échantillon fini ne supprime la variance. |
 | 🧪 **Méthode** | Dispersion en formule fermée du résultat total et probabilité d'être loin sous l'espérance quand l'échantillon grandit. |
 | 📂 **Preuves** | [`examples/variance_long_run.py`](../../examples/variance_long_run.py) · [`tests/test_models.py`](../../tests/test_models.py) · [`tests/test_sheet_maths.py`](../../tests/test_sheet_maths.py) |
 | 📚 **Références** | — |

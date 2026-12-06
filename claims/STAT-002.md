@@ -1,10 +1,14 @@
 <!--
 +++
+schema = 2
 id = "STAT-002"
 title = "A few thousand hands reveal your true winrate"
 claim = "After a few thousand (or tens of thousands of) hands, your results show your true winrate."
-status = "conditional"
-review = "unreviewed"
+quantifier = "comparative"
+strongest_form = "After a few thousand hands, the confidence interval of a player's winrate is narrow enough to tell whether they are a winner."
+weaker_forms = [
+  "The interval narrows like the square root of the number of hands: a few thousand hands bound a winrate only to several bb/100, which settles nothing about small edges.",
+]
 scope = "Cash games; NLHE with an illustrative standard deviation of 100 bb/100."
 assumptions = [
   "Hands are independent with a fixed true winrate (real winrates drift).",
@@ -12,8 +16,21 @@ assumptions = [
   "Standard deviation 100 bb/100; the formula takes any value.",
 ]
 method = "Closed-form confidence interval half-width: z * sd / sqrt(hands / 100)."
-evidence = ["examples/variance_long_run.py", "tests/test_models.py", "tests/test_sheet_maths.py"]
+outcome = "conditional"
+evidence_types = [
+  "proof",
+  "simulation",
+]
+maturity = "provisional"
+model_validity = "approximate"
+external_validity = "untested"
+evidence = [
+  "examples/variance_long_run.py",
+  "tests/test_models.py",
+  "tests/test_sheet_maths.py",
+]
 references = []
+review = "unreviewed"
 +++
 -->
 <!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
@@ -33,9 +50,14 @@ references = []
 
 **Verdict:** 🟠 **Conditional**. Holds only under the assumptions listed in the sheet. **Review:** unreviewed, not yet checked by a second contributor.
 
+**Evidence type:** proof · simulation · **Maturity:** provisional · **Model validity:** approximate · **External validity:** untested on real data
+
 | 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | Cash games; NLHE with an illustrative standard deviation of 100 bb/100. |
+| 🔢 **Quantifier** | comparative — A ranking or a comparison between policies ('X beats Y'). |
+| 💪 **Strongest reasonable form** | After a few thousand hands, the confidence interval of a player's winrate is narrow enough to tell whether they are a winner. |
+| 🪶 **Weaker forms that survive** | — The interval narrows like the square root of the number of hands: a few thousand hands bound a winrate only to several bb/100, which settles nothing about small edges. |
 | 🧪 **Method** | Closed-form confidence interval half-width: z * sd / sqrt(hands / 100). |
 | 📂 **Evidence** | [`examples/variance_long_run.py`](../examples/variance_long_run.py) · [`tests/test_models.py`](../tests/test_models.py) · [`tests/test_sheet_maths.py`](../tests/test_sheet_maths.py) |
 | 📚 **References** | — |

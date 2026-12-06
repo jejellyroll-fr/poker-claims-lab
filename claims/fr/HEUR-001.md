@@ -1,9 +1,11 @@
 <!--
 +++
 id = "HEUR-001"
-source = "9e8a6ee60b53"
+source = "91d48df16d74"
 title = "Les heuristiques se généralisent d'un spot à l'autre"
 claim = "Une heuristique qui fonctionne dans les spots pour lesquels elle a été conçue (par exemple « c-bet petit sur les boards secs ») fonctionne à peu près aussi bien dans d'autres spots."
+strongest_form = "Une heuristique de poker qui marche sur les spots pour lesquels elle a été conçue se généralise à des spots inédits, à l'intérieur d'une marge économique préenregistrée."
+weaker_forms = []
 scope = "Heuristiques postflop en NLHE, jugées par la perte d'EV par décision par rapport à une politique de référence déclarée."
 method = "Test de non-infériorité préenregistré de la dégradation (perte sur l'échantillon de test moins perte sur l'échantillon de développement) par rapport à une marge delta, plus un plafond de perte absolue ; résultats classés en étayé dans la marge / échoue / non concluant. Illustré sur des pertes synthétiques avec graine ; à lancer sur des spots résolus."
 assumptions = [
@@ -20,7 +22,7 @@ assumptions = [
 
 # HEUR-001 · Les heuristiques se généralisent d'un spot à l'autre
 
-<img alt="verdict: Ouvert" src="https://img.shields.io/badge/verdict-Ouvert-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
+<img alt="verdict: Non évalué" src="https://img.shields.io/badge/verdict-Non_%C3%A9valu%C3%A9-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
 [← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../HEUR-001.md)
 
@@ -30,11 +32,16 @@ assumptions = [
 >
 > *Une heuristique qui fonctionne dans les spots pour lesquels elle a été conçue (par exemple « c-bet petit sur les boards secs ») fonctionne à peu près aussi bien dans d'autres spots.*
 
-**Verdict :** ⚪ **Ouvert**. Pas encore évalué : les outils ou les données manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+**Verdict :** ⚪ **Non évalué**. Pas encore évalué : les outils, les données ou la relecture manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+
+**Type de preuve:** — · **Maturité:** exploratoire · **Validité du modèle:** approché · **Validité externe:** non testée sur données réelles
 
 | 🗂️ **En bref** | |
 | :-- | :-- |
 | 🎯 **Champ** | Heuristiques postflop en NLHE, jugées par la perte d'EV par décision par rapport à une politique de référence déclarée. |
+| 🔢 **Quantificateur** | méthodologique — Une affirmation sur la façon d'étudier ou de mesurer, pas sur le jeu. |
+| 💪 **Forme raisonnable la plus forte** | Une heuristique de poker qui marche sur les spots pour lesquels elle a été conçue se généralise à des spots inédits, à l'intérieur d'une marge économique préenregistrée. |
+| 🪶 **Formes plus faibles qui survivent** | — |
 | 🧪 **Méthode** | Test de non-infériorité préenregistré de la dégradation (perte sur l'échantillon de test moins perte sur l'échantillon de développement) par rapport à une marge delta, plus un plafond de perte absolue ; résultats classés en étayé dans la marge / échoue / non concluant. Illustré sur des pertes synthétiques avec graine ; à lancer sur des spots résolus. |
 | 📂 **Preuves** | [`examples/heur001_noninferiority.py`](../../examples/heur001_noninferiority.py) · [`tests/test_noninferiority.py`](../../tests/test_noninferiority.py) |
 | 📚 **Références** | — |
@@ -143,6 +150,21 @@ $\Pr[U \lt \delta] = \Pr\bigl[\hat D \lt \delta - z_{1-\alpha}\text{SE}\bigr]
 
 </details>
 
+**Quel plan, et comment la borne est calculée.** Choisir le plan avant de voir
+les données : *indépendant* (une décision sans lien par unité), *en grappes*
+(les décisions partageant un board, une main, une session ou un joueur sont
+sommées par grappe, et c'est le nombre de grappes, pas de décisions, qui
+détermine la borne) ou *apparié* (chaque décision de test est associée à sa
+contrepartie de développement ; on analyse la différence par paire, jamais les
+deux erreurs types marginales). Avec $G$ grappes, la borne utilise une valeur
+critique de Student à $G - 1$ degrés de liberté, et $G$ est rapporté. En dessous
+de 10 grappes ou 30 décisions, le résultat est *non concluant* sauf si un
+plancher plus bas a été préenregistré. Les comparaisons multiples divisent
+$\alpha$ (Bonferroni), et le calcul de puissance est gonflé par l'effet de plan
+$1 + (m - 1)\rho$ pour des grappes de $m$ décisions de [corrélation](../../docs/GLOSSAIRE.md#correlation) intra-grappe
+$\rho$. Les grappes multiples (board et joueur) ne sont pas implémentées :
+utiliser le facteur unique le plus grossier et le dire.
+
 ## 📊 Les résultats
 
 **Le protocole** (liste complète dans
@@ -178,11 +200,11 @@ marge $\delta = 0.05$, plafond 0.30, $\alpha = 0.05$ unilatéral :
 | scénario | décisions par échantillon | dégradation [IC 90 %] | perte de test | verdict | ancien critère |
 | --- | ---: | --- | ---: | --- | --- |
 | 1 bonne puissance, petite dégradation | 4 000 | +0.012 [+0.003, +0.021] | 0.112 | ✅ $\color{#1a7f37}{\textsf{étayé dans la marge}}$ | ❌ ne se généralise pas |
-| 2 puissance insuffisante | 30 | +0.091 [−0.023, +0.205] | 0.197 | ⚠️ $\color{#bf8700}{\textsf{non concluant}}$ | ✅ se généralise |
+| 2 puissance insuffisante | 30 | +0.091 [−0.027, +0.209] | 0.197 | ⚠️ $\color{#bf8700}{\textsf{non concluant}}$ | ✅ se généralise |
 | 3 nettement pire sur les nouveaux spots | 4 000 | +0.153 [+0.144, +0.162] | 0.251 | ❌ $\color{#cf222e}{\textsf{échoue (au-dessus de la marge)}}$ | ❌ ne se généralise pas |
 | 4 aussi mauvaise sur les deux échantillons | 4 000 | −0.000 [−0.009, +0.009] | 0.598 | ❌ $\color{#cf222e}{\textsf{échoue (au-dessus du plafond)}}$ | ✅ se généralise |
 | 5a 40 boards, boards ignorés | 4 000 | +0.001 [−0.011, +0.013] | 0.152 | ✅ étayé dans la marge | ✅ se généralise |
-| 5b 40 boards, grappes par board | 4 000 | +0.001 [−0.080, +0.081] | 0.152 | ⚠️ $\color{#bf8700}{\textsf{non concluant}}$ | ✅ se généralise |
+| 5b 40 boards, grappes par board | 4 000 | +0.001 [−0.082, +0.083] | 0.152 | ⚠️ $\color{#bf8700}{\textsf{non concluant}}$ | ✅ se généralise |
 
 Les mêmes intervalles à 90 %, tracés face à la marge (• est l'estimation) :
 

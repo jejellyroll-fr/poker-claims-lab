@@ -695,7 +695,7 @@ The sheets that link to each entry. This table is rebuilt by
 | [Square-root law](#square-root-law) | [EQ-001](../claims/EQ-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-003](../claims/STAT-003.md) |
 | [Winrate (bb/100)](#winrate) | [COMPLEX-001](../claims/COMPLEX-001.md) · [STAT-001](../claims/STAT-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-003](../claims/STAT-003.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
 | [Sample and sample size](#sample) | [HEUR-001](../claims/HEUR-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
-| [Standard error](#standard-error) | [EQ-001](../claims/EQ-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-005](../claims/STAT-005.md) |
+| [Standard error](#standard-error) | [EQ-001](../claims/EQ-001.md) · [HEUR-001](../claims/HEUR-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-005](../claims/STAT-005.md) |
 | [Confidence interval](#confidence-interval) | [EQ-001](../claims/EQ-001.md) · [HEUR-001](../claims/HEUR-001.md) · [STAT-002](../claims/STAT-002.md) |
 | [Statistical power](#power) | [HEUR-001](../claims/HEUR-001.md) |
 | [Non-inferiority test and margin](#non-inferiority) | [HEUR-001](../claims/HEUR-001.md) |
@@ -704,7 +704,7 @@ The sheets that link to each entry. This table is rebuilt by
 | [Pre-registration](#pre-registration) | [HEUR-001](../claims/HEUR-001.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
 | [Monte Carlo simulation](#monte-carlo) | [EQ-001](../claims/EQ-001.md) |
 | [Bootstrap](#bootstrap) | [STAT-004](../claims/STAT-004.md) |
-| [Correlation](#correlation) | [STAT-001](../claims/STAT-001.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
+| [Correlation](#correlation) | [HEUR-001](../claims/HEUR-001.md) · [STAT-001](../claims/STAT-001.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
 | [Persistence](#persistence) | [STAT-001](../claims/STAT-001.md) |
 | [Pareto principle (80/20)](#pareto) | [STAT-001](../claims/STAT-001.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
 | [Concentration curve](#concentration-curve) | [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |

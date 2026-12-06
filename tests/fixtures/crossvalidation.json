@@ -1,0 +1,218 @@
+{
+  "conventions": {
+    "best_response": "legal = one action per information set; clairvoyant = may condition on the opponent's cards, an upper bound only",
+    "exploitability": "nash_conv / 2, i.e. half the NashConv (this repository and OpenSpiel); poker-eval's exploitability_raw is a nash_conv, twice as large",
+    "kuhn_stakes": "ante 1 each, bet 1, a called bet is worth 2 chips; game value -1/18 for P1",
+    "nash_conv": "BR_P1 + BR_P2, the sum of both players' best-response gains",
+    "river_units": "fractions of the pot; the caller's value counts the pot as 1",
+    "utility": "chips per hand for P1 (OpenSpiel's player 0); P2 earns the negative"
+  },
+  "environment": {
+    "backend": "dependency-free reference implementation",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.13"
+  },
+  "grid_tolerance": 0.02,
+  "local": {
+    "kuhn": {
+      "aggressive": {
+        "delta": {
+          "br_p1": 0.0,
+          "br_p2": 0.0,
+          "exploitability": 0.0,
+          "nash_conv": 0.0,
+          "value_p1": 0.0
+        },
+        "independent": {
+          "br_p1": 0.333333333333,
+          "br_p2": 0.333333333333,
+          "exploitability": 0.333333333333,
+          "nash_conv": 0.666666666667,
+          "value_p1": 0.0
+        },
+        "repository": {
+          "br_p1": 0.333333333333,
+          "br_p2": 0.333333333333,
+          "exploitability": 0.333333333333,
+          "nash_conv": 0.666666666667,
+          "value_p1": 0.0
+        }
+      },
+      "equilibrium_alpha_0": {
+        "delta": {
+          "br_p1": 0.0,
+          "br_p2": 0.0,
+          "exploitability": 0.0,
+          "nash_conv": 0.0,
+          "value_p1": 0.0
+        },
+        "independent": {
+          "br_p1": -0.055555555556,
+          "br_p2": 0.055555555556,
+          "exploitability": 0.0,
+          "nash_conv": 0.0,
+          "value_p1": -0.055555555556
+        },
+        "repository": {
+          "br_p1": -0.055555555556,
+          "br_p2": 0.055555555556,
+          "exploitability": 0.0,
+          "nash_conv": 0.0,
+          "value_p1": -0.055555555556
+        }
+      },
+      "equilibrium_alpha_third": {
+        "delta": {
+          "br_p1": 0.0,
+          "br_p2": 0.0,
+          "exploitability": 0.0,
+          "nash_conv": 0.0,
+          "value_p1": 0.0
+        },
+        "independent": {
+          "br_p1": -0.055555555556,
+          "br_p2": 0.055555555556,
+          "exploitability": 0.0,
+          "nash_conv": 0.0,
+          "value_p1": -0.055555555556
+        },
+        "repository": {
+          "br_p1": -0.055555555556,
+          "br_p2": 0.055555555556,
+          "exploitability": 0.0,
+          "nash_conv": 0.0,
+          "value_p1": -0.055555555556
+        }
+      },
+      "uniform": {
+        "delta": {
+          "br_p1": 0.0,
+          "br_p2": 0.0,
+          "exploitability": 0.0,
+          "nash_conv": 0.0,
+          "value_p1": 0.0
+        },
+        "independent": {
+          "br_p1": 0.5,
+          "br_p2": 0.416666666667,
+          "exploitability": 0.458333333333,
+          "nash_conv": 0.916666666667,
+          "value_p1": 0.125
+        },
+        "repository": {
+          "br_p1": 0.5,
+          "br_p2": 0.416666666667,
+          "exploitability": 0.458333333333,
+          "nash_conv": 0.916666666667,
+          "value_p1": 0.125
+        }
+      }
+    },
+    "oracle": {
+      "clairvoyance": {
+        "clairvoyant": 0.333333333333,
+        "gap": 0.388888888889,
+        "legal": -0.055555555556,
+        "note": "The gap is zero against a card-blind opponent and positive against a card-dependent one; the clairvoyant value is an upper bound, never a strategy.",
+        "opponent_profile": "equilibrium_alpha_0",
+        "responder": "P1 responding to P2"
+      },
+      "clairvoyant_br_p1_uniform": 0.5,
+      "clairvoyant_br_p2_uniform": 0.5,
+      "game_value_p1": -0.055555555556,
+      "legal_br_p1_uniform": 0.5,
+      "legal_br_p2_uniform": 0.416666666667,
+      "repository_river": {
+        "abstract_guarantee": 0.625,
+        "full_game_value": 0.583333333333,
+        "mapped_worst_case": 0.5
+      },
+      "river_caller_security_one_size": {
+        "bettor_value": 0.375,
+        "call_freq": {
+          "1.0": 0.5
+        },
+        "caller_value": 0.625
+      },
+      "river_caller_security_two_sizes": {
+        "bettor_value": 0.416666666667,
+        "call_freq": {
+          "1.0": 0.5,
+          "2.0": 0.333333333333
+        },
+        "caller_value": 0.583333333333
+      },
+      "river_clairvoyant_caller_one_size": 1.5
+    },
+    "problems": [],
+    "solver_runs": {
+      "dispersion": {
+        "max": 0.589386,
+        "min": 0.015917,
+        "note": "six runs, two seeds each: spread across seeds is evidence of run-to-run noise, not of solver accuracy",
+        "range": 0.573469
+      },
+      "runs": [
+        {
+          "file": "polar_river_it200000_seed1_exact.txt",
+          "iterations": 200000,
+          "nash_conv_reported": 0.071629,
+          "note": "poker-eval's exploitability_raw/nash_conv_raw is a NashConv; this repository's exploitability is half of it",
+          "seed": 1
+        },
+        {
+          "file": "polar_river_it200000_seed2_exact.txt",
+          "iterations": 200000,
+          "nash_conv_reported": 0.015917,
+          "note": "poker-eval's exploitability_raw/nash_conv_raw is a NashConv; this repository's exploitability is half of it",
+          "seed": 2
+        },
+        {
+          "file": "polar_river_it20000_seed1_exact.txt",
+          "iterations": 20000,
+          "nash_conv_reported": 0.0707,
+          "note": "poker-eval's exploitability_raw/nash_conv_raw is a NashConv; this repository's exploitability is half of it",
+          "seed": 1
+        },
+        {
+          "file": "polar_river_it20000_seed2_exact.txt",
+          "iterations": 20000,
+          "nash_conv_reported": 0.20304,
+          "note": "poker-eval's exploitability_raw/nash_conv_raw is a NashConv; this repository's exploitability is half of it",
+          "seed": 2
+        },
+        {
+          "file": "polar_river_it2000_seed1_exact.txt",
+          "iterations": 2000,
+          "nash_conv_reported": 0.589386,
+          "note": "poker-eval's exploitability_raw/nash_conv_raw is a NashConv; this repository's exploitability is half of it",
+          "seed": 1
+        },
+        {
+          "file": "polar_river_it2000_seed2_exact.txt",
+          "iterations": 2000,
+          "nash_conv_reported": 0.583047,
+          "note": "poker-eval's exploitability_raw/nash_conv_raw is a NashConv; this repository's exploitability is half of it",
+          "seed": 2
+        }
+      ]
+    }
+  },
+  "local_tolerance": 1e-09,
+  "openspiel": {
+    "note": "pyspiel was not installed when this fixture was written, so no OpenSpiel numbers are recorded. Run `python scripts/openspiel_crossvalidation.py --record` in an environment with open_spiel==2.0.2 to fill this block.",
+    "recorded": null,
+    "required_version": "2.0.2"
+  },
+  "purpose": "Cross-validation of the repository's exact game values against independent implementations (issue #26).",
+  "schema": 1,
+  "validity": {
+    "does_not_establish": [
+      "that a solver is correct in general",
+      "anything about full NLHE or PLO trees",
+      "that an external solver's tree matches the tree checked here",
+      "that two seeds of one benchmark are a validation"
+    ],
+    "establishes": "three or more implementations of these two small games agree within tolerance, when identity is checked against the recorded numbers"
+  }
+}

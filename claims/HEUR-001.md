@@ -1,10 +1,12 @@
 <!--
 +++
+schema = 2
 id = "HEUR-001"
 title = "Heuristics generalise across spots"
 claim = "A heuristic that works in the spots where it was designed (e.g. 'c-bet small on dry boards') works about as well in other spots."
-status = "open"
-review = "unreviewed"
+quantifier = "methodological"
+strongest_form = "A poker heuristic that performs well on the spots it was designed for generalises to unseen spots within a pre-registered economic margin."
+weaker_forms = []
 scope = "Postflop heuristics in NLHE, judged by EV loss per decision against a stated baseline policy."
 assumptions = [
   "A heuristic is a rule mapping observable features (board, position, stacks) to an action or frequency.",
@@ -14,8 +16,17 @@ assumptions = [
   "Confidence bounds use the normal approximation, at the level of the independent unit (decision, hand or board cluster), with a Bonferroni correction when several heuristics or subgroups are tested.",
 ]
 method = "Pre-registered non-inferiority test of the degradation (hold-out minus development loss) against a margin delta, plus an absolute-loss ceiling; outcome classes supported within margin / fails / inconclusive. Illustrated on seeded synthetic losses; to be run on solved spots."
-evidence = ["examples/heur001_noninferiority.py", "tests/test_noninferiority.py"]
+outcome = "not-assessed"
+evidence_types = []
+maturity = "exploratory"
+model_validity = "approximate"
+external_validity = "untested"
+evidence = [
+  "examples/heur001_noninferiority.py",
+  "tests/test_noninferiority.py",
+]
 references = []
+review = "unreviewed"
 +++
 -->
 <!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
@@ -23,7 +34,7 @@ references = []
 
 # HEUR-001 · Heuristics generalise across spots
 
-<img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+<img alt="verdict: Not assessed" src="https://img.shields.io/badge/verdict-Not_assessed-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
 [← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/HEUR-001.md)
 
@@ -33,11 +44,16 @@ references = []
 >
 > *A heuristic that works in the spots where it was designed (e.g. 'c-bet small on dry boards') works about as well in other spots.*
 
-**Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
+**Verdict:** ⚪ **Not assessed**. Not assessed yet: tooling, data or review still missing. **Review:** unreviewed, not yet checked by a second contributor.
+
+**Evidence type:** — · **Maturity:** exploratory · **Model validity:** approximate · **External validity:** untested on real data
 
 | 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | Postflop heuristics in NLHE, judged by EV loss per decision against a stated baseline policy. |
+| 🔢 **Quantifier** | methodological — A statement about how to study or measure, not about the game. |
+| 💪 **Strongest reasonable form** | A poker heuristic that performs well on the spots it was designed for generalises to unseen spots within a pre-registered economic margin. |
+| 🪶 **Weaker forms that survive** | — |
 | 🧪 **Method** | Pre-registered non-inferiority test of the degradation (hold-out minus development loss) against a margin delta, plus an absolute-loss ceiling; outcome classes supported within margin / fails / inconclusive. Illustrated on seeded synthetic losses; to be run on solved spots. |
 | 📂 **Evidence** | [`examples/heur001_noninferiority.py`](../examples/heur001_noninferiority.py) · [`tests/test_noninferiority.py`](../tests/test_noninferiority.py) |
 | 📚 **References** | — |
@@ -142,6 +158,20 @@ $D$, so $\Pr[U \lt \delta] = \Pr\bigl[\hat D \lt \delta - z_{1-\alpha}\text{SE}\
 
 </details>
 
+**Which design, and how the bound is computed.** Choose the design before
+seeing data: *independent* (one unrelated decision per unit), *clustered*
+(decisions sharing a board, hand, session or player are summed per cluster, and
+the number of clusters, not of decisions, drives the bound) or *paired* (each
+hold-out decision matched to its development counterpart; analyse the per-pair
+difference, never the two marginal [standard errors](../docs/GLOSSARY.md#standard-error)). With $G$ clusters the
+bound uses a Student-t critical value with $G - 1$ degrees of freedom, and $G$
+is reported. Below 10 clusters or 30 decisions the outcome is *inconclusive*
+unless a lower floor was pre-registered. $\alpha$ is divided by the number of
+comparisons (Bonferroni), and the power calculation is inflated by the design
+effect $1 + (m - 1)\rho$ for clusters of $m$ decisions with intra-cluster
+[correlation](../docs/GLOSSARY.md#correlation) $\rho$. Multiway clustering (board and player) is not implemented:
+use the coarser single factor and say so.
+
 ## 📊 The evidence
 
 **The protocol** (full checklist in
@@ -176,11 +206,11 @@ margin $\delta = 0.05$, ceiling 0.30, one-sided $\alpha = 0.05$:
 | scenario | decisions per set | degradation [90 % CI] | hold-out loss | verdict | old criterion |
 | --- | ---: | --- | ---: | --- | --- |
 | 1 well powered, small degradation | 4,000 | +0.012 [+0.003, +0.021] | 0.112 | ✅ $\color{#1a7f37}{\textsf{supported within margin}}$ | ❌ does not generalise |
-| 2 underpowered | 30 | +0.091 [−0.023, +0.205] | 0.197 | ⚠️ $\color{#bf8700}{\textsf{inconclusive}}$ | ✅ generalises |
+| 2 underpowered | 30 | +0.091 [−0.027, +0.209] | 0.197 | ⚠️ $\color{#bf8700}{\textsf{inconclusive}}$ | ✅ generalises |
 | 3 clearly worse on new spots | 4,000 | +0.153 [+0.144, +0.162] | 0.251 | ❌ $\color{#cf222e}{\textsf{fails (above the margin)}}$ | ❌ does not generalise |
 | 4 equally bad on both sets | 4,000 | −0.000 [−0.009, +0.009] | 0.598 | ❌ $\color{#cf222e}{\textsf{fails (above the ceiling)}}$ | ✅ generalises |
 | 5a 40 boards, boards ignored | 4,000 | +0.001 [−0.011, +0.013] | 0.152 | ✅ supported within margin | ✅ generalises |
-| 5b 40 boards, board clusters | 4,000 | +0.001 [−0.080, +0.081] | 0.152 | ⚠️ $\color{#bf8700}{\textsf{inconclusive}}$ | ✅ generalises |
+| 5b 40 boards, board clusters | 4,000 | +0.001 [−0.082, +0.083] | 0.152 | ⚠️ $\color{#bf8700}{\textsf{inconclusive}}$ | ✅ generalises |
 
 The same 90 % intervals, drawn against the margin (• is the estimate):
 

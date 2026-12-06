@@ -1,9 +1,13 @@
 <!--
 +++
 id = "STAT-004"
-source = "b4c961aed170"
+source = "c566658674d0"
 title = "Environ 20 % des spots génèrent environ 80 % de l'espérance de gain"
 claim = "Environ 20 % des situations de décision (spots) génèrent environ 80 % de l'espérance de gain d'un joueur."
+strongest_form = "Environ 20 % des spots génèrent environ 80 % de l'espérance de gain d'un joueur, quel que soit le joueur, la taxonomie et la politique de référence."
+weaker_forms = [
+  "La concentration est une grandeur à mesurer, qui dépend du joueur, de la taxonomie et de la politique de référence ; le seul bruit d'estimation gonfle la part apparente des 20 % du haut.",
+]
 scope = "Cash games NLHE, par limite, format et population ; les décisions d'un joueur (ou d'une population) regroupées dans une taxonomie de spots qui s'excluent mutuellement."
 method = "Courbe de concentration préenregistrée des contributions d'EV par spot, parties positive et négative séparées, avec un intervalle bootstrap par grappes pour la part des 20 % du haut, comparé à une bande préenregistrée ; sensibilité à la granularité et aux limites ; validation sur un échantillon disjoint. Vérifié d'abord sur des cas synthétiques égal, concentré, signé et à total nul."
 assumptions = [
@@ -22,7 +26,7 @@ assumptions = [
 
 # STAT-004 · Environ 20 % des spots génèrent environ 80 % de l'espérance de gain
 
-<img alt="verdict: Ouvert" src="https://img.shields.io/badge/verdict-Ouvert-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
+<img alt="verdict: Non évalué" src="https://img.shields.io/badge/verdict-Non_%C3%A9valu%C3%A9-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
 [← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../STAT-004.md)
 
@@ -32,11 +36,16 @@ assumptions = [
 >
 > *Environ 20 % des situations de décision (spots) génèrent environ 80 % de l'espérance de gain d'un joueur.*
 
-**Verdict :** ⚪ **Ouvert**. Pas encore évalué : les outils ou les données manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+**Verdict :** ⚪ **Non évalué**. Pas encore évalué : les outils, les données ou la relecture manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+
+**Type de preuve:** — · **Maturité:** exploratoire · **Validité du modèle:** simulé · **Validité externe:** non testée sur données réelles
 
 | 🗂️ **En bref** | |
 | :-- | :-- |
 | 🎯 **Champ** | Cash games NLHE, par limite, format et population ; les décisions d'un joueur (ou d'une population) regroupées dans une taxonomie de spots qui s'excluent mutuellement. |
+| 🔢 **Quantificateur** | de prévalence — Une part, une fréquence ou une proportion dans une population (« environ 80 % »). |
+| 💪 **Forme raisonnable la plus forte** | Environ 20 % des spots génèrent environ 80 % de l'espérance de gain d'un joueur, quel que soit le joueur, la taxonomie et la politique de référence. |
+| 🪶 **Formes plus faibles qui survivent** | — La concentration est une grandeur à mesurer, qui dépend du joueur, de la taxonomie et de la politique de référence ; le seul bruit d'estimation gonfle la part apparente des 20 % du haut. |
 | 🧪 **Méthode** | Courbe de concentration préenregistrée des contributions d'EV par spot, parties positive et négative séparées, avec un intervalle bootstrap par grappes pour la part des 20 % du haut, comparé à une bande préenregistrée ; sensibilité à la granularité et aux limites ; validation sur un échantillon disjoint. Vérifié d'abord sur des cas synthétiques égal, concentré, signé et à total nul. |
 | 📂 **Preuves** | [`examples/stat004_spot_ev_concentration.py`](../../examples/stat004_spot_ev_concentration.py) · [`tests/test_spots.py`](../../tests/test_spots.py) |
 | 📚 **Références** | — |
@@ -227,6 +236,20 @@ xychart-beta
 5. Vérifier la sensibilité à la granularité et aux limites, et valider
    sur l'[échantillon de test](../../docs/GLOSSAIRE.md#hold-out). Aucun seuil n'est réglé après avoir vu les
    résultats.
+
+### Totaux indéfinis et intervalles conditionnels
+
+Une strate dont la contribution totale n'est pas positive compte pour 0 dans la
+partie positive. Quand aucune strate n'a de contribution positive, la
+concentration est **indéfinie** — ni 0 % ni 100 % — et aucune part n'est
+rapportée ; il en va de même pour une strate unique. L'intervalle bootstrap
+n'utilise que les rééchantillonnages dont le total est positif, rapporte la
+fraction exclue, et n'est pas donné quand moins de 90 % des rééchantillonnages
+sont définis (un seuil fixé à l'avance) : tout intervalle est donc conditionnel
+au fait que le rééchantillonnage contienne une masse positive. Classer les
+strates par impact estimé exagère aussi la concentration, car le bruit le plus
+grand est sélectionné en haut ; les strates rares sont donc regroupées selon un
+seuil préenregistré avant le classement.
 
 ## ⚖️ Verdict
 

@@ -1,0 +1,1397 @@
+# Evidence manifest: the computed numbers published in the claim sheets
+# ([[untraced]] lists the results this manifest does not reproduce).
+#
+# What this file is
+#   One [[experiment]] per numerical result. Each declares the claim (or
+#   sub-hypothesis) it supports, the command that reproduces it, its inputs,
+#   units, seed, method, backend and expected outputs with a tolerance. The
+#   code of each experiment lives in scripts/regenerate_evidence.py (REGISTRY)
+#   and reads its inputs from here: an experiment is a pure function of these
+#   inputs, its seed and the library revision.
+#
+# How it is checked
+#   `python scripts/regenerate_evidence.py` rewrites results/evidence.jsonl.
+#   `python scripts/check_evidence.py` re-runs every experiment and fails when
+#     * a recomputed value differs from results/evidence.jsonl beyond tolerance,
+#     * a recomputed value differs from the `value` declared here beyond tolerance,
+#     * a `display` string (the rounded form shown in a sheet) is no longer in
+#       the file listed in `displays_in`,
+#     * an experiment references a claim id or an evidence path that does not exist.
+#   tests/test_evidence_manifest.py runs the same checks plus a tamper test.
+#
+# What it guarantees, and what it does not
+#   It guarantees that the numbers listed below are reproducible from the
+#   declared code and inputs, and that the rounded strings quoted in the
+#   sheets are still present there. It does NOT prove that an experiment is the
+#   right experiment, that its model is valid, that a published number is not
+#   also hard-coded in prose the manifest does not cover, or that a claim is
+#   true. Numbers that are modelling choices rather than computed results are
+#   listed in [[illustrative]]; results that cannot be recomputed here are
+#   listed in [[untraced]] with the check that does cover them.
+#
+# Environment
+#   CPython 3.11-3.13, standard library only. No experiment needs poker-eval:
+#   its recorded fixtures are external data checked elsewhere ([[untraced]]).
+#   Rerun this file's experiments after changing any function they call; the
+#   diff in results/evidence.jsonl is the record of what moved.
+
+schema = 1
+generated_by = "scripts/regenerate_evidence.py"
+evidence = "results/evidence.jsonl"
+check = "python scripts/check_evidence.py"
+runtime = "CPython >= 3.11, standard library only"
+backend = "poker-eval not required (optional backend, checked in docs/BENCHMARKS.md)"
+
+[[experiment]]
+id = "ev001-bad-price"
+title = "Giving the villain a bad price does not make the bet profitable"
+claims = ["EV-001"]
+script = "examples/ev001_bad_price_bet.py"
+test = "tests/test_ev.py"
+kind = "exact"
+units = "chips"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Closed-form EV of checking versus betting a 2x pot overbet with two villain holdings (half better hands that call, half air that folds)."
+
+[experiment.inputs]
+pot = 10
+bet = 20
+
+[[experiment.outputs]]
+name = "villain_call_price"
+value = 0.4
+tolerance = 1e-12
+display = "40 %"
+displays_in = ["claims/EV-001.md", "claims/fr/EV-001.md"]
+
+[[experiment.outputs]]
+name = "ev_check"
+value = 5.0
+tolerance = 1e-12
+display = "5.00"
+displays_in = ["claims/EV-001.md", "claims/fr/EV-001.md"]
+
+[[experiment.outputs]]
+name = "ev_bet"
+value = -5.0
+tolerance = 1e-12
+display = "-5.00"
+displays_in = ["claims/EV-001.md", "claims/fr/EV-001.md"]
+
+[[experiment.outputs]]
+name = "bet_costs_vs_check"
+value = 10.0
+tolerance = 1e-12
+
+[[experiment]]
+id = "ev002-protection"
+title = "A protection bet is worth only the equity it denies"
+claims = ["EV-002"]
+script = "examples/ev002_protection_bet.py"
+test = "tests/test_ev.py"
+kind = "exact"
+units = "chips"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Closed-form EV of check versus bet 7 into 10 in two spots that differ only in the equity of the folding part (2 % versus 35 %)."
+
+[experiment.inputs]
+pot = 10
+bet = 7
+a_call_weight = 0.4
+a_call_equity = 0.15
+a_fold_equity = 0.98
+b_call_weight = 0.2
+b_call_equity = 0.15
+b_fold_equity = 0.65
+
+[[experiment.outputs]]
+name = "ev_check_a"
+value = 6.48
+tolerance = 1e-12
+display = "6.48"
+displays_in = ["claims/EV-002.md", "claims/fr/EV-002.md"]
+
+[[experiment.outputs]]
+name = "ev_bet_a"
+value = 4.64
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "gain_a"
+value = -1.84
+tolerance = 1e-12
+display = "-1.84"
+displays_in = ["claims/EV-002.md", "claims/fr/EV-002.md"]
+
+[[experiment.outputs]]
+name = "ev_check_b"
+value = 5.5
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "ev_bet_b"
+value = 7.32
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "gain_b"
+value = 1.82
+tolerance = 1e-12
+display = "1.82"
+displays_in = ["claims/EV-002.md", "claims/fr/EV-002.md"]
+
+[[experiment]]
+id = "ev003-mutual-profit"
+title = "A profitable call does not make the bet useless"
+claims = ["EV-003"]
+script = "examples/ev003_profitable_call.py"
+test = "tests/test_ev.py"
+kind = "exact"
+units = "chips"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Exact rational arithmetic: pot 100, bet 100/3 with 70 % equity, villain always calling; both players gain against their own alternative."
+
+[experiment.inputs]
+pot = 100
+bet = "100/3"
+equity = "7/10"
+
+[[experiment.outputs]]
+name = "villain_call_gain"
+value = 16.6666666667
+tolerance = 1e-12
+display = "16.67"
+displays_in = ["claims/EV-003.md", "claims/fr/EV-003.md"]
+
+[[experiment.outputs]]
+name = "villain_call_price"
+value = 0.2
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "ev_check"
+value = 70.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "ev_bet_called"
+value = 83.3333333333
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "value_bet_gain"
+value = 13.3333333333
+tolerance = 1e-12
+display = "13.33"
+displays_in = ["claims/EV-003.md", "claims/fr/EV-003.md"]
+
+[[experiment.outputs]]
+name = "mutual_profit_low"
+value = 0.5
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "mutual_profit_high"
+value = 0.8
+tolerance = 1e-12
+
+[[experiment]]
+id = "eq001-flop-equity"
+title = "Exact raw equity on the flop"
+claims = ["EQ-001"]
+script = "examples/eq001_raw_equity.py"
+test = "tests/test_sheet_maths.py"
+kind = "exact"
+units = "share of the pot"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Full enumeration of turn and river run-outs (45 x 44 boards) for QsJh against 8c8d on Ts 9d 2c."
+
+[experiment.inputs]
+hero = ["Qs", "Jh"]
+villain = ["8c", "8d"]
+board = ["Ts", "9d", "2c"]
+
+[[experiment.outputs]]
+name = "equity_hero"
+value = 0.435353535354
+tolerance = 1e-12
+display = "43.5"
+displays_in = ["claims/EQ-001.md", "claims/fr/EQ-001.md"]
+
+[[experiment.outputs]]
+name = "equity_villain"
+value = 0.564646464646
+tolerance = 1e-12
+
+[[experiment]]
+id = "eq001-preflop-monte-carlo"
+title = "Seeded Monte Carlo equity preflop"
+claims = ["EQ-001"]
+script = "examples/eq001_raw_equity.py"
+test = "tests/test_sheet_maths.py"
+kind = "stochastic"
+units = "share of the pot"
+seed = 7
+backend = "none: standard library only (poker-eval not required)"
+method = "4000 seeded random run-outs for Kc2d against 7s6s, with the normal-approximation half-width."
+
+[experiment.inputs]
+hero = ["Kc", "2d"]
+villain = ["7s", "6s"]
+samples = 4000
+seed = 7
+
+[[experiment.outputs]]
+name = "equity_hero"
+value = 0.496125
+tolerance = 1e-09
+display = "49.6"
+displays_in = ["claims/EQ-001.md", "claims/fr/EQ-001.md"]
+
+[[experiment.outputs]]
+name = "half_width_95"
+value = 0.0154946951888
+tolerance = 1e-09
+
+[[experiment]]
+id = "gto001-floor-not-ceiling"
+title = "An equilibrium is a floor, a best response is not"
+claims = ["GTO-001"]
+script = "examples/gto002_guarantees.py"
+test = "tests/test_guarantees.py"
+kind = "exact"
+units = "chips per hand"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Exact security values in Kuhn poker for the equilibrium strategy and for the best response to an always-aggressive opponent."
+
+[experiment.inputs]
+
+[[experiment.outputs]]
+name = "game_value"
+value = -0.0555555555556
+tolerance = 1e-12
+display = "-0.0556"
+displays_in = ["claims/GTO-001.md", "claims/fr/GTO-001.md"]
+
+[[experiment.outputs]]
+name = "equilibrium_vs_always"
+value = 0.111111111111
+tolerance = 1e-12
+display = "+0.1111"
+displays_in = ["claims/GTO-001.md", "claims/fr/GTO-001.md"]
+
+[[experiment.outputs]]
+name = "equilibrium_floor"
+value = -0.0555555555556
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "best_response_vs_always"
+value = 0.333333333333
+tolerance = 1e-12
+display = "0.3333"
+displays_in = ["claims/GTO-001.md", "claims/fr/GTO-001.md"]
+
+[[experiment.outputs]]
+name = "best_response_floor"
+value = -0.166666666667
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "best_response_exploitability"
+value = 0.111111111111
+tolerance = 1e-12
+
+[[experiment]]
+id = "gto002-cfr-floor"
+title = "CFR iterates keep a floor degraded by their NashConv"
+claims = ["GTO-002"]
+script = "examples/gto002_guarantees.py"
+test = "tests/test_guarantees.py"
+kind = "exact"
+units = "chips per hand"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Deterministic CFR in Kuhn poker at 10, 100 and 1000 iterations: NashConv, P1 security value and the v - NashConv bound."
+
+[experiment.inputs]
+iterations = [10, 100, 1000]
+
+[[experiment.outputs]]
+name = "nashconv_10"
+value = 0.182287683286
+tolerance = 1e-12
+display = "0.1823"
+displays_in = ["claims/GTO-002.md", "claims/fr/GTO-002.md"]
+
+[[experiment.outputs]]
+name = "floor_10"
+value = -0.118055555556
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "bound_10"
+value = -0.237843238841
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "nashconv_100"
+value = 0.0466012795737
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "floor_100"
+value = -0.0707874485678
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "bound_100"
+value = -0.102156835129
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "nashconv_1000"
+value = 0.0130097864114
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "floor_1000"
+value = -0.0593299665324
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "bound_1000"
+value = -0.068565341967
+tolerance = 1e-12
+
+[[experiment]]
+id = "gto002-abstraction"
+title = "An abstraction guarantee lives in the abstract game"
+claims = ["GTO-002"]
+script = "examples/gto002_guarantees.py"
+test = "tests/test_guarantees.py"
+kind = "exact"
+units = "pots"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Exact caller worst case in the polarised river: inside the one-size abstract game, the same strategy mapped to a two-size game, and the full-game equilibrium."
+
+[experiment.inputs]
+
+[[experiment.outputs]]
+name = "abstract_guarantee"
+value = 0.625
+tolerance = 1e-12
+display = "0.625"
+displays_in = ["claims/GTO-002.md", "claims/fr/GTO-002.md"]
+
+[[experiment.outputs]]
+name = "mapped_worst_case"
+value = 0.5
+tolerance = 1e-12
+display = "1/2"
+displays_in = ["claims/GTO-002.md", "claims/fr/GTO-002.md"]
+
+[[experiment.outputs]]
+name = "full_game_value"
+value = 0.583333333333
+tolerance = 1e-12
+display = "7/12"
+displays_in = ["claims/GTO-002.md", "claims/fr/GTO-002.md"]
+
+[[experiment.outputs]]
+name = "overstatement"
+value = 0.125
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "loss_vs_full_equilibrium"
+value = 0.0833333333333
+tolerance = 1e-12
+
+[[experiment]]
+id = "gto002-node-lock"
+title = "A node-locked reply is only as good as the estimate"
+claims = ["GTO-002"]
+script = "examples/gto002_guarantees.py"
+test = "tests/test_guarantees.py"
+kind = "exact"
+units = "pots per bet faced"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Closed-form EV of calling at the locked bluff estimate of 40 % and at the minimum defence frequency, for five true bluff shares."
+
+[experiment.inputs]
+estimated_bluff_share = 0.4
+true_bluff_shares = [0.2, 0.3, 0.3333333333333333, 0.4, 0.5]
+
+[[experiment.outputs]]
+name = "locked_action"
+value = "call"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "locked_0.2"
+value = -0.4
+tolerance = 1e-12
+display = "-0.400"
+displays_in = ["claims/GTO-002.md", "claims/fr/GTO-002.md"]
+
+[[experiment.outputs]]
+name = "equilibrium_0.2"
+value = -0.2
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "locked_0.3"
+value = -0.1
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "equilibrium_0.3"
+value = -0.05
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "locked_0.3333"
+value = -1.11022302463e-16
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "equilibrium_0.3333"
+value = -5.55111512313e-17
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "locked_0.4"
+value = 0.2
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "equilibrium_0.4"
+value = 0.1
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "locked_0.5"
+value = 0.5
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "equilibrium_0.5"
+value = 0.25
+tolerance = 1e-12
+
+[[experiment]]
+id = "gto002-multiplayer"
+title = "Equilibrium payoffs are not guaranteed with three players"
+claims = ["GTO-002"]
+script = "examples/gto002_guarantees.py"
+test = "tests/test_guarantees.py"
+kind = "exact"
+units = "chips per round"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Exhaustive payoffs of the three-player odd-one-out game, its pure equilibria, and player 1's security value against a coalition."
+
+[experiment.inputs]
+profiles = [["L", "L", "L"], ["L", "R", "R"]]
+
+[[experiment.outputs]]
+name = "pure_equilibria"
+value = "LLL RRR"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "payoffs_LLL"
+value = "0/0/0"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "payoffs_LRR"
+value = "-2/1/1"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "security_vs_coalition"
+value = -1.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "security_mix"
+value = 0.5
+tolerance = 1e-12
+
+[[experiment]]
+id = "gto003-rounding"
+title = "Rounding a mixed strategy costs little, but not nothing"
+claims = ["GTO-003"]
+script = "examples/mixed_strategy_rounding.py"
+test = "tests/test_sheet_maths.py"
+kind = "exact"
+units = "chips per hand"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "P2's Kuhn equilibrium (alpha = 1/6) rounded to grids of 100 %, 25 %, 10 % and 5 %, then its exact exploitability."
+
+[experiment.inputs]
+alpha = 0.16666666666666666
+steps = [1.0, 0.25, 0.1, 0.05]
+
+[[experiment.outputs]]
+name = "exploitability_1"
+value = 0.222222222222
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "exploitability_0_25"
+value = 0.0555555555556
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "exploitability_0_1"
+value = 0.0222222222222
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "exploitability_0_05"
+value = 0.00555555555556
+tolerance = 1e-12
+display = "0.0056"
+displays_in = ["claims/GTO-003.md", "claims/fr/GTO-003.md"]
+
+[[experiment]]
+id = "exp001-deviation"
+title = "Deviations are only exploited when the opponent finds the reply"
+claims = ["EXP-001"]
+script = "examples/mixed_strategy_rounding.py"
+test = "tests/test_sheet_maths.py"
+kind = "exact"
+units = "chips per hand"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Exact exploitability of Kuhn equilibria along alpha, of P1 betting the queen half the time, and the queen's indifference gap."
+
+[experiment.inputs]
+bet_queen_probability = 0.5
+alphas = [0.0, 0.1, 0.2, 0.3333333333333333]
+
+[[experiment.outputs]]
+name = "queen_indifference_gap"
+value = 0.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "deviated_p1_exploitability"
+value = 0.0555555555556
+tolerance = 1e-12
+display = "0.0556"
+displays_in = ["claims/EXP-001.md", "claims/fr/EXP-001.md"]
+
+[[experiment.outputs]]
+name = "alpha_0"
+value = 4.85722573274e-17
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "alpha_0_1"
+value = 2.77555756156e-17
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "alpha_0_2"
+value = 4.85722573274e-17
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "alpha_0_333333"
+value = 4.85722573274e-17
+tolerance = 1e-12
+
+[[experiment]]
+id = "stat001-zero-skill"
+title = "Concentration appears with zero skill; persistence does not"
+claims = ["STAT-001"]
+script = "examples/zero_skill_pareto.py"
+test = "tests/test_sheet_maths.py"
+kind = "stochastic"
+units = "share of profits / correlation"
+seed = 1
+backend = "none: standard library only (poker-eval not required)"
+method = "10,000 players with no edge over 50,000 hands at sd 100 bb/100 (two seeded periods), plus the closed-form Pareto share and the persistence attenuation formula."
+
+[experiment.inputs]
+players = 10000
+hands = 50000
+sd_bb100 = 100.0
+seed_a = 1
+seed_b = 2
+skilled_share = 0.1
+skilled_edge = 5.0
+
+[[experiment.outputs]]
+name = "top_share_zero_skill"
+value = 0.701214816105
+tolerance = 1e-09
+display = "70.2"
+displays_in = ["claims/STAT-001.md", "claims/fr/STAT-001.md"]
+
+[[experiment.outputs]]
+name = "persistence_zero_skill"
+value = -0.00999668585399
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "top_share_skilled"
+value = 0.66922885838
+tolerance = 1e-09
+display = "67 %"
+displays_in = ["claims/STAT-001.md", "claims/fr/STAT-001.md"]
+
+[[experiment.outputs]]
+name = "persistence_skilled"
+value = 0.0930653698789
+tolerance = 1e-09
+display = "+0.093"
+displays_in = ["claims/STAT-001.md", "claims/fr/STAT-001.md"]
+
+[[experiment.outputs]]
+name = "top_share_closed_form"
+value = 0.701760465514
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "persistence_closed_form"
+value = 0.101123595506
+tolerance = 1e-09
+
+[[experiment]]
+id = "stat002-intervals"
+title = "A few thousand hands do not pin a winrate down"
+claims = ["STAT-002"]
+script = "examples/variance_long_run.py"
+test = "tests/test_sheet_maths.py"
+kind = "exact"
+units = "bb/100"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Normal-approximation 95 % half-width of a winrate at sd 100 bb/100 for seven sample sizes, and the number of hands needed for a 1 bb/100 margin."
+
+[experiment.inputs]
+sd_bb100 = 100.0
+hands = [10000, 25000, 50000, 100000, 250000, 500000, 1000000]
+
+[[experiment.outputs]]
+name = "half_width_10000"
+value = 19.5996398454
+tolerance = 1e-12
+display = "19.6"
+displays_in = ["claims/STAT-002.md", "claims/fr/STAT-002.md"]
+
+[[experiment.outputs]]
+name = "half_width_25000"
+value = 12.3959006461
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "half_width_50000"
+value = 8.76522540577
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "half_width_100000"
+value = 6.19795032305
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "half_width_250000"
+value = 3.91992796908
+tolerance = 1e-12
+display = "3.92"
+displays_in = ["claims/STAT-002.md", "claims/fr/STAT-002.md"]
+
+[[experiment.outputs]]
+name = "half_width_500000"
+value = 2.7718076487
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "half_width_1000000"
+value = 1.95996398454
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "hands_for_1bb"
+value = 3841459.0
+tolerance = 1e-12
+
+[[experiment]]
+id = "stat003-long-run"
+title = "Variance shrinks in relative terms, not in chips"
+claims = ["STAT-003"]
+script = "examples/variance_long_run.py"
+test = "tests/test_sheet_maths.py"
+kind = "exact"
+units = "bb"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = " 95 % band of the cumulative result at 2 bb/100, sd 100 bb/100, for six sample sizes."
+
+[experiment.inputs]
+winrate_bb100 = 2.0
+sd_bb100 = 100.0
+hands = [100000, 250000, 500000, 1000000, 2000000, 4000000]
+
+[[experiment.outputs]]
+name = "low_100000"
+value = -4198.06421393
+tolerance = 1e-12
+display = "-4198"
+displays_in = ["claims/STAT-003.md", "claims/fr/STAT-003.md"]
+
+[[experiment.outputs]]
+name = "high_100000"
+value = 8198.06421393
+tolerance = 1e-12
+display = "8198"
+displays_in = ["claims/STAT-003.md", "claims/fr/STAT-003.md"]
+
+[[experiment.outputs]]
+name = "low_250000"
+value = -4800.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "high_250000"
+value = 14800.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "low_500000"
+value = -3859.29291126
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "high_500000"
+value = 23859.2929113
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "low_1000000"
+value = 400.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "high_1000000"
+value = 39600.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "low_2000000"
+value = 12281.4141775
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "high_2000000"
+value = 67718.5858225
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "low_4000000"
+value = 40800.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "high_4000000"
+value = 119200.0
+tolerance = 1e-12
+
+[[experiment]]
+id = "stat004-concentration"
+title = "Concentration of signed contributions, reported safely"
+claims = ["STAT-004"]
+script = "examples/stat004_spot_ev_concentration.py"
+test = "tests/test_spots.py"
+kind = "exact"
+units = "bb/100"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Top-20 % share of the positive parts for four synthetic 10-stratum cases: equal, concentrated, signed and zero net total."
+
+[experiment.inputs]
+concentrated = [40, 40, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5]
+
+[experiment.inputs.cases]
+equal = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+signed = [5, 3, 2, 0, 0, 0, 0, 0, -1, -4]
+zero_net = [3, 2, 0, 0, 0, 0, 0, 0, -2, -3]
+
+[[experiment.outputs]]
+name = "net"
+value = 100.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "positive_total"
+value = 100.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "top_share_positive"
+value = 0.8
+tolerance = 1e-12
+display = "80 %"
+displays_in = ["claims/STAT-004.md", "claims/fr/STAT-004.md"]
+
+[[experiment.outputs]]
+name = "equal_top_share_positive"
+value = 0.2
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "signed_top_share_positive"
+value = 0.8
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "zero_net_top_share_positive"
+value = 1.0
+tolerance = 1e-12
+
+[[experiment]]
+id = "stat004-bootstrap"
+title = "Cluster bootstrap interval for the top-20 % share"
+claims = ["STAT-004"]
+script = "examples/stat004_spot_ev_concentration.py"
+test = "tests/test_spots.py"
+kind = "stochastic"
+units = "share of positive contributions"
+seed = 1
+backend = "none: standard library only (poker-eval not required)"
+method = "1,000 synthetic sessions of 20 decisions over 10 strata (true top share 64 %), 500 cluster-bootstrap resamples, pre-registered 70-90 % band."
+
+[experiment.inputs]
+stratum_means = [0.4, 0.3, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05]
+clusters = 1000
+seed = 1
+resamples = 500
+band = [0.7, 0.9]
+
+[[experiment.outputs]]
+name = "top_share"
+value = 0.616587612743
+tolerance = 1e-09
+display = "62 %"
+displays_in = ["claims/STAT-004.md", "claims/fr/STAT-004.md"]
+
+[[experiment.outputs]]
+name = "interval_low"
+value = 0.532659673301
+tolerance = 1e-09
+display = "53 %"
+displays_in = ["claims/STAT-004.md", "claims/fr/STAT-004.md"]
+
+[[experiment.outputs]]
+name = "interval_high"
+value = 0.732615637271
+tolerance = 1e-09
+display = "73 %"
+displays_in = ["claims/STAT-004.md", "claims/fr/STAT-004.md"]
+
+[[experiment.outputs]]
+name = "true_share"
+value = 0.636363636364
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "band_verdict"
+value = "inconclusive"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "coarse_top_share"
+value = 0.417781293398
+tolerance = 1e-09
+display = "42 %"
+displays_in = ["claims/STAT-004.md", "claims/fr/STAT-004.md"]
+
+[[experiment.outputs]]
+name = "coarse_interval_low"
+value = 0.364938020165
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "coarse_interval_high"
+value = 0.497437808839
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "coarse_true_share"
+value = 0.409090909091
+tolerance = 1e-09
+
+[[experiment]]
+id = "stat004-coverage"
+title = "Coverage of the 90 % cluster-bootstrap interval"
+claims = ["STAT-004"]
+script = "examples/stat004_spot_ev_concentration.py"
+test = "tests/test_spots.py"
+kind = "stochastic"
+units = "proportion of seeds"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "The same synthetic design regenerated with 40 seeds; the 90 % interval contains the true top share in the reported number of them."
+
+[experiment.inputs]
+stratum_means = [0.4, 0.3, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05]
+clusters = 1000
+resamples = 200
+seeds = 40
+
+[[experiment.outputs]]
+name = "hits"
+value = 38.0
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "seeds"
+value = 40.0
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "coverage"
+value = 0.95
+tolerance = 1e-09
+display = "95 %"
+displays_in = ["claims/STAT-004.md", "claims/fr/STAT-004.md"]
+
+[[experiment]]
+id = "stat005-priority"
+title = "Frequency does not rank impact or study priority"
+claims = ["STAT-005"]
+script = "examples/stat005_spot_priority.py"
+test = "tests/test_spots.py"
+kind = "exact"
+units = "bb/100 and bb/100 per hour"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Ten synthetic strata: concentration curve and top shares, sensitivity to grouping, and the two-spot priority example."
+
+[experiment.inputs]
+strata = [["S1", 12, 0.05], ["S2", 10, 0.08], ["S3", 9, 0.02], ["S4", 3, 0.3], ["S5", 2, 0.6], ["S6", 4, 0.15], ["S7", 0.6, 1.5], ["S8", 5, 0.04], ["S9", 1, 0.4], ["S10", 0.4, 2.0]]
+
+[[experiment.outputs]]
+name = "total_loss"
+value = 6.58
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "top_share_20"
+value = 0.31914893617
+tolerance = 1e-12
+display = "32 %"
+displays_in = ["claims/STAT-005.md", "claims/fr/STAT-005.md"]
+
+[[experiment.outputs]]
+name = "strata_for_80"
+value = 0.610666666667
+tolerance = 1e-12
+display = "61 %"
+displays_in = ["claims/STAT-005.md", "claims/fr/STAT-005.md"]
+
+[[experiment.outputs]]
+name = "top2_frequent_share"
+value = 0.212765957447
+tolerance = 1e-12
+display = "21 %"
+displays_in = ["claims/STAT-005.md", "claims/fr/STAT-005.md"]
+
+[[experiment.outputs]]
+name = "coarse_top_share_20"
+value = 0.273556231003
+tolerance = 1e-12
+display = "27 %"
+displays_in = ["claims/STAT-005.md", "claims/fr/STAT-005.md"]
+
+[[experiment.outputs]]
+name = "priority_common"
+value = 0.6
+tolerance = 1e-12
+display = "0.80"
+displays_in = ["claims/STAT-005.md", "claims/fr/STAT-005.md"]
+
+[[experiment.outputs]]
+name = "priority_rare"
+value = 0.8
+tolerance = 1e-12
+
+[[experiment]]
+id = "stat005-noise"
+title = "Estimation noise inflates apparent concentration"
+claims = ["STAT-005"]
+script = "examples/stat005_spot_priority.py"
+test = "tests/test_spots.py"
+kind = "stochastic"
+units = "share of positive contributions"
+seed = 5
+backend = "none: standard library only (poker-eval not required)"
+method = "20 strata with the same true loss, estimated from 10, 100 and 10,000 decisions per stratum (2,000 seeded trials each)."
+
+[experiment.inputs]
+strata = 20
+decisions = [10, 100, 10000]
+seed = 5
+
+[[experiment.outputs]]
+name = "top_share_10"
+value = 0.430554328805
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "top_share_100"
+value = 0.280750820931
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "top_share_10000"
+value = 0.208024793513
+tolerance = 1e-09
+
+[[experiment]]
+id = "heur001-scenarios"
+title = "Non-inferiority with a pre-registered margin and ceiling"
+claims = ["HEUR-001"]
+script = "examples/heur001_noninferiority.py"
+test = "tests/test_noninferiority.py"
+kind = "stochastic"
+units = "bb per decision"
+seed = 2026
+backend = "none: standard library only (poker-eval not required)"
+method = "Five seeded synthetic scenarios (well powered, underpowered, worse on hold-out, equally bad, board-clustered) judged by the margin test and the ceiling; power curve at the toy margin."
+
+[experiment.inputs]
+seed = 2026
+
+[[experiment.outputs]]
+name = "1_degradation"
+value = 0.0117286103105
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "1_upper"
+value = 0.0208567344676
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "1_verdict"
+value = "supported within margin"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "2_degradation"
+value = 0.0910064603146
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "2_upper"
+value = 0.208631229667
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "2_verdict"
+value = "inconclusive"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "3_degradation"
+value = 0.153055588765
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "3_upper"
+value = 0.162284662063
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "3_verdict"
+value = "fails"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "4_degradation"
+value = -0.000138725077708
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "4_upper"
+value = 0.00896381559781
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "4_verdict"
+value = "fails"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "5_degradation"
+value = 0.000862141617191
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "5_upper"
+value = 0.083343256516
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "5_verdict"
+value = "inconclusive"
+value_kind = "label"
+
+[[experiment.outputs]]
+name = "power_310"
+value = 0.800979835127
+tolerance = 1e-09
+
+[[experiment.outputs]]
+name = "n_per_set_80"
+value = 310.0
+tolerance = 1e-09
+display = "310"
+displays_in = ["claims/HEUR-001.md", "claims/fr/HEUR-001.md"]
+
+[[experiment]]
+id = "icm001-example"
+title = "ICM converts chips into money under proportional finishes"
+claims = ["ICM-001"]
+script = "examples/icm_chip_vs_dollar.py"
+test = "tests/test_sheet_maths.py"
+kind = "exact"
+units = "USD and equity"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Three players with stacks 5000/3000/2000 and payouts 50/30/20: exact Harville equities and player 1's risk premium calling player 0."
+
+[experiment.inputs]
+stacks = [5000, 3000, 2000]
+payouts = [50, 30, 20]
+hero = 1
+villain = 0
+
+[[experiment.outputs]]
+name = "equity_player_0"
+value = 38.3928571429
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "equity_player_1"
+value = 32.75
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "equity_player_2"
+value = 28.8571428571
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "risk_premium_equity_now"
+value = 32.75
+tolerance = 1e-12
+display = "32.75"
+displays_in = ["claims/ICM-001.md", "claims/fr/ICM-001.md"]
+
+[[experiment.outputs]]
+name = "risk_premium_if_win"
+value = 41.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "risk_premium_if_lose"
+value = 20.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "icm_break_even"
+value = 0.607142857143
+tolerance = 1e-12
+display = "60.7"
+displays_in = ["claims/ICM-001.md", "claims/fr/ICM-001.md"]
+
+[[experiment.outputs]]
+name = "chip_ev_break_even"
+value = 0.5
+tolerance = 1e-12
+display = "50 %"
+displays_in = ["claims/ICM-001.md", "claims/fr/ICM-001.md"]
+
+[[experiment.outputs]]
+name = "winner_take_all_0"
+value = 50.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "winner_take_all_1"
+value = 30.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "winner_take_all_2"
+value = 20.0
+tolerance = 1e-12
+
+[[experiment]]
+id = "complex001-edge"
+title = "Edge size is not complexity"
+claims = ["COMPLEX-001"]
+script = "examples/kuhn_gto_vs_best_response.py"
+test = "tests/test_examples.py"
+kind = "exact"
+units = "chips per hand"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "Exact gap between equilibrium play and the best response against three opponents in Kuhn poker, a game with 12 information sets."
+
+[experiment.inputs]
+
+[[experiment.outputs]]
+name = "n_infosets"
+value = 12.0
+tolerance = 1e-12
+display = "12"
+displays_in = ["claims/COMPLEX-001.md", "claims/fr/COMPLEX-001.md"]
+
+[[experiment.outputs]]
+name = "gto_vs_always"
+value = 0.111111111111
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "gap_vs_always"
+value = 0.222222222222
+tolerance = 1e-12
+display = "0.2222"
+displays_in = ["claims/COMPLEX-001.md", "claims/fr/COMPLEX-001.md"]
+
+[[experiment.outputs]]
+name = "gto_vs_never_bluffs"
+value = -0.0555555555556
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "gap_vs_never_bluffs"
+value = 0.222222222222
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "gto_vs_equilibrium"
+value = -0.0555555555556
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "gap_vs_equilibrium"
+value = 5.55111512313e-17
+tolerance = 1e-12
+
+[[experiment]]
+id = "river-cfr-convergence"
+title = "CFR+ converges on the exact polarised river game"
+claims = ["GTO-002"]
+script = "examples/solver_verification.py"
+test = "tests/test_subgame.py"
+kind = "exact"
+units = "chips per hand"
+seed = 0
+backend = "none: standard library only (poker-eval not required)"
+method = "2,000 iterations of CFR+ on the real-card polarised river game, aggregated as the closed form states it, with the exact exploitability of the result."
+
+[experiment.inputs]
+pot = 10.0
+bet = 10.0
+iterations = 2000
+
+[[experiment.outputs]]
+name = "closed_bluff_combos"
+value = 1.5
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "closed_call_frequency"
+value = 0.5
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "bluff_combos"
+value = 1.50045402074
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "call_frequency"
+value = 0.500070100439
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "exploitability"
+value = 0.000369067807291
+tolerance = 1e-12
+display = "0.0004"
+displays_in = ["docs/BENCHMARKS.md"]
+
+[[experiment.outputs]]
+name = "bluff_share"
+value = 0.333333333333
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "mdf"
+value = 0.5
+tolerance = 1e-12
+
+[[illustrative]]
+where = "claims/EV-001.md, claims/EV-002.md"
+what = "the villain ranges and their equities, the pot and bet sizes"
+why = "modelling choices that define the toy spot, not measurements; the experiment's inputs above record them exactly"
+
+[[illustrative]]
+where = "claims/STAT-001.md"
+what = "10,000 players, 50,000 hands, sd 100 bb/100, 10 % of players with a +5 bb/100 edge"
+why = "chosen to show that concentration appears with zero skill; not a measurement of a player pool"
+
+[[illustrative]]
+where = "claims/STAT-002.md, claims/STAT-003.md"
+what = "sd = 100 bb/100 and winrate = 2 bb/100"
+why = "typical illustration values; the formulas are exact for any inputs"
+
+[[illustrative]]
+where = "claims/STAT-004.md"
+what = "the 70-90 % band for 'about 80 %', the synthetic stratum means and the session design"
+why = "pre-registered illustration of the decision rule, not an estimate for real players"
+
+[[illustrative]]
+where = "claims/STAT-005.md"
+what = "the ten synthetic strata, the recoverable shares (0.8, 0.5) and study times (2 h, 10 h)"
+why = "assumptions about learning and toy numbers chosen for illustration"
+
+[[illustrative]]
+where = "claims/HEUR-001.md"
+what = "margin 0.05 bb/decision, ceiling 0.30 bb/decision, sd 0.25, and the synthetic scenario means"
+why = "illustrative pre-registered values; a real study must fix its own margin"
+
+[[illustrative]]
+where = "claims/GTO-002.md"
+what = "the node-lock estimate of 40 % bluffs"
+why = "an assumed opponent estimate; the experiment shows the sensitivity to it"
+
+[[illustrative]]
+where = "claims/ICM-001.md"
+what = "stacks 5000/3000/2000 and payouts 50/30/20"
+why = "worked example, not tournament data"
+
+[[untraced]]
+where = "docs/BENCHMARKS.md (the six poker-eval runs)"
+what = "reported sampled and exact NashConv per run, bluff combos and call frequencies"
+why = "recorded external fixtures in data/pokereval/, reproducible only with poker-eval at the pinned revision (PR #580) and the commands in each file header; covered by tests/test_benchmarks_doc.py and examples/solver_verification.py, not by this manifest"
+

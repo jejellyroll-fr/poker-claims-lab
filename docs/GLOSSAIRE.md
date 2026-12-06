@@ -733,7 +733,7 @@ Les fiches qui renvoient à chaque entrée. Ce tableau est reconstruit par
 | [Préenregistrement](#pre-registration) | [HEUR-001](../claims/fr/HEUR-001.md) · [STAT-004](../claims/fr/STAT-004.md) · [STAT-005](../claims/fr/STAT-005.md) |
 | [Simulation de Monte Carlo](#monte-carlo) | [EQ-001](../claims/fr/EQ-001.md) |
 | [Bootstrap](#bootstrap) | [STAT-004](../claims/fr/STAT-004.md) |
-| [Corrélation](#correlation) | [STAT-001](../claims/fr/STAT-001.md) · [STAT-004](../claims/fr/STAT-004.md) · [STAT-005](../claims/fr/STAT-005.md) |
+| [Corrélation](#correlation) | [HEUR-001](../claims/fr/HEUR-001.md) · [STAT-001](../claims/fr/STAT-001.md) · [STAT-004](../claims/fr/STAT-004.md) · [STAT-005](../claims/fr/STAT-005.md) |
 | [Persistance](#persistence) | [STAT-001](../claims/fr/STAT-001.md) |
 | [Principe de Pareto (80/20)](#pareto) | [STAT-001](../claims/fr/STAT-001.md) · [STAT-004](../claims/fr/STAT-004.md) · [STAT-005](../claims/fr/STAT-005.md) |
 | [Courbe de concentration](#concentration-curve) | [STAT-005](../claims/fr/STAT-005.md) |

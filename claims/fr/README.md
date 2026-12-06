@@ -23,32 +23,32 @@ Elle ne juge jamais les personnes, seulement les idées.
 
 | fiche | affirmation | verdict |
 | --- | --- | --- |
-| [EV-001](EV-001.md) | Un mauvais prix pour l'adversaire rend une mise rentable | 🔴 contre-exemple |
-| [EV-002](EV-002.md) | Les mises de protection sont rentables | 🔴 contre-exemple |
-| [EV-003](EV-003.md) | Une mise est inutile si l'adversaire peut suivre de façon rentable | 🔴 contre-exemple |
-| [EQ-001](EQ-001.md) | L'équité détermine la jouabilité | ⚪ ouvert |
+| [EV-001](EV-001.md) | Un mauvais prix pour l'adversaire rend une mise rentable | 🔴 contredit |
+| [EV-002](EV-002.md) | Les mises de protection sont rentables | 🔴 contredit |
+| [EV-003](EV-003.md) | Une mise est inutile si l'adversaire peut suivre de façon rentable | 🔴 contredit |
+| [EQ-001](EQ-001.md) | L'équité détermine la jouabilité | ⚪ non évalué |
 | [GTO-001](GTO-001.md) | La GTO maximise les gains | 🟠 conditionnel |
 | [GTO-002](GTO-002.md) | Les sorties de solveur s'appliquent aux adversaires réels | 🟠 conditionnel |
 | [GTO-003](GTO-003.md) | Simplifier les stratégies mixtes ne coûte rien | 🟠 conditionnel |
-| [EXP-001](EXP-001.md) | Tout écart à la GTO vous rend exploitable | 🔴 contre-exemple |
-| [STAT-001](STAT-001.md) | La concentration de Pareto des profits montre le talent | ⚪ ouvert |
+| [EXP-001](EXP-001.md) | Tout écart à la GTO vous rend exploitable | 🔴 contredit |
+| [STAT-001](STAT-001.md) | La concentration de Pareto des profits montre le talent | ⚪ non évalué |
 | [STAT-002](STAT-002.md) | Quelques milliers de mains révèlent votre vrai winrate | 🟠 conditionnel |
-| [STAT-003](STAT-003.md) | La variance disparaît sur le long terme | 🔴 contre-exemple |
-| [STAT-004](STAT-004.md) | Environ 20 % des spots génèrent environ 80 % de l'espérance de gain | ⚪ ouvert |
-| [STAT-005](STAT-005.md) | Les spots les plus fréquents portent l'essentiel de l'EV récupérable et doivent être étudiés en premier | ⚪ ouvert |
-| [HEUR-001](HEUR-001.md) | Les heuristiques se généralisent d'un spot à l'autre | ⚪ ouvert |
+| [STAT-003](STAT-003.md) | La variance disparaît sur le long terme | 🔴 contredit |
+| [STAT-004](STAT-004.md) | Environ 20 % des spots génèrent environ 80 % de l'espérance de gain | ⚪ non évalué |
+| [STAT-005](STAT-005.md) | Les spots les plus fréquents portent l'essentiel de l'EV récupérable et doivent être étudiés en premier | ⚪ non évalué |
+| [HEUR-001](HEUR-001.md) | Les heuristiques se généralisent d'un spot à l'autre | ⚪ non évalué |
 | [ICM-001](ICM-001.md) | L'ICM donne la vraie valeur monétaire d'un tapis | 🟠 conditionnel |
-| [COMPLEX-001](COMPLEX-001.md) | Les jeux plus complexes donnent de plus gros avantages | 🔴 contre-exemple |
+| [COMPLEX-001](COMPLEX-001.md) | Les jeux plus complexes donnent de plus gros avantages | 🔴 contredit |
 
 ## 🎨 Ce que veulent dire les verdicts
 
 | verdict | signification |
 | --- | --- |
-| 🔴 contre-exemple | Un contre-exemple reproductible réfute l'affirmation telle qu'elle est formulée. |
-| 🟠 conditionnel | Vrai seulement sous les hypothèses listées dans la fiche. |
-| ⚪ ouvert | Pas encore évalué : les outils ou les données manquent encore. |
 | 🟢 étayé | Une preuve ou des résultats répliqués étayent l'affirmation dans son champ. |
-| ⛔ réfuté | Les résultats contredisent l'affirmation sur tout son champ. |
+| 🟠 conditionnel | Vrai seulement sous les hypothèses listées dans la fiche. |
+| 🔴 contredit | Des preuves reproductibles contredisent l'affirmation telle qu'elle est formulée, dans son champ. |
+| 🟣 non concluant | Les preuves réunies ne permettent ni d'étayer ni de contredire l'affirmation. |
+| ⚪ non évalué | Pas encore évalué : les outils, les données ou la relecture manquent encore. |
 
 ## 🧭 Comment lire une fiche
 

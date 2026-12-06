@@ -1,10 +1,14 @@
 <!--
 +++
+schema = 2
 id = "STAT-005"
 title = "The most common spots hold most of the recoverable EV and should be studied first"
 claim = "About 20 % of spots account for about 80 % of a player's recoverable EV loss, and the most common spots should be studied first."
-status = "open"
-review = "unreviewed"
+quantifier = "prevalence"
+strongest_form = "About 20 % of spots account for about 80 % of a player's recoverable EV loss, and the most frequent spots should therefore be studied first."
+weaker_forms = [
+  "Impact equals frequency times loss per occurrence; study priority also depends on the recoverable share and the study time, and frequency alone does not rank impact.",
+]
 scope = "NLHE cash games; one player's decisions grouped into a mutually exclusive spot taxonomy; EV loss against a stated reference policy."
 assumptions = [
   "Spots form a mutually exclusive taxonomy (position, street, pot type, stack depth, action history); each decision belongs to exactly one spot.",
@@ -14,8 +18,33 @@ assumptions = [
   "The counter-example and the toy strata are synthetic numbers chosen for illustration.",
 ]
 method = "Exact arithmetic on a two-spot counter-example (frequency versus impact rank), a priority score under stated learning assumptions, concentration curves on synthetic strata, and a seeded simulation of how estimation noise inflates concentration. Empirical part: planned pre-registered study on hand histories."
-evidence = ["examples/stat005_spot_priority.py", "tests/test_spots.py"]
+outcome = "not-assessed"
+evidence_types = []
+maturity = "exploratory"
+model_validity = "simulated"
+external_validity = "untested"
+evidence = [
+  "examples/stat005_spot_priority.py",
+  "tests/test_spots.py",
+]
 references = []
+review = "unreviewed"
+
+[[subclaims]]
+id = "STAT-005-a"
+statement = "About 20 % of spots account for about 80 % of recoverable EV loss."
+quantifier = "prevalence"
+outcome = "not-assessed"
+evidence_types = []
+note = "Needs an authorised, pre-registered hand-history study (issue #27)."
+
+[[subclaims]]
+id = "STAT-005-b"
+statement = "The most frequent spots should be studied first."
+quantifier = "universal"
+outcome = "contradicted"
+evidence_types = ["counterexample", "proof"]
+note = "Impact depends on loss per occurrence as well as frequency."
 +++
 -->
 <!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
@@ -23,7 +52,7 @@ references = []
 
 # STAT-005 · The most common spots hold most of the recoverable EV and should be studied first
 
-<img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+<img alt="verdict: Not assessed" src="https://img.shields.io/badge/verdict-Not_assessed-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
 [← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/STAT-005.md)
 
@@ -33,14 +62,26 @@ references = []
 >
 > *About 20 % of spots account for about 80 % of a player's recoverable EV loss, and the most common spots should be studied first.*
 
-**Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
+**Verdict:** ⚪ **Not assessed**. Not assessed yet: tooling, data or review still missing. **Review:** unreviewed, not yet checked by a second contributor.
+
+**Evidence type:** — · **Maturity:** exploratory · **Model validity:** simulated · **External validity:** untested on real data
 
 | 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | NLHE cash games; one player's decisions grouped into a mutually exclusive spot taxonomy; EV loss against a stated reference policy. |
+| 🔢 **Quantifier** | prevalence — A share, frequency or proportion in a population ('about 80 %'). |
+| 💪 **Strongest reasonable form** | About 20 % of spots account for about 80 % of a player's recoverable EV loss, and the most frequent spots should therefore be studied first. |
+| 🪶 **Weaker forms that survive** | — Impact equals frequency times loss per occurrence; study priority also depends on the recoverable share and the study time, and frequency alone does not rank impact. |
 | 🧪 **Method** | Exact arithmetic on a two-spot counter-example (frequency versus impact rank), a priority score under stated learning assumptions, concentration curves on synthetic strata, and a seeded simulation of how estimation noise inflates concentration. Empirical part: planned pre-registered study on hand histories. |
 | 📂 **Evidence** | [`examples/stat005_spot_priority.py`](../examples/stat005_spot_priority.py) · [`tests/test_spots.py`](../tests/test_spots.py) |
 | 📚 **References** | — |
+
+#### 🧩 Sub-hypotheses
+
+| sub-hypothesis | Quantifier | Verdict | Evidence type |
+| :-- | :-- | :-- | :-- |
+| **STAT-005-a** About 20 % of spots account for about 80 % of recoverable EV loss. | prevalence | ⚪ Not assessed | — |
+| **STAT-005-b** The most frequent spots should be studied first. | universal | 🔴 Contradicted | counter-example · proof |
 
 <details>
 <summary>📌 <b>Assumptions the verdict depends on</b> (5)</summary>
@@ -232,6 +273,13 @@ per hand or session, as in [HEUR-001](HEUR-001.md)).
    improves results faster") needs a prospective, controlled comparison
    of performance before and after study. Observed losses alone cannot
    show it.
+
+### Undefined totals
+
+Concentration is undefined, not zero and not one, when no spot has a positive
+contribution; an interval is reported only when at least 90 % of the cluster
+resamples are defined, and it is then conditional on that. Ranking by
+frequency is unaffected: it stays a ranking by *f*, not by impact.
 
 ## ⚖️ Verdict
 

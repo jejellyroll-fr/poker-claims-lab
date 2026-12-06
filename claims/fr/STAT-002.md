@@ -1,9 +1,13 @@
 <!--
 +++
 id = "STAT-002"
-source = "effb18c45046"
+source = "6318f70dd404"
 title = "Quelques milliers de mains révèlent votre vrai winrate"
 claim = "Après quelques milliers (ou quelques dizaines de milliers) de mains, vos résultats montrent votre vrai winrate."
+strongest_form = "Après quelques milliers de mains, l'intervalle de confiance du winrate est assez étroit pour dire si un joueur est gagnant."
+weaker_forms = [
+  "L'intervalle se resserre comme la racine carrée du nombre de mains : quelques milliers de mains ne bornent le winrate qu'à plusieurs bb/100, ce qui ne tranche rien sur les petits avantages.",
+]
 scope = "Cash games ; NLHE avec un écart type illustratif de 100 bb/100."
 method = "Demi-largeur de l'intervalle de confiance en formule fermée : z * écart type / sqrt(mains / 100)."
 assumptions = [
@@ -30,9 +34,14 @@ assumptions = [
 
 **Verdict :** 🟠 **Conditionnel**. Vrai seulement sous les hypothèses listées dans la fiche. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
 
+**Type de preuve:** preuve · simulation · **Maturité:** provisoire · **Validité du modèle:** approché · **Validité externe:** non testée sur données réelles
+
 | 🗂️ **En bref** | |
 | :-- | :-- |
 | 🎯 **Champ** | Cash games ; NLHE avec un écart type illustratif de 100 bb/100. |
+| 🔢 **Quantificateur** | comparative — Un classement ou une comparaison entre politiques (« X bat Y »). |
+| 💪 **Forme raisonnable la plus forte** | Après quelques milliers de mains, l'intervalle de confiance du winrate est assez étroit pour dire si un joueur est gagnant. |
+| 🪶 **Formes plus faibles qui survivent** | — L'intervalle se resserre comme la racine carrée du nombre de mains : quelques milliers de mains ne bornent le winrate qu'à plusieurs bb/100, ce qui ne tranche rien sur les petits avantages. |
 | 🧪 **Méthode** | Demi-largeur de l'intervalle de confiance en formule fermée : z * écart type / sqrt(mains / 100). |
 | 📂 **Preuves** | [`examples/variance_long_run.py`](../../examples/variance_long_run.py) · [`tests/test_models.py`](../../tests/test_models.py) · [`tests/test_sheet_maths.py`](../../tests/test_sheet_maths.py) |
 | 📚 **Références** | — |

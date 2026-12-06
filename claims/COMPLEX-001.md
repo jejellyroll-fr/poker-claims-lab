@@ -1,18 +1,36 @@
 <!--
 +++
+schema = 2
 id = "COMPLEX-001"
 title = "More complex games give bigger edges"
 claim = "The more complex a poker variant, the larger the edge a skilled player necessarily has."
-status = "counterexample"
-review = "unreviewed"
+quantifier = "comparative"
+strongest_form = "The more complex a game variant is (more betting options, deeper stacks, more players), the larger the edge available to the better player."
+weaker_forms = [
+  "Edge size depends on how often the opponent errs and on the value of each decision; complexity can add decisions while adding variance and shrinking each spot's value.",
+]
 scope = "Two-player games; computed exactly in Kuhn poker."
 assumptions = [
   "Edge means expected chips per hand against a given opponent.",
   "Complexity is measured by the size of the game (number of information sets).",
 ]
 method = "Exact best-response edge in Kuhn poker (12 information sets) against simple non-equilibrium opponents."
-evidence = ["examples/kuhn_gto_vs_best_response.py", "tests/test_kuhn.py"]
-references = ["kuhn1950"]
+outcome = "contradicted"
+evidence_types = [
+  "proof",
+  "counterexample",
+]
+maturity = "provisional"
+model_validity = "exact"
+external_validity = "untested"
+evidence = [
+  "examples/kuhn_gto_vs_best_response.py",
+  "tests/test_kuhn.py",
+]
+references = [
+  "kuhn1950",
+]
+review = "unreviewed"
 +++
 -->
 <!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
@@ -20,7 +38,7 @@ references = ["kuhn1950"]
 
 # COMPLEX-001 · More complex games give bigger edges
 
-<img alt="verdict: Counter-example" src="https://img.shields.io/badge/verdict-Counter--example-cf222e?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+<img alt="verdict: Contradicted" src="https://img.shields.io/badge/verdict-Contradicted-cf222e?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
 [← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/COMPLEX-001.md)
 
@@ -30,11 +48,16 @@ references = ["kuhn1950"]
 >
 > *The more complex a poker variant, the larger the edge a skilled player necessarily has.*
 
-**Verdict:** 🔴 **Counter-example**. A reproducible counter-example refutes the claim as stated. **Review:** unreviewed, not yet checked by a second contributor.
+**Verdict:** 🔴 **Contradicted**. Reproducible evidence contradicts the claim as stated, in its scope. **Review:** unreviewed, not yet checked by a second contributor.
+
+**Evidence type:** proof · counter-example · **Maturity:** provisional · **Model validity:** exact · **External validity:** untested on real data
 
 | 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | Two-player games; computed exactly in Kuhn poker. |
+| 🔢 **Quantifier** | comparative — A ranking or a comparison between policies ('X beats Y'). |
+| 💪 **Strongest reasonable form** | The more complex a game variant is (more betting options, deeper stacks, more players), the larger the edge available to the better player. |
+| 🪶 **Weaker forms that survive** | — Edge size depends on how often the opponent errs and on the value of each decision; complexity can add decisions while adding variance and shrinking each spot's value. |
 | 🧪 **Method** | Exact best-response edge in Kuhn poker (12 information sets) against simple non-equilibrium opponents. |
 | 📂 **Evidence** | [`examples/kuhn_gto_vs_best_response.py`](../examples/kuhn_gto_vs_best_response.py) · [`tests/test_kuhn.py`](../tests/test_kuhn.py) |
 | 📚 **References** | [Kuhn (1950)](https://doi.org/10.1515/9781400881727-010) |

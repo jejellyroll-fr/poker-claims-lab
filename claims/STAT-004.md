@@ -1,10 +1,14 @@
 <!--
 +++
+schema = 2
 id = "STAT-004"
 title = "About 20 % of spots generate about 80 % of expected value"
 claim = "Approximately 20 % of decision situations (spots) generate approximately 80 % of a player's expected value."
-status = "open"
-review = "unreviewed"
+quantifier = "prevalence"
+strongest_form = "About 20 % of spots generate about 80 % of a player's expected value, for any player, taxonomy and reference policy."
+weaker_forms = [
+  "Concentration is a quantity to measure, which depends on the player, the taxonomy and the reference policy; estimation noise alone inflates the apparent top-20 % share.",
+]
 scope = "NLHE cash games, by stake, format and population; one player's (or a population's) decisions grouped into a mutually exclusive spot taxonomy."
 assumptions = [
   "Spots form a mutually exclusive taxonomy with a fixed observation unit (one decision); no decision and no EV is counted in two spots or on two streets.",
@@ -16,8 +20,17 @@ assumptions = [
   "The synthetic cases are illustrations, not measurements of real players.",
 ]
 method = "Pre-registered concentration curve of per-spot EV contributions, positive and negative parts separately, with a cluster bootstrap interval for the top-20 % share compared with a pre-registered band; sensitivity to granularity and stakes; validation on a disjoint sample. Checked first on synthetic equal, concentrated, signed and zero-total cases."
-evidence = ["examples/stat004_spot_ev_concentration.py", "tests/test_spots.py"]
+outcome = "not-assessed"
+evidence_types = []
+maturity = "exploratory"
+model_validity = "simulated"
+external_validity = "untested"
+evidence = [
+  "examples/stat004_spot_ev_concentration.py",
+  "tests/test_spots.py",
+]
 references = []
+review = "unreviewed"
 +++
 -->
 <!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
@@ -25,7 +38,7 @@ references = []
 
 # STAT-004 · About 20 % of spots generate about 80 % of expected value
 
-<img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+<img alt="verdict: Not assessed" src="https://img.shields.io/badge/verdict-Not_assessed-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
 [← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/STAT-004.md)
 
@@ -35,11 +48,16 @@ references = []
 >
 > *Approximately 20 % of decision situations (spots) generate approximately 80 % of a player's expected value.*
 
-**Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
+**Verdict:** ⚪ **Not assessed**. Not assessed yet: tooling, data or review still missing. **Review:** unreviewed, not yet checked by a second contributor.
+
+**Evidence type:** — · **Maturity:** exploratory · **Model validity:** simulated · **External validity:** untested on real data
 
 | 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | NLHE cash games, by stake, format and population; one player's (or a population's) decisions grouped into a mutually exclusive spot taxonomy. |
+| 🔢 **Quantifier** | prevalence — A share, frequency or proportion in a population ('about 80 %'). |
+| 💪 **Strongest reasonable form** | About 20 % of spots generate about 80 % of a player's expected value, for any player, taxonomy and reference policy. |
+| 🪶 **Weaker forms that survive** | — Concentration is a quantity to measure, which depends on the player, the taxonomy and the reference policy; estimation noise alone inflates the apparent top-20 % share. |
 | 🧪 **Method** | Pre-registered concentration curve of per-spot EV contributions, positive and negative parts separately, with a cluster bootstrap interval for the top-20 % share compared with a pre-registered band; sensitivity to granularity and stakes; validation on a disjoint sample. Checked first on synthetic equal, concentrated, signed and zero-total cases. |
 | 📂 **Evidence** | [`examples/stat004_spot_ev_concentration.py`](../examples/stat004_spot_ev_concentration.py) · [`tests/test_spots.py`](../tests/test_spots.py) |
 | 📚 **References** | — |
@@ -223,6 +241,19 @@ xychart-beta
    top-20 % share with a cluster bootstrap interval.
 5. Check sensitivity to granularity and stakes, and validate on the
    hold-out sample. No threshold is tuned after seeing the results.
+
+### Undefined totals and conditional intervals
+
+A stratum whose total contribution is not positive counts as 0 in the positive
+part. When no stratum has a positive contribution, concentration is
+**undefined** — neither 0 % nor 100 % — and no share is reported; the same
+holds for a single stratum. The bootstrap interval uses only resamples whose
+total is positive, reports the excluded fraction, and is withheld when fewer
+than 90 % of resamples are defined (a threshold fixed in advance), so any
+interval is conditional on the resample carrying positive mass. Ranking strata
+by estimated impact also overstates concentration, because the largest noise is
+selected into the top; sparse strata are therefore pooled with a
+pre-registered threshold before ranking.
 
 ## ⚖️ Verdict
 

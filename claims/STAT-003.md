@@ -1,18 +1,36 @@
 <!--
 +++
+schema = 2
 id = "STAT-003"
 title = "Variance disappears in the long run"
 claim = "In the long run, variance disappears and results converge to expectation."
-status = "counterexample"
-review = "unreviewed"
+quantifier = "universal"
+strongest_form = "Over a large enough number of hands, variance stops mattering and results converge to the expectation."
+weaker_forms = [
+  "Relative swings shrink like one over the square root of the number of hands, but absolute swings in chips grow; no finite sample removes variance.",
+]
 scope = "Cash games, total results of one player."
 assumptions = [
   "Hands are independent with a fixed true winrate of 2 bb/100 and sd 100 bb/100.",
   "Normal approximation for the total over many hands.",
 ]
 method = "Closed-form spread of the total result and probability of being far below expectation as the sample grows."
-evidence = ["examples/variance_long_run.py", "tests/test_models.py", "tests/test_sheet_maths.py"]
+outcome = "contradicted"
+evidence_types = [
+  "proof",
+  "counterexample",
+  "simulation",
+]
+maturity = "provisional"
+model_validity = "exact"
+external_validity = "untested"
+evidence = [
+  "examples/variance_long_run.py",
+  "tests/test_models.py",
+  "tests/test_sheet_maths.py",
+]
 references = []
+review = "unreviewed"
 +++
 -->
 <!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
@@ -20,7 +38,7 @@ references = []
 
 # STAT-003 · Variance disappears in the long run
 
-<img alt="verdict: Counter-example" src="https://img.shields.io/badge/verdict-Counter--example-cf222e?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+<img alt="verdict: Contradicted" src="https://img.shields.io/badge/verdict-Contradicted-cf222e?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
 [← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/STAT-003.md)
 
@@ -30,11 +48,16 @@ references = []
 >
 > *In the long run, variance disappears and results converge to expectation.*
 
-**Verdict:** 🔴 **Counter-example**. A reproducible counter-example refutes the claim as stated. **Review:** unreviewed, not yet checked by a second contributor.
+**Verdict:** 🔴 **Contradicted**. Reproducible evidence contradicts the claim as stated, in its scope. **Review:** unreviewed, not yet checked by a second contributor.
+
+**Evidence type:** proof · counter-example · simulation · **Maturity:** provisional · **Model validity:** exact · **External validity:** untested on real data
 
 | 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | Cash games, total results of one player. |
+| 🔢 **Quantifier** | universal — Every case in scope ('always', 'any', 'never'). One counter-example refutes it. |
+| 💪 **Strongest reasonable form** | Over a large enough number of hands, variance stops mattering and results converge to the expectation. |
+| 🪶 **Weaker forms that survive** | — Relative swings shrink like one over the square root of the number of hands, but absolute swings in chips grow; no finite sample removes variance. |
 | 🧪 **Method** | Closed-form spread of the total result and probability of being far below expectation as the sample grows. |
 | 📂 **Evidence** | [`examples/variance_long_run.py`](../examples/variance_long_run.py) · [`tests/test_models.py`](../tests/test_models.py) · [`tests/test_sheet_maths.py`](../tests/test_sheet_maths.py) |
 | 📚 **References** | — |

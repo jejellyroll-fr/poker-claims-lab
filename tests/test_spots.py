@@ -135,19 +135,192 @@ def test_band_verdict(low, high, verdict):
 
 def test_cluster_bootstrap_is_reproducible_and_matches_the_sheet():
     records = toy_records([0.4, 0.3] + [0.05] * 8, clusters=1000, seed=1)
-    est, lo, hi = cluster_bootstrap_top_share(records, resamples=500, seed=1)
-    assert (est, lo, hi) == cluster_bootstrap_top_share(records, resamples=500, seed=1)
-    assert [round(x, 2) for x in (est, lo, hi)] == [0.62, 0.53, 0.73]
-    assert lo <= 0.7 / 1.1 <= hi  # the true share is inside this draw's interval
-    assert band_verdict(lo, hi) == "inconclusive"
+    res = cluster_bootstrap_top_share(records, resamples=500, seed=1)
+    assert res.defined and res.invalid_resamples == 0 and res.clusters == 1000 and res.strata == 10
+    assert res == cluster_bootstrap_top_share(records, resamples=500, seed=1)
+    assert [round(x, 2) for x in (res.estimate, res.low, res.high)] == [0.62, 0.53, 0.73]
+    assert res.low <= 0.7 / 1.1 <= res.high  # the true share is inside this draw's interval
+    assert band_verdict(res, (0.70, 0.90)) == "inconclusive"
     coarse = [(c, f"P{(int(s[1:]) - 1) % 5 + 1}", v) for c, s, v in records]
-    assert round(cluster_bootstrap_top_share(coarse, resamples=500, seed=1)[0], 2) == 0.42
+    assert round(cluster_bootstrap_top_share(coarse, resamples=500, seed=1).estimate, 2) == 0.42
 
 
-def test_cluster_bootstrap_rejects_bad_input():
+def test_bootstrap_unpacks_as_the_old_three_tuple():
+    """Signature change: a BootstrapTopShare, still unpackable as (estimate, low, high)."""
+    res = cluster_bootstrap_top_share(toy_records([0.4, 0.3] + [0.05] * 8, clusters=200, seed=3), resamples=100, seed=3)
+    est, lo, hi = res
+    assert (est, lo, hi) == res.as_tuple() == (res.estimate, res.low, res.high)
+    assert None not in (est, lo, hi) and res.valid_fraction == 1.0
+
+
+# --- Regression tests for the defect of issue #21 ----------------------------
+
+
+def test_all_negative_sample_is_undefined_not_an_index_error():
+    """The reproducible defect: every resample undefined used to raise IndexError."""
+    res = cluster_bootstrap_top_share([(1, "A", -1.0), (2, "A", -2.0)], resamples=50, seed=0)
+    assert res.status == "undefined" and res.estimate is None and res.interval is None
+    assert res.valid_resamples == 0 and "stratum" in res.reason
+    assert band_verdict(res) == "undefined"
+
+
+def test_all_negative_with_two_strata_is_undefined():
+    res = cluster_bootstrap_top_share([(1, "A", -1.0), (2, "B", -2.0)], resamples=50, seed=0)
+    assert res.status == "undefined" and res.valid_resamples == 0
+    assert "no positive stratum contribution" in res.reason
+    assert band_verdict(res) == "undefined"
+
+
+def test_all_zero_sample_is_undefined():
+    res = cluster_bootstrap_top_share([(1, "A", 0.0), (2, "B", 0.0)], resamples=50, seed=0)
+    assert res.status == "undefined" and res.estimate is None and res.reason
+
+
+def test_mostly_undefined_resamples_refuse_an_interval():
+    # Only cluster 1 carries positive mass: (2/3)^3 = 29.6 % of resamples are undefined.
+    records = [(1, "A", 10.0), (2, "A", -1.0), (3, "B", -1.0)]
+    res = cluster_bootstrap_top_share(records, resamples=400, seed=2)
+    assert res.status == "undefined" and res.interval is None
+    assert 0 < res.valid_resamples < res.resamples and res.valid_fraction < 0.9
+    assert "below the pre-specified minimum" in res.reason
+    # The estimate on the original sample is still reported, so the sample is not thrown away.
+    # Two strata, so the top 20 % is 0.4 of the (single) positive stratum.
+    assert res.estimate == pytest.approx(0.4)
+    # Pre-specifying a lower threshold makes the same data report a conditional interval.
+    loose = cluster_bootstrap_top_share(records, resamples=400, seed=2, min_valid_fraction=0.5)
+    assert loose.defined and loose.invalid_resamples > 0
+    assert "conditional" in loose.conditioning and band_verdict(loose) == "outside"
+
+
+def test_some_undefined_resamples_are_counted_and_reported():
+    # 3 of 8 clusters carry positive mass: ~2 % of resamples are undefined.
+    records = [(c, f"S{c}", 5.0) for c in range(3)] + [(c, f"S{c}", -0.2) for c in range(3, 8)]
+    res = cluster_bootstrap_top_share(records, resamples=400, seed=7, min_valid_fraction=0.9)
+    assert res.defined and 0 < res.invalid_resamples < res.resamples
+    assert res.valid_resamples + res.invalid_resamples == res.resamples
+    assert "conditional" in res.conditioning
+
+
+@pytest.mark.parametrize("records", [
+    [(1, "A", float("nan")), (2, "B", 1.0)],
+    [(1, "A", float("inf")), (2, "B", 1.0)],
+    [(1, "", 1.0), (2, "B", 1.0)],
+    [(1, "A"), (2, "B", 1.0)],
+    [],
+])
+def test_cluster_bootstrap_rejects_non_finite_and_malformed_records(records):
     with pytest.raises(ValueError):
-        cluster_bootstrap_top_share([(1, "S1", 1.0)], resamples=50)
+        cluster_bootstrap_top_share(records, resamples=50)
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"confidence": 0.0}, {"confidence": 1.0}, {"confidence": float("nan")},
+    {"strata_fraction": 0.0}, {"strata_fraction": 1.5},
+    {"min_valid_fraction": 0.0}, {"min_valid_fraction": float("inf")},
+    {"resamples": 5}, {"resamples": 100.0},
+])
+def test_cluster_bootstrap_rejects_bad_parameters(kwargs):
+    records = toy_records([0.4, 0.3, 0.2], clusters=20, decisions_per_cluster=5, seed=0)
     with pytest.raises(ValueError):
-        cluster_bootstrap_top_share([(1, "S1", 1.0), (2, "S1", 1.0)], resamples=5)
+        cluster_bootstrap_top_share(records, **kwargs)
+
+
+def test_cluster_bootstrap_requires_two_clusters():
     with pytest.raises(ValueError):
-        band_verdict(0.5, 0.4)
+        cluster_bootstrap_top_share([(1, "A", 1.0), (1, "B", 1.0)], resamples=50)
+    with pytest.raises(ValueError):
+        cluster_bootstrap_top_share([(1, "A", 1.0)], resamples=50)
+
+
+def test_band_verdict_handles_missing_endpoints_and_validates_them():
+    assert band_verdict(None, None) == "undefined"
+    assert band_verdict(0.5, None) == "undefined"
+    for call in (lambda: band_verdict(float("nan"), 0.8), lambda: band_verdict(0.5, float("inf")),
+                 lambda: band_verdict(0.5, 0.4), lambda: band_verdict(-0.1, 0.8),
+                 lambda: band_verdict(0.5, 1.2), lambda: band_verdict(0.5, 0.8, (0.9, 0.7)),
+                 lambda: band_verdict(0.5, 0.8, (0.7, 1.5)), lambda: band_verdict(0.5, 0.8, (0.7,))):
+        with pytest.raises(ValueError):
+            call()
+
+
+def test_non_finite_contributions_are_rejected_everywhere():
+    with pytest.raises(ValueError):
+        signed_report([1.0, float("nan")])
+    with pytest.raises(ValueError):
+        signed_parts([1.0, float("inf")])
+    with pytest.raises(ValueError):
+        aggregate([("d", float("nan"))], lambda d: "A")
+    for bad in (float("nan"), float("inf")):
+        with pytest.raises(ValueError):
+            Spot("x", bad, 0.1)
+        with pytest.raises(ValueError):
+            Spot("x", 1.0, bad)
+        with pytest.raises(ValueError):
+            Spot("x", 1.0, 0.1, study_hours=bad)
+        with pytest.raises(ValueError):
+            apparent_top_share_under_noise(sd=bad)
+
+
+# --- Seeded interval coverage -------------------------------------------------
+
+
+def _coverage(means, clusters, decisions, cluster_sd=0.0, seeds=40, resamples=150):
+    """Share of seeds whose 90 % interval contains the true positive-part share."""
+    truth = top_share(means, 0.2)  # every mean is positive: the estimand is unambiguous
+    hits = undefined = 0
+    for seed in range(seeds):
+        records = toy_records(means, clusters=clusters, decisions_per_cluster=decisions,
+                              sd=1.0, cluster_sd=cluster_sd, seed=seed)
+        res = cluster_bootstrap_top_share(records, resamples=resamples, seed=seed)
+        if not res.defined:
+            undefined += 1
+            continue
+        hits += res.low <= truth <= res.high
+    return hits / seeds, undefined / seeds, truth
+
+
+def test_interval_covers_the_truth_on_well_estimated_strata():
+    coverage, undefined, truth = _coverage([4.0, 3.0] + [1.0] * 8, clusters=100, decisions=10)
+    assert truth == pytest.approx(0.4667, abs=1e-3)
+    assert undefined == 0
+    assert 0.75 <= coverage <= 1.0  # nominal 90 %, deterministic under the seeds
+
+
+def test_interval_coverage_with_cluster_correlation():
+    coverage, undefined, _ = _coverage([4.0, 3.0] + [1.0] * 8, clusters=100, decisions=10, cluster_sd=1.0)
+    assert undefined == 0
+    assert 0.70 <= coverage <= 1.0  # correlation widens the interval; coverage stays high
+
+
+def test_sparse_strata_bias_the_estimate_upward_and_the_bootstrap_does_not_correct_it():
+    """Documented limitation, not a success: with few decisions per stratum, clamping
+    negative stratum totals at zero inflates the apparent share, and the interval
+    follows the biased estimate instead of covering the population value.
+
+    This is why the sheet and the pre-registration require pooling sparse strata
+    (``pool_sparse``) with a pre-registered threshold before ranking them.
+    """
+    truth = top_share([1.0] * 10, 0.2)
+    coverage, undefined, _ = _coverage([1.0] * 10, clusters=12, decisions=6)
+    assert undefined == 0  # every resample has some positive mass: the bias is not signalled
+    assert coverage <= 0.5  # the 90 % interval almost never contains the population share
+    ests = [cluster_bootstrap_top_share(toy_records([1.0] * 10, clusters=12, decisions_per_cluster=6, seed=s),
+                                        resamples=100, seed=s).estimate for s in range(20)]
+    assert sum(ests) / len(ests) > truth + 0.1  # upward bias, not sampling noise
+
+
+def test_pooling_sparse_strata_is_what_removes_the_bias():
+    """The remedy the sheets prescribe: pre-register a minimum and pool before ranking."""
+    from poker_claims_lab.spots import pool_sparse
+
+    strata = [Spot(f"S{i}", 1.0, 0.1, observations=60 if i < 2 else 5) for i in range(10)]
+    pooled = pool_sparse(strata, min_observations=50)
+    assert len(pooled) < len(strata) and sum(s.impact_bb100 for s in pooled) == pytest.approx(
+        sum(s.impact_bb100 for s in strata))
+
+
+def test_toy_records_reject_bad_parameters():
+    with pytest.raises(ValueError):
+        toy_records([1.0, 1.0], clusters=0)
+    with pytest.raises(ValueError):
+        toy_records([1.0, 1.0], decisions_per_cluster=0)

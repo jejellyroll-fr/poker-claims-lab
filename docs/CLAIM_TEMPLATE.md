@@ -1,17 +1,30 @@
 <!--
 +++
+schema = 2
 id = "XXX-000"
 title = "Short title"
 claim = "The hypothesis, as a neutral stand-alone sentence, in its strongest reasonable form."
-status = "open"            # open | conditional | counterexample | supported | refuted
-review = "unreviewed"      # unreviewed | in-review | reviewed
+quantifier = "universal"          # universal | existential | prevalence | comparative | methodological
+strongest_form = "The strongest reasonable reading of the hypothesis; what a refutation must actually break."
+weaker_forms = [
+  "The weaker version that would survive a refutation, or the single entry \"none identified\".",
+]
 scope = "Game, street, format, stack depth, population."
 assumptions = [
   "Every modelling choice the verdict depends on.",
 ]
 method = "How the claim is tested: model, simulation, data."
-evidence = []              # paths to scripts/tests in this repository
-references = []            # keys from docs/REFERENCES.md
+outcome = "not-assessed"          # supported | contradicted | conditional | inconclusive | not-assessed
+evidence_types = []               # proof | counterexample | simulation | empirical
+maturity = "exploratory"          # exploratory | provisional | established | deprecated
+model_validity = "exact"          # exact | approximate | simulated | mixed
+external_validity = "untested"    # untested | argued | tested
+evidence = []                     # paths to scripts/tests in this repository
+references = []                   # keys from docs/REFERENCES.md
+review = "unreviewed"             # unreviewed | in-review | reviewed
+# subclaims = [                    # optional: separately reported propositions
+#   { id = "XXX-000-a", statement = "...", outcome = "not-assessed", evidence_types = [] },
+# ]
 +++
 -->
 
@@ -21,9 +34,19 @@ How to use this template (delete this comment in your sheet):
 * Copy it to claims/<ID>.md; the file name must match the id.
 * The block between the +++ lines is the sheet's metadata. It stays inside
   an HTML comment so GitHub does not show it as raw text. Run
-  `python -m poker_claims_lab render`: it writes a header (title, coloured
-  verdict badge, the claim, a summary card) from the metadata. `check` fails
-  if you edit the metadata and forget to re-render.
+  `python -m poker_claims_lab render`: it writes a header (title, badges,
+  the claim, its quantifier, strongest and weaker forms) from the metadata.
+  `check` fails if you edit the metadata and forget to re-render.
+* The metadata keeps four things apart (docs/PROTOCOL.md, section 3):
+  `outcome` is what the evidence says; `evidence_types` is what kind of
+  evidence it is; `maturity` is how far the work has got; `review` is who
+  else checked it. A simulation is not a proof, a synthetic example is not
+  empirical data, and passing the author's own tests is not review.
+* `outcome = "contradicted"` on a universal claim needs a counter-example in
+  `evidence_types`, and a `weaker_forms` entry saying what still holds.
+  `evidence_types = ["empirical"]` needs `external_validity = "tested"` and
+  real data. `not-assessed` takes an empty `evidence_types` list.
+* Add a row to docs/REVIEW_LEDGER.md; `check` fails without one.
 * Editorial policy (docs/EDITORIAL_POLICY.md): no names, links, quotes or
   screenshots identifying who taught the idea, and no "this is commonly
   taught" unless that is itself measured.
@@ -38,7 +61,7 @@ Style guide (see any sheet in claims/ for a worked example):
   Maths notions also have an entry in docs/GLOSSARY.md (French:
   docs/GLOSSAIRE.md); `python -m poker_claims_lab link` links their first
   mention to it, and `check` fails if one is mentioned but not linked.
-* Every result is backed by maths: state the formula in a $$ ... $$ block,
+* Every result is backed by maths: state the formula in a ```math block,
   explain each symbol in words, and put the derivation in a
   <details><summary>🔎 Proof</summary> ... </details> block so it does not
   interrupt the reading.
@@ -50,8 +73,8 @@ Style guide (see any sheet in claims/ for a worked example):
 * Draw at least one mermaid diagram (how the reasoning goes) and, when there
   are numbers, one chart (xychart-beta, pie). Colour flowchart nodes with
   the classDef lines below, and chart series with plotColorPalette.
-* The verdict goes in a GitHub alert box: [!CAUTION] for a counter-example
-  or refuted claim, [!WARNING] for conditional, [!NOTE] for open,
+* The verdict goes in a GitHub alert box: [!CAUTION] for contradicted,
+  [!WARNING] for conditional, [!NOTE] for not-assessed or inconclusive,
   [!TIP] for supported.
 * Every number must come from a script in examples/ or a test, and a test
   should assert it (CONTRIBUTING.md).
@@ -80,9 +103,9 @@ Mermaid colour classes:
 
 The model in words, then the formula:
 
-$$
+```math
 \text{EV} = \sum_i p_i \, x_i
-$$
+```
 
 where $p_i$ is ... and $x_i$ is ...
 

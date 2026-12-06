@@ -1,0 +1,35 @@
+# Citation metadata for poker-claims-lab (Citation File Format 1.2.0).
+#
+# Authorship: the repository's git history has a single commit author, the
+# GitHub account "jejellyroll-fr", who has not published a real name. The
+# handle is therefore used verbatim rather than inventing a person, and the
+# NOTICE file's collective attribution is kept as a second (entity) author.
+# A maintainer can add given-names/family-names or an ORCID later; see
+# docs/RELEASES.md.
+#
+# Citing a moving branch is not reproducible: cite a tagged release and the
+# release manifest it points to (docs/RELEASES.md).
+cff-version: 1.2.0
+message: "If you use poker-claims-lab or one of its claim sheets, cite the exact release you used (tag or commit) together with its release manifest."
+title: "poker-claims-lab: testing poker strategy claims against proofs, counter-examples and data"
+type: software
+abstract: "A laboratory for poker strategy claims. Each statement is written as a neutral hypothesis with an explicit quantifier and scope, then tested by exact computation in small games, closed-form models, seeded simulations or pre-registered data analysis. Sheets separate the outcome (supported, contradicted, conditional, inconclusive, not assessed) from the kind of evidence, the maturity of the work and independent review status, and every published number is produced by a script that CI re-runs."
+authors:
+  - name: "jejellyroll-fr"
+    website: "https://github.com/jejellyroll-fr"
+  - name: "The poker-claims-lab contributors"
+repository-code: "https://github.com/jejellyroll-fr/poker-claims-lab"
+url: "https://github.com/jejellyroll-fr/poker-claims-lab"
+license: Apache-2.0
+license-url: "https://www.apache.org/licenses/LICENSE-2.0"
+version: "0.1.0"
+date-released: "2026-12-06"
+keywords:
+  - poker
+  - game theory
+  - Nash equilibrium
+  - counter-example
+  - statistics
+  - reproducibility
+  - pre-registration
+  - research software

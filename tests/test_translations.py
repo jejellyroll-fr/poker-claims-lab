@@ -31,7 +31,7 @@ def test_fingerprint_ignores_the_generated_header():
 def test_fingerprint_changes_with_the_body_and_the_front_matter():
     text = (ROOT / "claims" / "EV-001.md").read_text(encoding="utf-8")
     assert fingerprint(text) != fingerprint(text + "\nOne more sentence.\n")
-    assert fingerprint(text) != fingerprint(text.replace('status = "counterexample"', 'status = "open"'))
+    assert fingerprint(text) != fingerprint(text.replace('outcome = "contradicted"', 'outcome = "not-assessed"'))
 
 
 @pytest.fixture
@@ -62,13 +62,13 @@ def test_missing_translation_and_wrong_assumption_count_are_reported(repo):
     assert any("EV-001.md: 4 assumptions, the English sheet has 3" in p for p in problems)
 
 
-def test_render_updates_french_header_when_the_status_changes(repo):
+def test_render_updates_french_header_when_the_outcome_changes(repo):
     path = repo / "claims" / "EV-001.md"
-    path.write_text(path.read_text(encoding="utf-8").replace('status = "counterexample"', 'status = "open"'), encoding="utf-8")
+    path.write_text(path.read_text(encoding="utf-8").replace('outcome = "contradicted"', 'outcome = "not-assessed"'), encoding="utf-8")
     changed = {p.relative_to(repo).as_posix() for p in render_all(repo)}
     assert {"claims/EV-001.md", "claims/fr/EV-001.md", "claims/fr/README.md"} <= changed
     fr = (repo / "claims" / "fr" / "EV-001.md").read_text(encoding="utf-8")
-    assert "verdict-Ouvert" in fr and "⚪ **Ouvert**" in fr
+    assert "verdict-Non" in fr and "⚪ **Non évalué**" in fr
     assert stale_files(repo) == []
 
 

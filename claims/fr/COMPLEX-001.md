@@ -1,9 +1,13 @@
 <!--
 +++
 id = "COMPLEX-001"
-source = "a7de3a5fa566"
+source = "ad59c082af5e"
 title = "Les jeux plus complexes donnent de plus gros avantages"
 claim = "Plus une variante de poker est complexe, plus l'avantage d'un joueur habile est nécessairement grand."
+strongest_form = "Plus une variante est complexe (plus d'options de mise, tapis plus profonds, plus de joueurs), plus l'avantage disponible pour le meilleur joueur est grand."
+weaker_forms = [
+  "La taille de l'avantage dépend de la fréquence des erreurs adverses et de la valeur de chaque décision ; la complexité peut ajouter des décisions tout en ajoutant de la variance et en réduisant la valeur de chaque spot.",
+]
 scope = "Jeux à deux joueurs ; calculé exactement au poker de Kuhn."
 method = "Avantage exact de la meilleure réponse au poker de Kuhn (12 ensembles d'information) face à des adversaires simples hors équilibre."
 assumptions = [
@@ -17,7 +21,7 @@ assumptions = [
 
 # COMPLEX-001 · Les jeux plus complexes donnent de plus gros avantages
 
-<img alt="verdict: Contre-exemple" src="https://img.shields.io/badge/verdict-Contre--exemple-cf222e?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
+<img alt="verdict: Contredit" src="https://img.shields.io/badge/verdict-Contredit-cf222e?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
 [← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../COMPLEX-001.md)
 
@@ -27,11 +31,16 @@ assumptions = [
 >
 > *Plus une variante de poker est complexe, plus l'avantage d'un joueur habile est nécessairement grand.*
 
-**Verdict :** 🔴 **Contre-exemple**. Un contre-exemple reproductible réfute l'affirmation telle qu'elle est formulée. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+**Verdict :** 🔴 **Contredit**. Des preuves reproductibles contredisent l'affirmation telle qu'elle est formulée, dans son champ. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+
+**Type de preuve:** preuve · contre-exemple · **Maturité:** provisoire · **Validité du modèle:** exact · **Validité externe:** non testée sur données réelles
 
 | 🗂️ **En bref** | |
 | :-- | :-- |
 | 🎯 **Champ** | Jeux à deux joueurs ; calculé exactement au poker de Kuhn. |
+| 🔢 **Quantificateur** | comparative — Un classement ou une comparaison entre politiques (« X bat Y »). |
+| 💪 **Forme raisonnable la plus forte** | Plus une variante est complexe (plus d'options de mise, tapis plus profonds, plus de joueurs), plus l'avantage disponible pour le meilleur joueur est grand. |
+| 🪶 **Formes plus faibles qui survivent** | — La taille de l'avantage dépend de la fréquence des erreurs adverses et de la valeur de chaque décision ; la complexité peut ajouter des décisions tout en ajoutant de la variance et en réduisant la valeur de chaque spot. |
 | 🧪 **Méthode** | Avantage exact de la meilleure réponse au poker de Kuhn (12 ensembles d'information) face à des adversaires simples hors équilibre. |
 | 📂 **Preuves** | [`examples/kuhn_gto_vs_best_response.py`](../../examples/kuhn_gto_vs_best_response.py) · [`tests/test_kuhn.py`](../../tests/test_kuhn.py) |
 | 📚 **Références** | [Kuhn (1950)](https://doi.org/10.1515/9781400881727-010) |

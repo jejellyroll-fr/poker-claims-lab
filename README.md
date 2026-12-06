@@ -20,11 +20,11 @@ quoted as the source of an idea (see the
 flowchart LR
     H["Hypothesis<br/><i>'protection bets<br/>are profitable'</i>"] --> S["Claim sheet<br/>claims/EV-002.md<br/>scope · assumptions"]
     S --> E["Evidence<br/>examples/*.py<br/>tests/*.py"]
-    E --> V{"Verdict"}
-    V --> V1[open]
-    V --> V2[conditional]
-    V --> V3[counter-example]
-    V --> V4[supported / refuted]
+    E --> V{"Four labels"}
+    V --> V1["outcome"]
+    V --> V2["evidence type"]
+    V --> V3["maturity"]
+    V --> V4["review"]
     E -. "CI re-runs every<br/>script on each change" .-> S
 ```
 
@@ -59,41 +59,54 @@ on, the method, and the scripts and tests that produce the evidence.
 > Nash equilibria, with formulas, poker examples and diagrams. Each sheet
 > links the first mention of a notion to its entry.
 
-| id | claim | status |
+| id | claim | outcome |
 | --- | --- | --- |
-| [EV-001](claims/EV-001.md) | A bad price for the opponent makes a bet profitable | 🔴 counter-example |
-| [EV-002](claims/EV-002.md) | Protection bets are profitable | 🔴 counter-example |
-| [EV-003](claims/EV-003.md) | A bet is pointless if the opponent can call profitably | 🔴 counter-example |
-| [EQ-001](claims/EQ-001.md) | Equity determines playability | ⚪ open |
+| [EV-001](claims/EV-001.md) | A bad price for the opponent makes a bet profitable | 🔴 contradicted |
+| [EV-002](claims/EV-002.md) | Protection bets are profitable | 🔴 contradicted |
+| [EV-003](claims/EV-003.md) | A bet is pointless if the opponent can call profitably | 🔴 contradicted |
+| [EQ-001](claims/EQ-001.md) | Equity determines playability | ⚪ not assessed |
 | [GTO-001](claims/GTO-001.md) | GTO maximises winnings | 🟠 conditional |
 | [GTO-002](claims/GTO-002.md) | Solver outputs apply to real opponents | 🟠 conditional |
 | [GTO-003](claims/GTO-003.md) | Simplified mixed strategies cost nothing | 🟠 conditional |
-| [EXP-001](claims/EXP-001.md) | Any deviation from GTO makes you exploitable | 🔴 counter-example |
-| [STAT-001](claims/STAT-001.md) | Pareto concentration of profits shows skill | ⚪ open |
+| [EXP-001](claims/EXP-001.md) | Any deviation from GTO makes you exploitable | 🔴 contradicted |
+| [STAT-001](claims/STAT-001.md) | Pareto concentration of profits shows skill | ⚪ not assessed |
 | [STAT-002](claims/STAT-002.md) | A few thousand hands reveal your true winrate | 🟠 conditional |
-| [STAT-003](claims/STAT-003.md) | Variance disappears in the long run | 🔴 counter-example |
-| [STAT-004](claims/STAT-004.md) | About 20 % of spots generate about 80 % of expected value | ⚪ open |
-| [STAT-005](claims/STAT-005.md) | The most common spots hold most of the recoverable EV and should be studied first | ⚪ open |
-| [HEUR-001](claims/HEUR-001.md) | Heuristics generalise across spots | ⚪ open |
+| [STAT-003](claims/STAT-003.md) | Variance disappears in the long run | 🔴 contradicted |
+| [STAT-004](claims/STAT-004.md) | About 20 % of spots generate about 80 % of expected value | ⚪ not assessed |
+| [STAT-005](claims/STAT-005.md) | The most common spots hold most of the recoverable EV and should be studied first | ⚪ not assessed · 🔴 study-priority part contradicted |
+| [HEUR-001](claims/HEUR-001.md) | Heuristics generalise across spots | ⚪ not assessed |
 | [ICM-001](claims/ICM-001.md) | ICM gives the true monetary value of a stack | 🟠 conditional |
-| [COMPLEX-001](claims/COMPLEX-001.md) | More complex games give bigger edges | 🔴 counter-example |
+| [COMPLEX-001](claims/COMPLEX-001.md) | More complex games give bigger edges | 🔴 contradicted |
 
-What the verdicts mean:
+What the outcomes mean ([docs/PROTOCOL.md](docs/PROTOCOL.md), section 3):
 
-| verdict | meaning |
+| outcome | meaning |
 | --- | --- |
-| 🔴 counter-example | a reproducible counter-example refutes the claim as stated; a weaker version may survive |
+| 🔴 contradicted | reproducible evidence contradicts the claim as stated; the sheet lists the weaker versions that survive |
 | 🟠 conditional | the claim holds only under the assumptions listed in the sheet |
-| ⚪ open | not assessed yet: the tooling or the data is still missing |
-| 🟢 supported | proof or replicated evidence supports the claim within its scope (none yet) |
+| ⚪ not assessed | not assessed yet: the tooling, the data or the review is still missing |
+| 🟣 inconclusive | the evidence gathered can neither support nor contradict the claim |
+| 🟢 supported | proof or replicated out-of-sample evidence supports the claim within its scope (none yet at sheet level) |
+
+Every sheet also states its **evidence type** (proof, counter-example,
+simulation, empirical), its **maturity** (exploratory, provisional,
+established), its **model** and **external** validity, and its **review**
+state. A sheet can carry sub-hypotheses with their own outcomes: STAT-005
+keeps the 80/20 concentration statement and the study-priority rule apart,
+and GTO-002 separates the exact guarantee from the approximate one, the
+"most profitable" claim and the multiplayer claim.
 
 Every sheet follows the same layout, written for beginners: the claim, a
 one-minute summary, the words to know, the maths (with proofs you can
 unfold), the evidence (tables, diagrams, charts), the verdict, and the
 commands that reproduce every number.
 
-All sheets are **unreviewed**: written by one contributor, not yet checked by
-another. Verdicts are open to challenge; see [the protocol](docs/PROTOCOL.md).
+All sheets are **unreviewed**: written by one contributor, nobody else has
+re-run the evidence yet. [The review ledger](docs/REVIEW_LEDGER.md) is the
+public record, and its checklist says what a review must cover. Passing the
+author's own tests raises a sheet's maturity to *provisional*, never to
+*established*; an AI reading a sheet or a second CI run is not an independent
+review. Outcomes are open to challenge; see [the protocol](docs/PROTOCOL.md).
 
 ## Quick start
 
@@ -101,11 +114,14 @@ Python 3.11 or later, no runtime dependencies.
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m poker_claims_lab list      # the corpus and its statuses
-python -m poker_claims_lab check     # validate every claim sheet
+python -m poker_claims_lab list      # the corpus, its outcomes and maturity
+python -m poker_claims_lab check     # validate every sheet, its translation and the ledger
+python -m poker_claims_lab review    # review state, sheet by sheet
 python -m poker_claims_lab render    # rebuild each sheet's header from its metadata
 python -m poker_claims_lab link      # link maths notions to the glossary
-python -m pytest                  # models, claims and examples
+python scripts/regenerate_evidence.py && python scripts/check_evidence.py   # every published number
+python scripts/build_site.py --out site   # the static documentation site
+python -m pytest                     # models, claims, examples, oracles, properties
 python examples/kuhn_gto_vs_best_response.py
 ```
 
@@ -126,6 +142,8 @@ python examples/kuhn_gto_vs_best_response.py
 | `equity` | EQ-001 | auditable pure-Python hold'em equity (exact or seeded Monte Carlo) |
 | `subgame` | GTO-002, benchmarks | exact one-street river game on real cards: EV, best responses, exploitability, CFR+ |
 | `benchmarks` | benchmarks | reference games with closed-form answers, used to check solvers |
+| `games` | GTO-002, benchmarks | generic small extensive-form games: multi-action and two-street trees, exact values, legal best responses, NashConv |
+| `fpdb` | STAT-001/004/005, HEUR-001 | validates the anonymised export contract on synthetic data only; no real history, no network |
 
 The `examples/` scripts print the numbers quoted in the sheets, and the tests
 assert those numbers, so a sheet cannot drift away from its evidence.
@@ -176,6 +194,77 @@ backends:
 poker-eval is GPL-3.0-or-later; poker-claims-lab (Apache-2.0) never bundles
 it: it imports the bindings or runs the solver only when those backends are
 used.
+
+## Evidence you can trace
+
+Every computed number in the sheets is declared in
+[`results/manifest.toml`](results/manifest.toml) with its inputs, units, seed,
+method, backend and a numerical tolerance, and regenerated by
+`python scripts/regenerate_evidence.py` into
+[`results/evidence.jsonl`](results/evidence.jsonl).
+`python scripts/check_evidence.py` re-runs every experiment and fails if a
+recomputed value differs from the manifest or from the committed evidence, or
+if a rounded number quoted in an English or French sheet is no longer there.
+
+That guarantees each listed number is reproducible from a declared command
+and its inputs, and that hand-editing a published number fails the checks. It
+does *not* guarantee that the experiment is the right one, that its model is
+valid, that no number is hard-coded in prose the manifest does not cover, or
+that any claim is true. Modelling assumptions are listed under
+`[[illustrative]]`; results that cannot be recomputed here (the recorded
+poker-eval fixtures) are listed under `[[untraced]]` with the test that covers
+them.
+
+Independent checks of the mathematics live in `tests/test_oracles.py` (values
+derived by hand or by brute force, never through the function under test),
+`tests/test_properties.py` (invariants under seeded random inputs) and
+`scripts/mutation_check.py` (deliberate formula mutations the suite must
+catch). [docs/COVERAGE_MATRIX.md](docs/COVERAGE_MATRIX.md) maps each critical
+formula to its oracle and reports the surviving mutants.
+
+## Review
+
+[docs/REVIEW_LEDGER.md](docs/REVIEW_LEDGER.md) lists every sheet with its
+reviewer, the reviewed commit, the evidence of the review and the resulting
+state, plus the eleven-point checklist a review must cover (quantifier,
+strongest form, counter-example validity, derivation, model scope, external
+validity, evidence type, reproducibility, alternative explanations,
+translation fidelity, editorial policy). `check` fails if a sheet is missing
+from the ledger or claims to be `reviewed` without a record.
+
+The corpus is **not** independently reviewed. That needs people with the
+relevant mathematical and statistical expertise; until they are found, the
+ledger stays honest about it.
+
+## Documentation site
+
+`python scripts/build_site.py --out site` builds a static, mobile-friendly
+bilingual site from the canonical sheets: one page per claim and language,
+the glossary, the protocol, the review state of every sheet, and three
+interactive calculators (EV-003, STAT-002, STAT-005) whose formulas are
+checked against Python fixtures at build time. The calculators are
+illustrative toys, not validated empirical claims, and the site offers no
+live-play decision assistance. See [docs/SITE.md](docs/SITE.md).
+
+## Citing and releases
+
+[CITATION.cff](CITATION.cff) holds the citation metadata, and
+[docs/RELEASES.md](docs/RELEASES.md) defines the research-release workflow:
+release criteria, the archive manifest (commit, claim and sub-hypothesis
+outcomes, review states, environment, seeds, permitted data references,
+generated results), release notes for changed conclusions, and the rule that
+private hand histories never enter an archive. A Zenodo DOI is optional, needs
+maintainer approval, and would not imply peer review.
+
+## Empirical work is blocked on data
+
+The empirical claims (STAT-001, STAT-004, STAT-005, HEUR-001) are **blocked on
+data, not on code**: the export contract ([docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md)),
+a versioned preregistration per study ([docs/preregistrations/](docs/preregistrations))
+and a synthetic-only validator (`poker_claims_lab.fpdb`) exist, but no
+authorised dataset does, and no real hand history is in this repository. Their
+outcomes stay *not assessed* until a preregistration is registered and the
+analysis is run.
 
 ## Roadmap
 
