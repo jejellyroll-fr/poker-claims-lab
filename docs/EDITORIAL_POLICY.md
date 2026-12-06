@@ -62,6 +62,40 @@ If the context of a source really is needed to understand a claim, keep
 those notes **outside** the public repository, with restricted access, and
 delete them when they are no longer needed.
 
+## Strongest form, weaker forms and positive controls
+
+Removing the context of a source can make a universal claim stronger than
+what was reasonably meant, and a corpus that only collects refutations is a
+selection rather than a survey. Four rules reduce that bias (issue #29):
+
+* **Strongest reasonable form.** Test the strongest reading that a fair
+  reader would defend, not the easiest one to break. The sheet records it in
+  `strongest_form`, and the `quantifier` (universal, existential, prevalence,
+  comparative, methodological) says what kind of statement it is.
+* **Literal statement versus practical rule.** A counter-example to a
+  literal universal sentence ("always", "never") does not, by itself, settle
+  a practical rule of thumb or a claim about how often something happens. A
+  prevalence claim needs data on the population it describes; a rule of
+  thumb is judged against a pre-registered margin ([PROTOCOL](PROTOCOL.md),
+  section 3).
+* **What survives.** Every contradicted claim lists the weaker versions that
+  survive in `weaker_forms`, or records that none were identified and why.
+* **Supporting cases.** Each sheet states the conditions under which the
+  hypothesis would hold and what evidence would change the outcome
+  ("❓ Open questions"), and reviewers check that those cases were actually
+  looked for rather than assumed absent.
+* **Positive controls.** At least one proposition is included because it is
+  *expected to hold*: GTO-002-a (an exact equilibrium is a pair of mutual
+  best responses that guarantees the game value) is assessed by exactly the
+  same rules as the refutations, and a test requires the corpus to keep at
+  least one `supported` proposition backed by `proof`. Nothing forces a
+  favourable conclusion: if a positive control failed, it would be reported
+  as refuted.
+
+Alternative formulations of a hypothesis are welcome through the
+[claim issue form](../.github/ISSUE_TEMPLATE/propose-claim.yml); they must
+keep the no-identification rule.
+
 ## Where the policy applies
 
 Everywhere in public: claim sheets, docs, examples, code comments, issue
@@ -81,6 +115,10 @@ person, using this list:
 - [ ] No rating of people or guess about motives; the language is neutral.
 - [ ] Scientific citations, datasets and software dependencies that the work relies on are still credited.
 - [ ] All assumptions, methods, evidence and limits stay visible to readers.
+- [ ] The `quantifier` in the metadata matches the sentence that was tested.
+- [ ] A contradicted universal claim lists the weaker versions that survive.
+- [ ] Supporting cases were searched for, and what would change the outcome is stated.
+- [ ] Positive controls are held to the same standard as the refutations.
 
 The same list appears in the pull-request template.
 
