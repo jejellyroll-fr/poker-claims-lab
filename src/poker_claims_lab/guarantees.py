@@ -259,3 +259,95 @@ def node_lock_sensitivity(
             )
         )
     return action, rows
+
+
+# --------------------------------------------------------------------------
+# 5. Exact vs approximate Nash: per-player regret, and a near-equilibrium
+#    profile whose strategies are not best responses (issue #23)
+# --------------------------------------------------------------------------
+
+TWO_BY_TWO_PAYOFFS = ((1.0, -1.0), (-1.0, 1.0))
+"""P1's payoff matrix of a symmetric two-player zero-sum game.
+
+Rows are P1's actions (L, R), columns P2's. P2's payoff is the negative.
+The game value is 0 and the only equilibrium is (1/2, 1/2) for both players.
+"""
+
+
+def unilateral_regrets(s1: kuhn.Strategy, s2: kuhn.Strategy) -> tuple[float, float]:
+    """``(eps1, eps2)``, each player's best-response gain measured from the game value.
+
+    ``eps1 = max_{s1'} u(s1', s2) - v`` and ``eps2 = v - min_{s2'} u(s1, s2')``.
+    Both are non-negative and their sum is the NashConv
+    (``guarantees.nash_conv``). At an exact equilibrium both are zero.
+    """
+    v = float(kuhn.GAME_VALUE)
+    return kuhn.best_response_p1(s2)[0] - v, v + kuhn.best_response_p2(s1)[0]
+
+
+def security_bounds(s1: kuhn.Strategy, s2: kuhn.Strategy) -> dict[str, float]:
+    """Each player's guaranteed floor at an approximate profile, and the loose joint bound.
+
+    P1's floor when playing ``s1`` is ``v - eps2``: it depends on the
+    *opponent's* regret, not on P1's own, because what P1 keeps is decided by
+    how much P2 could take. Symmetrically, P2's floor (in P2's own chips) is
+    ``-v - eps1``. The NashConv bound ``v - (eps1 + eps2)`` is never better
+    and is the one a solver's reported residual usually supports.
+    """
+    v = float(kuhn.GAME_VALUE)
+    eps1, eps2 = unilateral_regrets(s1, s2)
+    return {
+        "eps1": eps1,
+        "eps2": eps2,
+        "nash_conv": eps1 + eps2,
+        "p1_floor": v - eps2,
+        "p2_floor": -v - eps1,
+        "p1_bound_from_nash_conv": v - (eps1 + eps2),
+        "game_value": v,
+    }
+
+
+@dataclass(frozen=True)
+class NearEquilibrium:
+    """A symmetric profile of the 2x2 game that is arbitrarily close to equilibrium.
+
+    ``d = 0`` is the exact equilibrium. For every ``d > 0`` the profile has a
+    small NashConv, yet neither strategy is a best response to the other:
+    the best response is pure, because the payoff is linear in the deviation
+    while the profile value is quadratic. This is the counter-example to
+    "an approximate equilibrium's strategies are best responses to each other".
+    """
+
+    d: float
+    profile_value: float
+    eps1: float
+    eps2: float
+    nash_conv: float
+    p1_floor: float
+    p1_bound_from_nash_conv: float
+    p1_best_response: bool
+    p2_best_response: bool
+
+
+def near_equilibrium(d: float = 0.01) -> NearEquilibrium:
+    """Profile ``((1/2 + d, 1/2 - d), (1/2 + d, 1/2 - d))`` of ``TWO_BY_TWO_PAYOFFS``."""
+    if not 0.0 <= d < 0.5:
+        raise ValueError("d must satisfy 0 <= d < 1/2")
+    p, q = 0.5 + d, 0.5 + d
+    mix = (p, 1 - p)
+    profile = sum(mix[i] * mix[j] * TWO_BY_TWO_PAYOFFS[i][j] for i in range(2) for j in range(2))
+    br1 = max(sum(mix[j] * TWO_BY_TWO_PAYOFFS[i][j] for j in range(2)) for i in range(2))
+    br2 = max(-sum(mix[i] * TWO_BY_TWO_PAYOFFS[i][j] for i in range(2)) for j in range(2))
+    v = 0.0  # value of the game, by symmetry
+    eps1, eps2 = br1 - v, v + br2
+    return NearEquilibrium(
+        d=d,
+        profile_value=profile,
+        eps1=eps1,
+        eps2=eps2,
+        nash_conv=eps1 + eps2,
+        p1_floor=-br2,
+        p1_bound_from_nash_conv=v - (eps1 + eps2),
+        p1_best_response=abs(br1 - profile) < 1e-12,
+        p2_best_response=abs(br2 + profile) < 1e-12,
+    )
