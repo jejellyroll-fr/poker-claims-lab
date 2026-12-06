@@ -242,6 +242,19 @@ xychart-beta
 5. Check sensitivity to granularity and stakes, and validate on the
    hold-out sample. No threshold is tuned after seeing the results.
 
+### Undefined totals and conditional intervals
+
+A stratum whose total contribution is not positive counts as 0 in the positive
+part. When no stratum has a positive contribution, concentration is
+**undefined** — neither 0 % nor 100 % — and no share is reported; the same
+holds for a single stratum. The bootstrap interval uses only resamples whose
+total is positive, reports the excluded fraction, and is withheld when fewer
+than 90 % of resamples are defined (a threshold fixed in advance), so any
+interval is conditional on the resample carrying positive mass. Ranking strata
+by estimated impact also overstates concentration, because the largest noise is
+selected into the top; sparse strata are therefore pooled with a
+pre-registered threshold before ranking.
+
 ## ⚖️ Verdict
 
 > [!NOTE]

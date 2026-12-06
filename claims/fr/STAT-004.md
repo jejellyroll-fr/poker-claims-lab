@@ -1,7 +1,7 @@
 <!--
 +++
 id = "STAT-004"
-source = "0b48182b086e"
+source = "c566658674d0"
 title = "Environ 20 % des spots génèrent environ 80 % de l'espérance de gain"
 claim = "Environ 20 % des situations de décision (spots) génèrent environ 80 % de l'espérance de gain d'un joueur."
 strongest_form = "Environ 20 % des spots génèrent environ 80 % de l'espérance de gain d'un joueur, quel que soit le joueur, la taxonomie et la politique de référence."
@@ -236,6 +236,20 @@ xychart-beta
 5. Vérifier la sensibilité à la granularité et aux limites, et valider
    sur l'[échantillon de test](../../docs/GLOSSAIRE.md#hold-out). Aucun seuil n'est réglé après avoir vu les
    résultats.
+
+### Totaux indéfinis et intervalles conditionnels
+
+Une strate dont la contribution totale n'est pas positive compte pour 0 dans la
+partie positive. Quand aucune strate n'a de contribution positive, la
+concentration est **indéfinie** — ni 0 % ni 100 % — et aucune part n'est
+rapportée ; il en va de même pour une strate unique. L'intervalle bootstrap
+n'utilise que les rééchantillonnages dont le total est positif, rapporte la
+fraction exclue, et n'est pas donné quand moins de 90 % des rééchantillonnages
+sont définis (un seuil fixé à l'avance) : tout intervalle est donc conditionnel
+au fait que le rééchantillonnage contienne une masse positive. Classer les
+strates par impact estimé exagère aussi la concentration, car le bruit le plus
+grand est sélectionné en haut ; les strates rares sont donc regroupées selon un
+seuil préenregistré avant le classement.
 
 ## ⚖️ Verdict
 

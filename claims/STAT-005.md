@@ -274,6 +274,13 @@ per hand or session, as in [HEUR-001](HEUR-001.md)).
    of performance before and after study. Observed losses alone cannot
    show it.
 
+### Undefined totals
+
+Concentration is undefined, not zero and not one, when no spot has a positive
+contribution; an interval is reported only when at least 90 % of the cluster
+resamples are defined, and it is then conditional on that. Ranking by
+frequency is unaffected: it stays a ranking by *f*, not by impact.
+
 ## ⚖️ Verdict
 
 > [!NOTE]

@@ -1,7 +1,7 @@
 <!--
 +++
 id = "STAT-005"
-source = "a18c44a956f0"
+source = "5da09da6f408"
 title = "Les spots les plus fréquents portent l'essentiel de l'EV récupérable et doivent être étudiés en premier"
 claim = "Environ 20 % des spots représentent environ 80 % de la perte d'EV récupérable d'un joueur, et les spots les plus fréquents doivent être étudiés en premier."
 strongest_form = "Environ 20 % des spots représentent environ 80 % de la perte d'EV récupérable d'un joueur, et les spots les plus fréquents doivent donc être étudiés en premier."
@@ -265,6 +265,14 @@ session, comme dans [HEUR-001](HEUR-001.md)).
    demande une comparaison prospective et contrôlée des performances avant
    et après l'étude. Les pertes observées seules ne peuvent pas le
    montrer.
+
+### Totaux indéfinis
+
+La concentration est indéfinie, ni nulle ni égale à un, quand aucun spot n'a de
+contribution positive ; un intervalle n'est rapporté que si au moins 90 % des
+rééchantillonnages par grappes sont définis, et il est alors conditionnel. Le
+classement par fréquence n'est pas affecté : il reste un classement par *f*,
+pas par impact.
 
 ## ⚖️ Verdict
 
