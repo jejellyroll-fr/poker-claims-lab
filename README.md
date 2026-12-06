@@ -110,20 +110,32 @@ review. Outcomes are open to challenge; see [the protocol](docs/PROTOCOL.md).
 
 ## Quick start
 
-Python 3.11 or later, no runtime dependencies.
+Python 3.11 or later, no runtime dependencies (the sheets and the evidence
+scripts read TOML with `tomllib`, which arrived in 3.11; the CI runs 3.11,
+3.12 and 3.13). On machines where the `python3` on `PATH` is older, name the
+interpreter you want.
+
+The install provides the `poker_claims_lab` command in the environment that
+received it, so use a virtual environment:
 
 ```bash
+python3.11 -m venv .venv                  # 3.11, 3.12 or 3.13
+source .venv/bin/activate                 # Windows: .venv\Scripts\activate
 python -m pip install -e ".[dev]"
-python -m poker_claims_lab list      # the corpus, its outcomes and maturity
-python -m poker_claims_lab check     # validate every sheet, its translation and the ledger
-python -m poker_claims_lab review    # review state, sheet by sheet
-python -m poker_claims_lab render    # rebuild each sheet's header from its metadata
-python -m poker_claims_lab link      # link maths notions to the glossary
+
+poker_claims_lab list      # the corpus, its outcomes and maturity
+poker_claims_lab check     # validate every sheet, its translation and the ledger
+poker_claims_lab review    # review state, sheet by sheet
+poker_claims_lab render    # rebuild each sheet's header from its metadata
+poker_claims_lab link      # link maths notions to the glossary
 python scripts/regenerate_evidence.py && python scripts/check_evidence.py   # every published number
 python scripts/build_site.py --out site   # the static documentation site
 python -m pytest                     # models, claims, examples, oracles, properties
 python examples/kuhn_gto_vs_best_response.py
 ```
+
+`python -m poker_claims_lab check` runs the same code; use it when the
+environment's scripts directory is not on `PATH`.
 
 ## What is inside
 
