@@ -11,6 +11,7 @@ are not allowed" instead of the formula: ``\\operatorname`` (use
 """
 
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -73,7 +74,27 @@ def test_no_dollar_display_blocks(name, body):
 GITHUB_FORBIDDEN_MACROS = re.compile(
     r"\\(?:operatorname|DeclareMathOperator|newcommand|renewcommand|def|let|href|require|class|cssId|style|unicode)(?![a-zA-Z])"
 )
-ALL_MARKDOWN = sorted(p for p in repo_root().rglob("*.md") if not {".venv", ".git", "node_modules"} & set(p.parts))
+
+
+def git_ls(*args: str) -> list[str]:
+    """NUL-separated ``git ls-files`` paths, relative to the repository root."""
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", *args], cwd=repo_root(), capture_output=True, text=True, check=True
+    ).stdout
+    return [name for name in listed.split("\0") if name]
+
+
+#: Version-controlled Markdown, so a local run collects exactly what CI collects.
+ALL_MARKDOWN = [repo_root() / name for name in git_ls("--", "*.md")]
+
+
+def test_the_markdown_sweep_skips_markdown_git_ignores():
+    root = repo_root()
+    listed = {path.relative_to(root).as_posix() for path in ALL_MARKDOWN}
+    ignored = set(git_ls("--others", "--ignored", "--exclude-standard", "--", "*.md"))
+    assert listed, "no Markdown file is tracked"
+    assert listed.isdisjoint(ignored), sorted(listed & ignored)
+    assert all(path.is_file() and root in path.parents for path in ALL_MARKDOWN)
 
 
 @pytest.mark.parametrize("path", ALL_MARKDOWN, ids=lambda p: str(p.relative_to(repo_root())))
