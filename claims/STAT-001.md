@@ -31,7 +31,7 @@ references = [
 review = "unreviewed"
 +++
 -->
-<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `poker_claims_lab render` -->
 <div align="center">
 
 # STAT-001 · Pareto concentration of profits shows skill

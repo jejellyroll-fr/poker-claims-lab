@@ -27,7 +27,7 @@ id = "STAT-005-b"
 statement = "Les spots les plus fréquents doivent être étudiés en premier."
 +++
 -->
-<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `poker_claims_lab render` -->
 <div align="center">
 
 # STAT-005 · Les spots les plus fréquents portent l'essentiel de l'EV récupérable et doivent être étudiés en premier

@@ -16,7 +16,7 @@ assumptions = [
 ]
 +++
 -->
-<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `poker_claims_lab render` -->
 <div align="center">
 
 # COMPLEX-001 · Les jeux plus complexes donnent de plus gros avantages

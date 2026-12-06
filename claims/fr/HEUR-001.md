@@ -17,7 +17,7 @@ assumptions = [
 ]
 +++
 -->
-<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `poker_claims_lab render` -->
 <div align="center">
 
 # HEUR-001 · Les heuristiques se généralisent d'un spot à l'autre

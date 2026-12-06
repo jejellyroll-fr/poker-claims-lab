@@ -17,7 +17,7 @@ assumptions = [
 ]
 +++
 -->
-<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `poker_claims_lab render` -->
 <div align="center">
 
 # STAT-002 · Quelques milliers de mains révèlent votre vrai winrate

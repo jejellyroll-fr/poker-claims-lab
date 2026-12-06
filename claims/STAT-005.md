@@ -47,7 +47,7 @@ evidence_types = ["counterexample", "proof"]
 note = "Impact depends on loss per occurrence as well as frequency."
 +++
 -->
-<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `poker_claims_lab render` -->
 <div align="center">
 
 # STAT-005 · The most common spots hold most of the recoverable EV and should be studied first

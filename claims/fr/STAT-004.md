@@ -21,7 +21,7 @@ assumptions = [
 ]
 +++
 -->
-<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `poker_claims_lab render` -->
 <div align="center">
 
 # STAT-004 · Environ 20 % des spots génèrent environ 80 % de l'espérance de gain

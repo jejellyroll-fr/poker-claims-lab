@@ -33,7 +33,7 @@ references = []
 review = "unreviewed"
 +++
 -->
-<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
+<!-- BEGIN GENERATED HEADER: edit the front matter above, then run `poker_claims_lab render` -->
 <div align="center">
 
 # STAT-004 · About 20 % of spots generate about 80 % of expected value
