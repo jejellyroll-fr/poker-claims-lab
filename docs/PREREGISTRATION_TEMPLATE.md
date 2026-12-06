@@ -74,3 +74,26 @@ A non-significant difference is never read as "no difference".
 Report all of: the degradation and its interval, both mean losses, sample
 sizes and number of clusters, the outcome class, sensitivity to the margin
 (e.g. δ/2 and 2δ), and every deviation from this plan.
+
+## Design, minimum information and multiplicity
+
+Fix these before the data is opened; they are part of the registration, not
+of the analysis.
+
+* **Design.** *Independent* (one unrelated decision per unit), *clustered*
+  (decisions that share a board, hand, session or player are summed per
+  cluster, and the number of clusters drives the bound) or *paired* (each
+  hold-out decision is matched to its development counterpart, and the
+  per-pair difference is analysed, never the two marginal standard errors).
+  Never pass paired data through the independent path.
+* **Minimum information.** State the floor: at least 10 clusters or 30
+  decisions, unless a lower floor is registered in advance. Below the floor
+  the outcome is *inconclusive*, never *supported*.
+* **Absolute loss ceiling.** A degradation inside the margin is not enough if
+  the hold-out loss itself is too high: register the ceiling and the loss
+  metric, in explicit units (bb per decision).
+* **Multiplicity.** Register the number of comparisons and the correction
+  (Bonferroni divides alpha by it), including every subgroup reported.
+* **Design effect.** Inflate the power calculation by 1 + (m - 1) x ICC for
+  clusters of m decisions. Multiway clustering (board and player) is not
+  implemented: use the coarser single factor and say so.
