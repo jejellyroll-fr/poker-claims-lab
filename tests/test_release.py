@@ -281,7 +281,20 @@ def test_manifest_can_describe_an_older_revision(tmp_path):
     old = json.loads(out.read_text(encoding="utf-8"))
     assert old["release"]["commit"] == previous
     assert old["release"]["source"] == "git object database"
-    assert old["claims"]["count"] == len(META)
+    # On a pull request HEAD~1 is the tip of the base branch, which does not
+    # contain the sheets this commit adds: the expectations come from that
+    # revision's own tree, not from the working tree.
+    tree = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", previous, "claims"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    expected = sorted(name for name in tree.splitlines() if re.fullmatch(r"claims/[A-Z]+-\d{3}\.md", name))
+    assert expected, f"{previous} has no claim sheet"
+    assert old["claims"]["count"] == len(expected)
+    assert sorted(entry["path"] for entry in old["claims"]["sheets"]) == expected
     # An older schema is read too: outcome comes from `status` when needed.
     assert all(entry["outcome"] for entry in old["claims"]["sheets"])
 
