@@ -33,7 +33,7 @@ class Sheet:
     id: str
     lang: str
     path: Path
-    status: str
+    outcome: str
     text: str
 
     @property
@@ -45,8 +45,8 @@ class Sheet:
         return f"{self.lang}/{self.id}"
 
 
-SHEETS = [Sheet(c.id, "en", c.path, c.status, c.path.read_text(encoding="utf-8")) for c in CLAIMS] + [
-    Sheet(c.id, "fr", FR_DIR / f"{c.id}.md", c.status, (FR_DIR / f"{c.id}.md").read_text(encoding="utf-8"))
+SHEETS = [Sheet(c.id, "en", c.path, c.outcome, c.path.read_text(encoding="utf-8")) for c in CLAIMS] + [
+    Sheet(c.id, "fr", FR_DIR / f"{c.id}.md", c.outcome, (FR_DIR / f"{c.id}.md").read_text(encoding="utf-8"))
     for c in CLAIMS
     if (FR_DIR / f"{c.id}.md").exists()
 ]
@@ -98,10 +98,10 @@ def test_sheet_has_generated_header_and_sections(sheet):
 
 
 VERDICT_BOX = {
-    "open": "[!NOTE]",
+    "not-assessed": "[!NOTE]",
     "conditional": "[!WARNING]",
-    "counterexample": "[!CAUTION]",
-    "refuted": "[!CAUTION]",
+    "contradicted": "[!CAUTION]",
+    "inconclusive": "[!NOTE]",
     "supported": "[!TIP]",
 }
 
@@ -109,7 +109,7 @@ VERDICT_BOX = {
 @pytest.mark.parametrize("sheet", SHEETS, ids=str)
 def test_verdict_box_matches_status(sheet):
     verdict = sheet.body.split("## ⚖️ Verdict", 1)[1].split("\n## ", 1)[0]
-    assert VERDICT_BOX[sheet.status] in verdict
+    assert VERDICT_BOX[sheet.outcome] in verdict
 
 
 LINKING_FILES = [s.path for s in SHEETS] + GLOSSARIES + [repo_root() / "README.md", repo_root() / "claims" / "fr" / "README.md"]

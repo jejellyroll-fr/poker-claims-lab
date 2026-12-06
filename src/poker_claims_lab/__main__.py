@@ -12,8 +12,28 @@ def _cmd_list() -> int:
     claims = load_claims()
     width = max(len(c.id) for c in claims)
     for c in claims:
-        print(f"{c.id:<{width}}  {c.status:<14}  {c.review:<11}  {c.title}")
+        print(f"{c.id:<{width}}  {c.outcome:<14}  {c.maturity:<12}  {c.review:<11}  {c.title}")
     return 0
+
+
+def _cmd_review() -> int:
+    """Review state of every sheet, and ledger rows that point at nothing."""
+    from .claims import ledger_records
+
+    root = repo_root()
+    claims = load_claims(root / "claims")
+    records = ledger_records(root)
+    width = max(len(c.id) for c in claims)
+    for c in claims:
+        rows = records.get(c.id, [])
+        states = ", ".join(sorted({r["state"] for r in rows})) or "missing from the ledger"
+        print(f"{c.id:<{width}}  {c.outcome:<14}  {c.maturity:<12}  {c.review:<11}  {states}")
+    unknown = sorted(set(records) - {c.id for c in claims})
+    for claim_id in unknown:
+        print(f"{claim_id}: ledger row for a sheet that does not exist", file=sys.stderr)
+    reviewed = sum(1 for c in claims if c.review == "reviewed")
+    print(f"{reviewed}/{len(claims)} sheet(s) independently reviewed")
+    return 1 if unknown else 0
 
 
 def _cmd_check() -> int:
@@ -76,9 +96,16 @@ def _cmd_link() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="poker_claims_lab")
-    parser.add_argument("command", choices=["list", "check", "render", "link"])
+    parser.add_argument("command", choices=["list", "check", "render", "link", "review"])
     args = parser.parse_args(argv)
-    return {"list": _cmd_list, "check": _cmd_check, "render": _cmd_render, "link": _cmd_link}[args.command]()
+    commands = {
+        "list": _cmd_list,
+        "check": _cmd_check,
+        "render": _cmd_render,
+        "link": _cmd_link,
+        "review": _cmd_review,
+    }
+    return commands[args.command]()
 
 
 if __name__ == "__main__":

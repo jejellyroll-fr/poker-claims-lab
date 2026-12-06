@@ -1,18 +1,34 @@
 <!--
 +++
+schema = 2
 id = "STAT-001"
 title = "Pareto concentration of profits shows skill"
 claim = "About 20 % of players earn about 80 % of poker profits, and this concentration reflects skill."
-status = "open"
-review = "unreviewed"
+quantifier = "prevalence"
+strongest_form = "Profits are concentrated — about 20 % of players hold about 80 % of them — and that concentration is evidence of skill differences."
+weaker_forms = [
+  "Concentration of profits appears without any skill when per-hand variance or sample size differs across players; concentration alone cannot identify skill.",
+]
 scope = "Populations of online cash-game players."
 assumptions = [
   "Per-player totals are approximately normal (central limit theorem), sd 100 bb/100.",
   "Simulated players are independent; rake is ignored.",
 ]
 method = "Simulate zero-skill populations to get the null distribution; planned: measure concentration and persistence in real data."
-evidence = ["examples/zero_skill_pareto.py", "tests/test_models.py", "tests/test_sheet_maths.py"]
-references = ["vanloon2015"]
+outcome = "not-assessed"
+evidence_types = []
+maturity = "exploratory"
+model_validity = "simulated"
+external_validity = "untested"
+evidence = [
+  "examples/zero_skill_pareto.py",
+  "tests/test_models.py",
+  "tests/test_sheet_maths.py",
+]
+references = [
+  "vanloon2015",
+]
+review = "unreviewed"
 +++
 -->
 <!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
@@ -20,7 +36,7 @@ references = ["vanloon2015"]
 
 # STAT-001 · Pareto concentration of profits shows skill
 
-<img alt="verdict: Open" src="https://img.shields.io/badge/verdict-Open-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
+<img alt="verdict: Not assessed" src="https://img.shields.io/badge/verdict-Not_assessed-8c959f?style=for-the-badge"> <img alt="review: unreviewed" src="https://img.shields.io/badge/review-unreviewed-8c959f?style=for-the-badge">
 
 [← all claims](../README.md#the-corpus) · [how verdicts are reached](../docs/PROTOCOL.md) · [📘 glossary](../docs/GLOSSARY.md) · [🇫🇷 Version française](fr/STAT-001.md)
 
@@ -30,11 +46,16 @@ references = ["vanloon2015"]
 >
 > *About 20 % of players earn about 80 % of poker profits, and this concentration reflects skill.*
 
-**Verdict:** ⚪ **Open**. Not assessed yet: tooling or data still missing. **Review:** unreviewed, not yet checked by a second contributor.
+**Verdict:** ⚪ **Not assessed**. Not assessed yet: tooling, data or review still missing. **Review:** unreviewed, not yet checked by a second contributor.
+
+**Evidence type:** — · **Maturity:** exploratory · **Model validity:** simulated · **External validity:** untested on real data
 
 | 🗂️ **At a glance** | |
 | :-- | :-- |
 | 🎯 **Scope** | Populations of online cash-game players. |
+| 🔢 **Quantifier** | prevalence — A share, frequency or proportion in a population ('about 80 %'). |
+| 💪 **Strongest reasonable form** | Profits are concentrated — about 20 % of players hold about 80 % of them — and that concentration is evidence of skill differences. |
+| 🪶 **Weaker forms that survive** | — Concentration of profits appears without any skill when per-hand variance or sample size differs across players; concentration alone cannot identify skill. |
 | 🧪 **Method** | Simulate zero-skill populations to get the null distribution; planned: measure concentration and persistence in real data. |
 | 📂 **Evidence** | [`examples/zero_skill_pareto.py`](../examples/zero_skill_pareto.py) · [`tests/test_models.py`](../tests/test_models.py) · [`tests/test_sheet_maths.py`](../tests/test_sheet_maths.py) |
 | 📚 **References** | [Potter van Loon et al. (2015)](https://doi.org/10.1371/journal.pone.0115479) |

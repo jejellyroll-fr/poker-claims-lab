@@ -1,9 +1,11 @@
 <!--
 +++
 id = "HEUR-001"
-source = "9e8a6ee60b53"
+source = "b5b5eca5d259"
 title = "Les heuristiques se généralisent d'un spot à l'autre"
 claim = "Une heuristique qui fonctionne dans les spots pour lesquels elle a été conçue (par exemple « c-bet petit sur les boards secs ») fonctionne à peu près aussi bien dans d'autres spots."
+strongest_form = "Une heuristique de poker qui marche sur les spots pour lesquels elle a été conçue se généralise à des spots inédits, à l'intérieur d'une marge économique préenregistrée."
+weaker_forms = []
 scope = "Heuristiques postflop en NLHE, jugées par la perte d'EV par décision par rapport à une politique de référence déclarée."
 method = "Test de non-infériorité préenregistré de la dégradation (perte sur l'échantillon de test moins perte sur l'échantillon de développement) par rapport à une marge delta, plus un plafond de perte absolue ; résultats classés en étayé dans la marge / échoue / non concluant. Illustré sur des pertes synthétiques avec graine ; à lancer sur des spots résolus."
 assumptions = [
@@ -20,7 +22,7 @@ assumptions = [
 
 # HEUR-001 · Les heuristiques se généralisent d'un spot à l'autre
 
-<img alt="verdict: Ouvert" src="https://img.shields.io/badge/verdict-Ouvert-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
+<img alt="verdict: Non évalué" src="https://img.shields.io/badge/verdict-Non_%C3%A9valu%C3%A9-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
 [← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../HEUR-001.md)
 
@@ -30,11 +32,16 @@ assumptions = [
 >
 > *Une heuristique qui fonctionne dans les spots pour lesquels elle a été conçue (par exemple « c-bet petit sur les boards secs ») fonctionne à peu près aussi bien dans d'autres spots.*
 
-**Verdict :** ⚪ **Ouvert**. Pas encore évalué : les outils ou les données manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+**Verdict :** ⚪ **Non évalué**. Pas encore évalué : les outils, les données ou la relecture manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+
+**Type de preuve:** — · **Maturité:** exploratoire · **Validité du modèle:** approché · **Validité externe:** non testée sur données réelles
 
 | 🗂️ **En bref** | |
 | :-- | :-- |
 | 🎯 **Champ** | Heuristiques postflop en NLHE, jugées par la perte d'EV par décision par rapport à une politique de référence déclarée. |
+| 🔢 **Quantificateur** | méthodologique — Une affirmation sur la façon d'étudier ou de mesurer, pas sur le jeu. |
+| 💪 **Forme raisonnable la plus forte** | Une heuristique de poker qui marche sur les spots pour lesquels elle a été conçue se généralise à des spots inédits, à l'intérieur d'une marge économique préenregistrée. |
+| 🪶 **Formes plus faibles qui survivent** | — |
 | 🧪 **Méthode** | Test de non-infériorité préenregistré de la dégradation (perte sur l'échantillon de test moins perte sur l'échantillon de développement) par rapport à une marge delta, plus un plafond de perte absolue ; résultats classés en étayé dans la marge / échoue / non concluant. Illustré sur des pertes synthétiques avec graine ; à lancer sur des spots résolus. |
 | 📂 **Preuves** | [`examples/heur001_noninferiority.py`](../../examples/heur001_noninferiority.py) · [`tests/test_noninferiority.py`](../../tests/test_noninferiority.py) |
 | 📚 **Références** | — |

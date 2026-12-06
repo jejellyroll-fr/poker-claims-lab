@@ -1,9 +1,13 @@
 <!--
 +++
 id = "STAT-001"
-source = "b229bfe09396"
+source = "8dac509ad72f"
 title = "La concentration de Pareto des profits montre le talent"
 claim = "Environ 20 % des joueurs gagnent environ 80 % des profits au poker, et cette concentration reflète le talent."
+strongest_form = "Les profits sont concentrés — environ 20 % des joueurs en détiennent environ 80 % — et cette concentration prouve des différences de compétence."
+weaker_forms = [
+  "La concentration des profits apparaît sans aucune compétence quand la variance par main ou la taille d'échantillon diffère entre joueurs ; la concentration seule ne permet pas d'identifier la compétence.",
+]
 scope = "Populations de joueurs de cash game en ligne."
 method = "Simuler des populations sans talent pour obtenir la distribution sous l'hypothèse nulle ; prévu : mesurer la concentration et la persistance dans des données réelles."
 assumptions = [
@@ -17,7 +21,7 @@ assumptions = [
 
 # STAT-001 · La concentration de Pareto des profits montre le talent
 
-<img alt="verdict: Ouvert" src="https://img.shields.io/badge/verdict-Ouvert-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
+<img alt="verdict: Non évalué" src="https://img.shields.io/badge/verdict-Non_%C3%A9valu%C3%A9-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
 [← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../STAT-001.md)
 
@@ -27,11 +31,16 @@ assumptions = [
 >
 > *Environ 20 % des joueurs gagnent environ 80 % des profits au poker, et cette concentration reflète le talent.*
 
-**Verdict :** ⚪ **Ouvert**. Pas encore évalué : les outils ou les données manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+**Verdict :** ⚪ **Non évalué**. Pas encore évalué : les outils, les données ou la relecture manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+
+**Type de preuve:** — · **Maturité:** exploratoire · **Validité du modèle:** simulé · **Validité externe:** non testée sur données réelles
 
 | 🗂️ **En bref** | |
 | :-- | :-- |
 | 🎯 **Champ** | Populations de joueurs de cash game en ligne. |
+| 🔢 **Quantificateur** | de prévalence — Une part, une fréquence ou une proportion dans une population (« environ 80 % »). |
+| 💪 **Forme raisonnable la plus forte** | Les profits sont concentrés — environ 20 % des joueurs en détiennent environ 80 % — et cette concentration prouve des différences de compétence. |
+| 🪶 **Formes plus faibles qui survivent** | — La concentration des profits apparaît sans aucune compétence quand la variance par main ou la taille d'échantillon diffère entre joueurs ; la concentration seule ne permet pas d'identifier la compétence. |
 | 🧪 **Méthode** | Simuler des populations sans talent pour obtenir la distribution sous l'hypothèse nulle ; prévu : mesurer la concentration et la persistance dans des données réelles. |
 | 📂 **Preuves** | [`examples/zero_skill_pareto.py`](../../examples/zero_skill_pareto.py) · [`tests/test_models.py`](../../tests/test_models.py) · [`tests/test_sheet_maths.py`](../../tests/test_sheet_maths.py) |
 | 📚 **Références** | [Potter van Loon et al. (2015)](https://doi.org/10.1371/journal.pone.0115479) |

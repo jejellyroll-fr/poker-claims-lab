@@ -1,9 +1,13 @@
 <!--
 +++
 id = "STAT-005"
-source = "08fe02aafa34"
+source = "a18c44a956f0"
 title = "Les spots les plus fréquents portent l'essentiel de l'EV récupérable et doivent être étudiés en premier"
 claim = "Environ 20 % des spots représentent environ 80 % de la perte d'EV récupérable d'un joueur, et les spots les plus fréquents doivent être étudiés en premier."
+strongest_form = "Environ 20 % des spots représentent environ 80 % de la perte d'EV récupérable d'un joueur, et les spots les plus fréquents doivent donc être étudiés en premier."
+weaker_forms = [
+  "L'impact vaut fréquence fois perte par occurrence ; la priorité d'étude dépend aussi de la part récupérable et du temps d'étude, et la fréquence seule ne classe pas l'impact.",
+]
 scope = "Cash games NLHE ; les décisions d'un joueur regroupées dans une taxonomie de spots qui s'excluent mutuellement ; perte d'EV par rapport à une politique de référence déclarée."
 method = "Arithmétique exacte sur un contre-exemple à deux spots (fréquence contre rang d'impact), un score de priorité sous des hypothèses d'apprentissage déclarées, des courbes de concentration sur des strates synthétiques, et une simulation avec graine de la façon dont le bruit d'estimation gonfle la concentration. Partie empirique : étude préenregistrée prévue sur des historiques de mains."
 assumptions = [
@@ -13,6 +17,14 @@ assumptions = [
   "La part récupérable et les heures d'étude sont des hypothèses sur l'apprentissage, pas des mesures ; elles sont présentées séparément de l'estimation d'EV.",
   "Le contre-exemple et les strates jouets sont des nombres synthétiques choisis pour l'illustration.",
 ]
+
+[[subclaims]]
+id = "STAT-005-a"
+statement = "Environ 20 % des spots représentent environ 80 % de la perte d'EV récupérable."
+
+[[subclaims]]
+id = "STAT-005-b"
+statement = "Les spots les plus fréquents doivent être étudiés en premier."
 +++
 -->
 <!-- BEGIN GENERATED HEADER: edit the front matter above, then run `python -m poker_claims_lab render` -->
@@ -20,7 +32,7 @@ assumptions = [
 
 # STAT-005 · Les spots les plus fréquents portent l'essentiel de l'EV récupérable et doivent être étudiés en premier
 
-<img alt="verdict: Ouvert" src="https://img.shields.io/badge/verdict-Ouvert-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
+<img alt="verdict: Non évalué" src="https://img.shields.io/badge/verdict-Non_%C3%A9valu%C3%A9-8c959f?style=for-the-badge"> <img alt="relecture: non relue" src="https://img.shields.io/badge/relecture-non_relue-8c959f?style=for-the-badge">
 
 [← toutes les fiches](README.md) · [comment les verdicts sont établis (en anglais)](../../docs/PROTOCOL.md) · [📘 glossaire](../../docs/GLOSSAIRE.md) · [🇬🇧 English version](../STAT-005.md)
 
@@ -30,14 +42,26 @@ assumptions = [
 >
 > *Environ 20 % des spots représentent environ 80 % de la perte d'EV récupérable d'un joueur, et les spots les plus fréquents doivent être étudiés en premier.*
 
-**Verdict :** ⚪ **Ouvert**. Pas encore évalué : les outils ou les données manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+**Verdict :** ⚪ **Non évalué**. Pas encore évalué : les outils, les données ou la relecture manquent encore. **Relecture :** non relue, pas encore vérifiée par un second contributeur.
+
+**Type de preuve:** — · **Maturité:** exploratoire · **Validité du modèle:** simulé · **Validité externe:** non testée sur données réelles
 
 | 🗂️ **En bref** | |
 | :-- | :-- |
 | 🎯 **Champ** | Cash games NLHE ; les décisions d'un joueur regroupées dans une taxonomie de spots qui s'excluent mutuellement ; perte d'EV par rapport à une politique de référence déclarée. |
+| 🔢 **Quantificateur** | de prévalence — Une part, une fréquence ou une proportion dans une population (« environ 80 % »). |
+| 💪 **Forme raisonnable la plus forte** | Environ 20 % des spots représentent environ 80 % de la perte d'EV récupérable d'un joueur, et les spots les plus fréquents doivent donc être étudiés en premier. |
+| 🪶 **Formes plus faibles qui survivent** | — L'impact vaut fréquence fois perte par occurrence ; la priorité d'étude dépend aussi de la part récupérable et du temps d'étude, et la fréquence seule ne classe pas l'impact. |
 | 🧪 **Méthode** | Arithmétique exacte sur un contre-exemple à deux spots (fréquence contre rang d'impact), un score de priorité sous des hypothèses d'apprentissage déclarées, des courbes de concentration sur des strates synthétiques, et une simulation avec graine de la façon dont le bruit d'estimation gonfle la concentration. Partie empirique : étude préenregistrée prévue sur des historiques de mains. |
 | 📂 **Preuves** | [`examples/stat005_spot_priority.py`](../../examples/stat005_spot_priority.py) · [`tests/test_spots.py`](../../tests/test_spots.py) |
 | 📚 **Références** | — |
+
+#### 🧩 Sous-hypothèses
+
+| sous-hypothèse | Quantificateur | Verdict | Type de preuve |
+| :-- | :-- | :-- | :-- |
+| **STAT-005-a** Environ 20 % des spots représentent environ 80 % de la perte d'EV récupérable. | de prévalence | ⚪ Non évalué | — |
+| **STAT-005-b** Les spots les plus fréquents doivent être étudiés en premier. | universelle | 🔴 Contredit | contre-exemple · preuve |
 
 <details>
 <summary>📌 <b>Hypothèses dont dépend le verdict</b> (5)</summary>
