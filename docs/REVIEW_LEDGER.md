@@ -54,6 +54,7 @@ checklist issue #20 asked for, and the pull-request template mirrors it.
 | [GTO-002](../claims/GTO-002.md) | full sheet | — | — | — | `unreviewed` |
 | [GTO-003](../claims/GTO-003.md) | full sheet | — | — | — | `unreviewed` |
 | [EXP-001](../claims/EXP-001.md) | full sheet | — | — | — | `unreviewed` |
+| [EXP-002](../claims/EXP-002.md) | full sheet | — | — | — | `unreviewed` |
 | [STAT-001](../claims/STAT-001.md) | full sheet | — | — | — | `unreviewed` |
 | [STAT-002](../claims/STAT-002.md) | full sheet | — | — | — | `unreviewed` |
 | [STAT-003](../claims/STAT-003.md) | full sheet | — | — | — | `unreviewed` |

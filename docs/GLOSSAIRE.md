@@ -706,10 +706,10 @@ Les fiches qui renvoient à chaque entrée. Ce tableau est reconstruit par
 <!-- BEGIN GENERATED USAGE -->
 | notion | fiches |
 | --- | --- |
-| [Probabilité](#probability) | [EQ-001](../claims/fr/EQ-001.md) · [EV-001](../claims/fr/EV-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) · [HEUR-001](../claims/fr/HEUR-001.md) · [ICM-001](../claims/fr/ICM-001.md) · [STAT-003](../claims/fr/STAT-003.md) |
+| [Probabilité](#probability) | [EQ-001](../claims/fr/EQ-001.md) · [EV-001](../claims/fr/EV-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [EXP-002](../claims/fr/EXP-002.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) · [HEUR-001](../claims/fr/HEUR-001.md) · [ICM-001](../claims/fr/ICM-001.md) · [STAT-003](../claims/fr/STAT-003.md) |
 | [Probabilité conditionnelle](#conditional-probability) | — |
 | [Indépendance](#independence) | [EQ-001](../claims/fr/EQ-001.md) · [HEUR-001](../claims/fr/HEUR-001.md) · [STAT-001](../claims/fr/STAT-001.md) · [STAT-002](../claims/fr/STAT-002.md) · [STAT-003](../claims/fr/STAT-003.md) · [STAT-004](../claims/fr/STAT-004.md) · [STAT-005](../claims/fr/STAT-005.md) |
-| [Espérance (EV)](#expected-value) | [EV-001](../claims/fr/EV-001.md) · [EV-002](../claims/fr/EV-002.md) · [EV-003](../claims/fr/EV-003.md) · [EXP-001](../claims/fr/EXP-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) · [HEUR-001](../claims/fr/HEUR-001.md) · [STAT-003](../claims/fr/STAT-003.md) · [STAT-004](../claims/fr/STAT-004.md) · [STAT-005](../claims/fr/STAT-005.md) |
+| [Espérance (EV)](#expected-value) | [EV-001](../claims/fr/EV-001.md) · [EV-002](../claims/fr/EV-002.md) · [EV-003](../claims/fr/EV-003.md) · [EXP-001](../claims/fr/EXP-001.md) · [EXP-002](../claims/fr/EXP-002.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) · [HEUR-001](../claims/fr/HEUR-001.md) · [STAT-003](../claims/fr/STAT-003.md) · [STAT-004](../claims/fr/STAT-004.md) · [STAT-005](../claims/fr/STAT-005.md) |
 | [Range](#range) | [EV-001](../claims/fr/EV-001.md) · [EV-002](../claims/fr/EV-002.md) · [EV-003](../claims/fr/EV-003.md) · [GTO-002](../claims/fr/GTO-002.md) |
 | [Équité](#equity) | [EQ-001](../claims/fr/EQ-001.md) · [EV-001](../claims/fr/EV-001.md) · [EV-002](../claims/fr/EV-002.md) · [EV-003](../claims/fr/EV-003.md) · [ICM-001](../claims/fr/ICM-001.md) |
 | [Réalisation de l'équité](#realisation) | [EQ-001](../claims/fr/EQ-001.md) · [EV-003](../claims/fr/EV-003.md) |
@@ -737,16 +737,16 @@ Les fiches qui renvoient à chaque entrée. Ce tableau est reconstruit par
 | [Persistance](#persistence) | [STAT-001](../claims/fr/STAT-001.md) |
 | [Principe de Pareto (80/20)](#pareto) | [STAT-001](../claims/fr/STAT-001.md) · [STAT-004](../claims/fr/STAT-004.md) · [STAT-005](../claims/fr/STAT-005.md) |
 | [Courbe de concentration](#concentration-curve) | [STAT-005](../claims/fr/STAT-005.md) |
-| [Poker de Kuhn](#kuhn-poker) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-003](../claims/fr/GTO-003.md) |
+| [Poker de Kuhn](#kuhn-poker) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [EXP-002](../claims/fr/EXP-002.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-003](../claims/fr/GTO-003.md) |
 | [Ensemble d'information](#information-set) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [GTO-003](../claims/fr/GTO-003.md) |
 | [Jeu à somme nulle](#zero-sum) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-002](../claims/fr/GTO-002.md) |
 | [Stratégies mixtes et pures](#mixed-strategy) | [GTO-003](../claims/fr/GTO-003.md) |
-| [Meilleure réponse](#best-response) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) · [HEUR-001](../claims/fr/HEUR-001.md) |
-| [Équilibre de Nash (GTO)](#nash-equilibrium) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) · [HEUR-001](../claims/fr/HEUR-001.md) |
-| [Valeur du jeu et minimax](#game-value) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) |
-| [Indifférence](#indifference) | [EXP-001](../claims/fr/EXP-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) |
+| [Meilleure réponse](#best-response) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [EXP-002](../claims/fr/EXP-002.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) · [HEUR-001](../claims/fr/HEUR-001.md) |
+| [Équilibre de Nash (GTO)](#nash-equilibrium) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [EXP-002](../claims/fr/EXP-002.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) · [HEUR-001](../claims/fr/HEUR-001.md) |
+| [Valeur du jeu et minimax](#game-value) | [COMPLEX-001](../claims/fr/COMPLEX-001.md) · [EXP-001](../claims/fr/EXP-001.md) · [EXP-002](../claims/fr/EXP-002.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) |
+| [Indifférence](#indifference) | [EXP-001](../claims/fr/EXP-001.md) · [EXP-002](../claims/fr/EXP-002.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) |
 | [Fréquence minimale de défense (MDF)](#mdf) | [GTO-002](../claims/fr/GTO-002.md) |
-| [Exploitabilité](#exploitability) | [EXP-001](../claims/fr/EXP-001.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) |
+| [Exploitabilité](#exploitability) | [EXP-001](../claims/fr/EXP-001.md) · [EXP-002](../claims/fr/EXP-002.md) · [GTO-001](../claims/fr/GTO-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [GTO-003](../claims/fr/GTO-003.md) |
 | [NashConv](#nashconv) | [GTO-002](../claims/fr/GTO-002.md) |
 | [Regret et CFR](#regret) | [EQ-001](../claims/fr/EQ-001.md) · [GTO-002](../claims/fr/GTO-002.md) · [HEUR-001](../claims/fr/HEUR-001.md) |
 | [Abstraction](#abstraction) | [GTO-002](../claims/fr/GTO-002.md) |

@@ -677,10 +677,10 @@ The sheets that link to each entry. This table is rebuilt by
 <!-- BEGIN GENERATED USAGE -->
 | notion | sheets |
 | --- | --- |
-| [Probability](#probability) | [EQ-001](../claims/EQ-001.md) · [EV-001](../claims/EV-001.md) · [EXP-001](../claims/EXP-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) · [ICM-001](../claims/ICM-001.md) · [STAT-003](../claims/STAT-003.md) |
+| [Probability](#probability) | [EQ-001](../claims/EQ-001.md) · [EV-001](../claims/EV-001.md) · [EXP-001](../claims/EXP-001.md) · [EXP-002](../claims/EXP-002.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) · [ICM-001](../claims/ICM-001.md) · [STAT-003](../claims/STAT-003.md) |
 | [Conditional probability](#conditional-probability) | — |
 | [Independence](#independence) | [EQ-001](../claims/EQ-001.md) · [HEUR-001](../claims/HEUR-001.md) · [STAT-001](../claims/STAT-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-003](../claims/STAT-003.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
-| [Expected value (EV)](#expected-value) | [EV-001](../claims/EV-001.md) · [EV-002](../claims/EV-002.md) · [EV-003](../claims/EV-003.md) · [EXP-001](../claims/EXP-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) · [HEUR-001](../claims/HEUR-001.md) · [STAT-003](../claims/STAT-003.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
+| [Expected value (EV)](#expected-value) | [EV-001](../claims/EV-001.md) · [EV-002](../claims/EV-002.md) · [EV-003](../claims/EV-003.md) · [EXP-001](../claims/EXP-001.md) · [EXP-002](../claims/EXP-002.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) · [HEUR-001](../claims/HEUR-001.md) · [STAT-003](../claims/STAT-003.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
 | [Range](#range) | [EV-001](../claims/EV-001.md) · [EV-002](../claims/EV-002.md) · [EV-003](../claims/EV-003.md) · [GTO-002](../claims/GTO-002.md) |
 | [Equity](#equity) | [EQ-001](../claims/EQ-001.md) · [EV-001](../claims/EV-001.md) · [EV-002](../claims/EV-002.md) · [EV-003](../claims/EV-003.md) · [ICM-001](../claims/ICM-001.md) |
 | [Equity realisation](#realisation) | [EQ-001](../claims/EQ-001.md) · [EV-003](../claims/EV-003.md) |
@@ -708,16 +708,16 @@ The sheets that link to each entry. This table is rebuilt by
 | [Persistence](#persistence) | [STAT-001](../claims/STAT-001.md) |
 | [Pareto principle (80/20)](#pareto) | [STAT-001](../claims/STAT-001.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
 | [Concentration curve](#concentration-curve) | [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
-| [Kuhn poker](#kuhn-poker) | [COMPLEX-001](../claims/COMPLEX-001.md) · [EXP-001](../claims/EXP-001.md) · [GTO-001](../claims/GTO-001.md) · [GTO-003](../claims/GTO-003.md) |
+| [Kuhn poker](#kuhn-poker) | [COMPLEX-001](../claims/COMPLEX-001.md) · [EXP-001](../claims/EXP-001.md) · [EXP-002](../claims/EXP-002.md) · [GTO-001](../claims/GTO-001.md) · [GTO-003](../claims/GTO-003.md) |
 | [Information set](#information-set) | [COMPLEX-001](../claims/COMPLEX-001.md) · [GTO-003](../claims/GTO-003.md) |
 | [Zero-sum game](#zero-sum) | [COMPLEX-001](../claims/COMPLEX-001.md) · [GTO-001](../claims/GTO-001.md) · [GTO-002](../claims/GTO-002.md) |
 | [Mixed and pure strategies](#mixed-strategy) | [GTO-003](../claims/GTO-003.md) |
-| [Best response](#best-response) | [COMPLEX-001](../claims/COMPLEX-001.md) · [EXP-001](../claims/EXP-001.md) · [GTO-001](../claims/GTO-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) · [HEUR-001](../claims/HEUR-001.md) |
-| [Nash equilibrium (GTO)](#nash-equilibrium) | [COMPLEX-001](../claims/COMPLEX-001.md) · [EXP-001](../claims/EXP-001.md) · [GTO-001](../claims/GTO-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) · [HEUR-001](../claims/HEUR-001.md) |
-| [Game value and minimax](#game-value) | [COMPLEX-001](../claims/COMPLEX-001.md) · [EXP-001](../claims/EXP-001.md) · [GTO-001](../claims/GTO-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) |
-| [Indifference](#indifference) | [EXP-001](../claims/EXP-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) |
+| [Best response](#best-response) | [COMPLEX-001](../claims/COMPLEX-001.md) · [EXP-001](../claims/EXP-001.md) · [EXP-002](../claims/EXP-002.md) · [GTO-001](../claims/GTO-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) · [HEUR-001](../claims/HEUR-001.md) |
+| [Nash equilibrium (GTO)](#nash-equilibrium) | [COMPLEX-001](../claims/COMPLEX-001.md) · [EXP-001](../claims/EXP-001.md) · [EXP-002](../claims/EXP-002.md) · [GTO-001](../claims/GTO-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) · [HEUR-001](../claims/HEUR-001.md) |
+| [Game value and minimax](#game-value) | [COMPLEX-001](../claims/COMPLEX-001.md) · [EXP-001](../claims/EXP-001.md) · [EXP-002](../claims/EXP-002.md) · [GTO-001](../claims/GTO-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) |
+| [Indifference](#indifference) | [EXP-001](../claims/EXP-001.md) · [EXP-002](../claims/EXP-002.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) |
 | [Minimum defence frequency (MDF)](#mdf) | [GTO-002](../claims/GTO-002.md) |
-| [Exploitability](#exploitability) | [EXP-001](../claims/EXP-001.md) · [GTO-001](../claims/GTO-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) |
+| [Exploitability](#exploitability) | [EXP-001](../claims/EXP-001.md) · [EXP-002](../claims/EXP-002.md) · [GTO-001](../claims/GTO-001.md) · [GTO-002](../claims/GTO-002.md) · [GTO-003](../claims/GTO-003.md) |
 | [NashConv](#nashconv) | [GTO-002](../claims/GTO-002.md) |
 | [Regret and CFR](#regret) | [EQ-001](../claims/EQ-001.md) · [GTO-002](../claims/GTO-002.md) · [HEUR-001](../claims/HEUR-001.md) |
 | [Abstraction](#abstraction) | [GTO-002](../claims/GTO-002.md) |

@@ -39,6 +39,7 @@ Elle ne juge jamais les personnes, seulement les idées.
 | [HEUR-001](HEUR-001.md) | Les heuristiques se généralisent d'un spot à l'autre | ⚪ non évalué |
 | [ICM-001](ICM-001.md) | L'ICM donne la vraie valeur monétaire d'un tapis | 🟠 conditionnel |
 | [COMPLEX-001](COMPLEX-001.md) | Les jeux plus complexes donnent de plus gros avantages | 🔴 contredit |
+| [EXP-002](EXP-002.md) | Tout écart à l'équilibre est exploitable dans n'importe quel jeu | 🔴 contredit |
 
 ## 🎨 Ce que veulent dire les verdicts
 

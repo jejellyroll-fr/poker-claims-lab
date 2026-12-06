@@ -568,7 +568,7 @@ displays_in = ["claims/GTO-003.md", "claims/fr/GTO-003.md"]
 [[experiment]]
 id = "exp001-deviation"
 title = "Deviations are only exploited when the opponent finds the reply"
-claims = ["EXP-001"]
+claims = ["EXP-001", "EXP-002"]
 script = "examples/mixed_strategy_rounding.py"
 test = "tests/test_sheet_maths.py"
 kind = "exact"
