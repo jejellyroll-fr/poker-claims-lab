@@ -25,7 +25,7 @@ cumulative; a release never waives one because it is small.
 
 | criterion | how it is checked |
 | :-- | :-- |
-| Every claim sheet is valid under the metadata schema | `python -m poker_claims_lab check` |
+| Every claim sheet is valid under the metadata schema | `poker_claims_lab check` |
 | Every generated header and French index is up to date | `check` (fails on stale files) |
 | English and French sheets agree structurally and are current | `check` + `tests/test_translations.py` |
 | Every sheet has a row in the [review ledger](REVIEW_LEDGER.md) | `check` |
@@ -34,6 +34,11 @@ cumulative; a release never waives one because it is small.
 | The manifest is generated for the tagged commit and committed | `scripts/release_manifest.py --ref <tag>` |
 | Release notes list every outcome that changed since the last tag | section 5 |
 | No identifying material and no personal data are included | [editorial policy](EDITORIAL_POLICY.md) |
+
+The commands above are shown as an install provides them.
+`python -m poker_claims_lab check` runs the same code when the environment's
+scripts directory is not on `PATH`, for example in a job that has not activated
+the virtual environment.
 
 A release may contain `unreviewed` sheets. It must not describe them as
 reviewed, and the release notes must say what the review state is.

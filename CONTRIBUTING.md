@@ -41,8 +41,8 @@ How a new sheet goes from idea to pull request:
 flowchart LR
     T["Copy<br/>docs/CLAIM_TEMPLATE.md"] --> M["Fill the metadata<br/>(between the +++ lines)"]
     M --> W["Write the body:<br/>summary, maths, evidence,<br/>diagrams, verdict"]
-    W --> R["python -m poker_claims_lab render<br/>(builds the header)"]
-    R --> C["python -m poker_claims_lab check<br/>python -m pytest"]
+    W --> R["poker_claims_lab render<br/>(builds the header)"]
+    R --> C["poker_claims_lab check<br/>python -m pytest"]
     C --> P["Pull request"]
 ```
 
@@ -60,9 +60,9 @@ translating (title, claim, scope, method, assumptions, body) plus a
 
 ```mermaid
 flowchart LR
-    E["Edit claims/ID.md<br/>(English)"] --> K{"python -m poker_claims_lab check"}
+    E["Edit claims/ID.md<br/>(English)"] --> K{"poker_claims_lab check"}
     K -->|"the English sheet changed<br/>since the translation"| F["Update claims/fr/ID.md<br/>and paste the new source<br/>fingerprint that check prints"]
-    F --> R["python -m poker_claims_lab render<br/>(both headers, French index)"]
+    F --> R["poker_claims_lab render<br/>(both headers, French index)"]
     K -->|"in step"| R
     classDef warn fill:#fff8c5,stroke:#bf8700,color:#0d1117
     classDef info fill:#ddf4ff,stroke:#0969da,color:#0d1117
@@ -87,8 +87,8 @@ once. Sheets do not re-explain them at length: they link to them.
 
 ```mermaid
 flowchart LR
-    W["Write or edit a sheet"] --> L["python -m poker_claims_lab link<br/>(links the first mention<br/>of each notion)"]
-    L --> C["python -m poker_claims_lab check<br/>(fails on a notion<br/>mentioned but not linked)"]
+    W["Write or edit a sheet"] --> L["poker_claims_lab link<br/>(links the first mention<br/>of each notion)"]
+    L --> C["poker_claims_lab check<br/>(fails on a notion<br/>mentioned but not linked)"]
     N["New notion?"] --> G["Add an entry to both glossaries<br/>and a Term to glossary.py"]
     G --> L
     classDef info fill:#ddf4ff,stroke:#0969da,color:#0d1117
@@ -146,11 +146,15 @@ a routine pull request.
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m poker_claims_lab render  # rebuilds sheet headers after editing metadata
-python -m poker_claims_lab link    # links maths notions to the glossary
-python -m poker_claims_lab check   # validates every claim sheet
-python -m pytest                   # models, sheets, examples, editorial checks
+poker_claims_lab render  # rebuilds sheet headers after editing metadata
+poker_claims_lab link    # links maths notions to the glossary
+poker_claims_lab check   # validates every claim sheet
+python -m pytest         # models, sheets, examples, editorial checks
 ```
+
+`python -m poker_claims_lab check` runs the same code; use it when the
+environment's scripts directory is not on `PATH`, for example in a job that has
+not activated the virtual environment.
 
 Code is standard-library Python 3.11+. Keep models small and readable: the
 point is that anyone can audit them. Simulations must take a seed.

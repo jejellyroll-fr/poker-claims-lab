@@ -3,8 +3,10 @@
 Every claim sheet appears in this ledger, whether or not anyone has reviewed
 it. One row per sheet; add a row when a review or a challenge happens, and
 never change a sheet's `review` field to `reviewed` without a matching row
-here. `python -m poker_claims_lab check` fails when a sheet is missing from
-this table, and `python -m poker_claims_lab review` prints the current state.
+here. `poker_claims_lab check` fails when a sheet is missing from this table,
+and `poker_claims_lab review` prints the current state.
+`python -m poker_claims_lab check` runs the same code when the environment's
+scripts directory is not on `PATH`.
 
 A row counts as an independent review only when:
 

@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `python -m poker_claims_lab check` passes
+- [ ] `poker_claims_lab check` passes (`python -m poker_claims_lab check` if the environment's scripts directory is not on `PATH`)
 - [ ] `python -m pytest` passes
 - [ ] `python scripts/check_evidence.py` passes (new numbers declared in `results/manifest.toml`)
 - [ ] Every number quoted in a sheet comes from a script in `examples/` or a test, and a test asserts it
