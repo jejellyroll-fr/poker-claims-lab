@@ -13,8 +13,8 @@ the OpenSpiel comparison was executed on 7 December 2026 with
 repository's equilibrium has a NashConv of 0 inside OpenSpiel's own Kuhn tree.
 The fixture records those numbers, so the main CI checks them without the
 optional backend installed, and `.github/workflows/openspiel.yml` reinstalls
-the pinned backend weekly (and on demand) to compare the fixture with a live
-tree.
+the pinned backend weekly, on demand, and whenever the harness, its tests or
+the fixture change on `main`, to compare the fixture with a live tree.
 
 ## What is compared
 
@@ -22,7 +22,7 @@ tree.
 | :-- | :-- | :-- | :-- |
 | repository | `kuhn.py`, `river.py`, `guarantees.py` | the package under test | yes |
 | independent oracle | Kuhn walked history by history from the rules; river solved by a max-min grid search; best responses by enumerating pure strategies | [`scripts/openspiel_crossvalidation.py`](../scripts/openspiel_crossvalidation.py) | yes |
-| OpenSpiel | `pyspiel.load_game("kuhn_poker")`, tabulated and best-responded inside OpenSpiel's own tree | same script, with the backend installed | weekly and on demand, [`.github/workflows/openspiel.yml`](../.github/workflows/openspiel.yml) |
+| OpenSpiel | `pyspiel.load_game("kuhn_poker")`, tabulated and best-responded inside OpenSpiel's own tree | same script, with the backend installed | weekly, on demand, and on pushes to `main` touching its files, [`.github/workflows/openspiel.yml`](../.github/workflows/openspiel.yml) |
 | recorded fixture | exact values, tolerances and conventions | [`tests/fixtures/crossvalidation.json`](../tests/fixtures/crossvalidation.json) | yes |
 
 The oracle shares no code with the package: it does not import `kuhn`,
@@ -127,9 +127,11 @@ comparing the wrong quantities.
 * **The live backend is checked out of band.** The comparison is recorded in
   the fixture, and the main CI only re-reads it, which installs nothing
   optional. The separate `.github/workflows/openspiel.yml` lane installs
-  `open_spiel==2.0.2` weekly and on demand, runs the comparison and asserts
-  that the live numbers still match the recording at `1e-9`, so a stale
-  fixture is caught — but a week late, not on the pull request that broke it.
+  `open_spiel==2.0.2` weekly, on demand, and on pushes to `main` that touch
+  the lane, the harness, its tests or the fixture, runs the comparison and
+  asserts that the live numbers still match the recording at `1e-9`, so a
+  stale fixture is caught — on `main`, after the merge, not on the pull
+  request itself.
   A future release that changes the Kuhn tree makes the harness raise with the
   states it found, rather than compare different quantities.
 
