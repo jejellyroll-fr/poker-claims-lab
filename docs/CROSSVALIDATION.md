@@ -9,10 +9,12 @@ backend installed.
 
 **Status.** Both halves have run. The independent oracle is green in CI, and
 the OpenSpiel comparison was executed on 7 December 2026 with
-`open_spiel==2.0.2` in a local virtual environment: every value agrees with the
-repository to `1e-9`, and the repository's equilibrium has a NashConv of 0
-inside OpenSpiel's own Kuhn tree. The fixture records those numbers, so CI
-checks them without the optional backend installed.
+`open_spiel==2.0.2`: every value agrees with the repository to `1e-9`, and the
+repository's equilibrium has a NashConv of 0 inside OpenSpiel's own Kuhn tree.
+The fixture records those numbers, so the main CI checks them without the
+optional backend installed, and `.github/workflows/openspiel.yml` reinstalls
+the pinned backend weekly (and on demand) to compare the fixture with a live
+tree.
 
 ## What is compared
 
@@ -20,7 +22,7 @@ checks them without the optional backend installed.
 | :-- | :-- | :-- | :-- |
 | repository | `kuhn.py`, `river.py`, `guarantees.py` | the package under test | yes |
 | independent oracle | Kuhn walked history by history from the rules; river solved by a max-min grid search; best responses by enumerating pure strategies | [`scripts/openspiel_crossvalidation.py`](../scripts/openspiel_crossvalidation.py) | yes |
-| OpenSpiel | `pyspiel.load_game("kuhn_poker")`, tabulated and best-responded inside OpenSpiel's own tree | same script, `--with-openspiel` | only if `pyspiel` is installed |
+| OpenSpiel | `pyspiel.load_game("kuhn_poker")`, tabulated and best-responded inside OpenSpiel's own tree | same script, with the backend installed | weekly and on demand, [`.github/workflows/openspiel.yml`](../.github/workflows/openspiel.yml) |
 | recorded fixture | exact values, tolerances and conventions | [`tests/fixtures/crossvalidation.json`](../tests/fixtures/crossvalidation.json) | yes |
 
 The oracle shares no code with the package: it does not import `kuhn`,
@@ -122,17 +124,22 @@ comparing the wrong quantities.
   OpenSpiel CFR run.
 * **Seeds.** Six recorded runs at two seeds each. That is enough to show
   dispersion exists, not to estimate it.
-* **OpenSpiel ran once, locally.** The comparison is recorded in the fixture,
-  not re-run in CI, which installs nothing optional: `tests/test_crossvalidation.py`
-  compares the recorded numbers and re-runs the comparison when `pyspiel` is
-  present. A future release that changes the Kuhn tree makes the harness raise
-  with the states it found, rather than compare different quantities.
+* **The live backend is checked out of band.** The comparison is recorded in
+  the fixture, and the main CI only re-reads it, which installs nothing
+  optional. The separate `.github/workflows/openspiel.yml` lane installs
+  `open_spiel==2.0.2` weekly and on demand, runs the comparison and asserts
+  that the live numbers still match the recording at `1e-9`, so a stale
+  fixture is caught — but a week late, not on the pull request that broke it.
+  A future release that changes the Kuhn tree makes the harness raise with the
+  states it found, rather than compare different quantities.
 
 ## What the tests guarantee
 
 `tests/test_crossvalidation.py` re-derives the fixture with the independent
 oracle, checks the repository against both, verifies that the recorded solver
 runs still match the stored files, and skips (with a reason) the OpenSpiel
-comparison when `pyspiel` is absent. It cannot detect a shared conceptual
+comparison when `pyspiel` is absent; the optional lane runs that same
+comparison against the real backend, and it fails if the live rows differ
+from the fixture. It cannot detect a shared conceptual
 error — for example, if both the oracle and the repository used the wrong bet
 size — which is what independent human review (docs/REVIEW_LEDGER.md) is for.

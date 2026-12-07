@@ -1,0 +1,26 @@
+name: OpenSpiel cross-check
+
+# The backend is optional and only a few megabytes of wheels, but it is not
+# needed to check the repository, so this lane stays off pull requests: it
+# re-runs the Kuhn comparison against the pinned release weekly and on demand,
+# so the recorded fixture cannot drift away from the real backend unnoticed.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * 1"
+
+jobs:
+  kuhn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pip install "open_spiel==2.0.2"
+      - name: Recorded fixture still matches the live backend
+        run: python -m pytest tests/test_crossvalidation.py -q

@@ -229,12 +229,19 @@ def test_the_fixture_says_whether_openspiel_actually_ran():
         assert block["note"].count("--record") == 1
 
 
-def test_openspiel_crosscheck_when_available():
+def test_recorded_openspiel_rows_still_match_the_backend():
+    """The pinned backend is only installed by the weekly lane; compare there."""
     pytest.importorskip(
         "pyspiel",
         reason="pyspiel is not installed: the OpenSpiel half of issue #26 is an optional backend; "
         "the independent oracle and the recorded fixture still run",
     )
+    recorded = FIXTURE["openspiel"]
     report = HARNESS.openspiel_report()
+    assert report["version"] == recorded["version"] == report["required_version"]
+    # The harness compares the live uniform row with the repository itself, so
+    # this ties the backend to the code, not only to the recording.
     assert report["problems"] == []
-    assert report["rows"]["equilibrium_alpha_0"]["nash_conv"] == pytest.approx(0.0, abs=1e-9)
+    for name, row in recorded["rows"].items():
+        for key, value in row.items():
+            assert report["rows"][name][key] == pytest.approx(value, abs=EXACT_TOL), (name, key)
