@@ -13,8 +13,8 @@ review, evidence and references always come from the English sheet, so
 the two versions cannot disagree on them. ``claims/fr/README.md`` (the
 French index) is generated too.
 
-``python -m poker_claims_lab render`` rewrites the headers and the index;
-``python -m poker_claims_lab check`` fails if one is out of date, if an
+``poker_claims_lab render`` rewrites the headers and the index;
+``poker_claims_lab check`` fails if one is out of date, if an
 English sheet has no French version, or if an English sheet changed since
 its translation (its fingerprint no longer matches ``source``).
 

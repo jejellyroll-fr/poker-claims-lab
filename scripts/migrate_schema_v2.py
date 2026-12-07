@@ -1,6 +1,6 @@
 """One-shot migration of the claim corpus to metadata schema 2 (issue #19).
 
-Run once from the repository root, then ``python -m poker_claims_lab render``:
+Run once from the repository root, then ``poker_claims_lab render``:
 
     python scripts/migrate_schema_v2.py
 
