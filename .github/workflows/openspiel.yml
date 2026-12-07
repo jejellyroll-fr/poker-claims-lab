@@ -2,12 +2,19 @@ name: OpenSpiel cross-check
 
 # The backend is optional and only a few megabytes of wheels, but it is not
 # needed to check the repository, so this lane stays off pull requests: it
-# re-runs the Kuhn comparison against the pinned release weekly and on demand,
-# so the recorded fixture cannot drift away from the real backend unnoticed.
+# re-runs the Kuhn comparison against the pinned release weekly, on demand, and
+# as soon as one of the files it covers lands on main, so the recorded fixture
+# cannot drift away from the real backend unnoticed.
 on:
   workflow_dispatch:
   schedule:
     - cron: "23 6 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/openspiel.yml
+      - scripts/openspiel_crossvalidation.py
+      - tests/test_crossvalidation.py
 
 jobs:
   kuhn:
