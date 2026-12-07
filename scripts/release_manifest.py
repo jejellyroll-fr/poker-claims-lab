@@ -290,6 +290,7 @@ def build(root: Path, ref: str = "HEAD") -> dict:
         "reconstruction": {
             "checkout": f"git clone {meta.get('repository')} && git checkout {commit}",
             "install": 'python -m pip install -e ".[dev]"',
+            # `python -m` so this works when the scripts directory is not on PATH.
             "verify": "python -m poker_claims_lab check && python -m pytest",
             "evidence": "python scripts/release_manifest.py --ref "
             + (ref if ref != "HEAD" else commit),
