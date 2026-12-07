@@ -494,6 +494,51 @@ def _br_value(game, policy, infosets, player: int) -> float:
     return best
 
 
+#: ``pyspiel.load_game("kuhn_poker")`` numbers its two actions: 0 is pass or
+#: fold, 1 is bet or call. ``_verify_kuhn_action_encoding`` checks that the
+#: installed tree still agrees before any value is compared.
+KUHN_ACTION_NAMES = {0: "pass or fold", 1: "bet or call"}
+
+#: Every information state of ``kuhn_poker``: three cards and four histories.
+KUHN_INFORMATION_STATES = frozenset(
+    f"{card}{history}" for card in range(3) for history in ("", "p", "b", "pb")
+)
+
+#: OpenSpiel's history suffix -> this repository's history key, per player.
+#: Each player only ever sees two histories: player 0 acts first ("") and then
+#: faces a bet after its pass ("pb"); player 1 acts after a pass ("p") and then
+#: faces a bet ("b"). ``kuhn.equilibrium`` names them ""/"cb" and "c"/"b".
+KUHN_HISTORIES = {0: {"": "", "pb": "cb"}, 1: {"p": "c", "b": "b"}}
+
+
+def _verify_kuhn_action_encoding(game) -> None:
+    """Refuse to compare if action 1 does not continue the hand as a bet.
+
+    Wherever the aggressive action keeps the hand alive, the next information
+    state is the opponent's with a ``b`` appended to the history; a different
+    numbering would silently map our strategies onto the wrong actions.
+    """
+
+    def walk(state) -> None:
+        if state.is_terminal():
+            return
+        if state.is_chance_node():
+            actions = [action for action, _ in state.chance_outcomes()]
+        else:
+            child = _child(state, 1)
+            if not child.is_terminal():
+                history = child.information_state_string()[1:]
+                if not history.endswith("b"):
+                    raise RuntimeError(
+                        f"action 1 in {state.information_state_string()!r} continues with {history!r}, not a bet"
+                    )
+            actions = state.legal_actions()
+        for action in actions:
+            walk(_child(state, action))
+
+    walk(game.new_initial_state())
+
+
 def _kuhn_policy_from_repository(infosets) -> dict[str, list[float]]:
     """Translate this repository's (card, history) strategy into a pyspiel policy."""
     from poker_claims_lab import kuhn
@@ -501,15 +546,15 @@ def _kuhn_policy_from_repository(infosets) -> dict[str, list[float]]:
     s1, s2 = kuhn.equilibrium(0.0)
     policy = {}
     for key, (player, legal) in infosets.items():
-        # OpenSpiel's Kuhn information state string is "<card><history>",
-        # where history uses p (pass/check/fold) and b (bet/call).
+        # OpenSpiel's state is "<card><history>"; each player only sees the two
+        # histories KUHN_HISTORIES names, in the repository's per-player keys.
         card = int(key[0])
         history = key[1:]
-        ours = {"": "", "p": "", "b": "b", "pb": "cb", "pp": "c"}.get(history)
+        ours = KUHN_HISTORIES[player].get(history)
         if ours is None:
-            raise RuntimeError(f"unmapped OpenSpiel information state {key!r}")
+            raise RuntimeError(f"unmapped OpenSpiel information state {key!r} for player {player}")
         prob = (s1 if player == 0 else s2)[(card, ours)]
-        aggressive, passive = _aggressive_action_by_name(legal)
+        aggressive, passive = _aggressive_action_by_name(legal, KUHN_ACTION_NAMES)
         vec = [0.0] * len(legal)
         vec[aggressive] = prob
         vec[passive] = 1 - prob
@@ -517,9 +562,8 @@ def _kuhn_policy_from_repository(infosets) -> dict[str, list[float]]:
     return policy
 
 
-def _aggressive_action_by_name(legal, names=None):
+def _aggressive_action_by_name(legal, names):
     """Index of the bet/call action and of its passive counterpart."""
-    names = names or {}
     aggressive = [i for i in legal if any(w in str(names.get(i, "")).lower() for w in ("bet", "call"))]
     passive = [i for i in legal if i not in aggressive]
     if len(aggressive) != 1 or len(passive) != 1:
@@ -542,8 +586,14 @@ def openspiel_report() -> dict:
     game = pyspiel.load_game("kuhn_poker")
     infosets: dict[str, tuple[int, tuple[int, ...]]] = {}
     _walk_infosets(game.new_initial_state(), infosets)
-    if len(infosets) != 6:
-        raise RuntimeError(f"expected 6 Kuhn information states, found {len(infosets)}: {sorted(infosets)}")
+    if set(infosets) != KUHN_INFORMATION_STATES:
+        raise RuntimeError(
+            "unexpected Kuhn information states: "
+            f"missing {sorted(KUHN_INFORMATION_STATES - set(infosets))}, "
+            f"unexpected {sorted(set(infosets) - KUHN_INFORMATION_STATES)}"
+        )
+
+    _verify_kuhn_action_encoding(game)
 
     def uniform():
         return {k: [1 / len(legal)] * len(legal) for k, (_, legal) in infosets.items()}

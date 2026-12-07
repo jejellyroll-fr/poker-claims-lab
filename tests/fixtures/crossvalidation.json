@@ -200,9 +200,27 @@
   },
   "local_tolerance": 1e-09,
   "openspiel": {
-    "note": "pyspiel was not installed when this fixture was written, so no OpenSpiel numbers are recorded. Run `python scripts/openspiel_crossvalidation.py --record` in an environment with open_spiel==2.0.2 to fill this block.",
-    "recorded": null,
-    "required_version": "2.0.2"
+    "game": "kuhn_poker",
+    "problems": [],
+    "recorded": true,
+    "required_version": "2.0.2",
+    "rows": {
+      "equilibrium_alpha_0": {
+        "br_p1": -0.055555555556,
+        "br_p2": 0.055555555556,
+        "exploitability": 0.0,
+        "nash_conv": 0.0,
+        "value_p1": -0.055555555556
+      },
+      "uniform": {
+        "br_p1": 0.5,
+        "br_p2": 0.416666666667,
+        "exploitability": 0.458333333333,
+        "nash_conv": 0.916666666667,
+        "value_p1": 0.125
+      }
+    },
+    "version": "2.0.2"
   },
   "purpose": "Cross-validation of the repository's exact game values against independent implementations (issue #26).",
   "schema": 1,

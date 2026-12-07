@@ -143,6 +143,76 @@ def test_recorded_solver_runs_still_match_the_stored_files():
 # --- OpenSpiel is optional ---------------------------------------------------
 
 
+#: Every information state pyspiel's Kuhn reports, with its acting player.
+OPENSPIEL_KUHN_KEYS = {
+    f"{card}{history}": (player, (0, 1))
+    for history, player in (("", 0), ("pb", 0), ("p", 1), ("b", 1))
+    for card in range(3)
+}
+
+
+def test_the_kuhn_translation_covers_every_openspiel_state():
+    """The per-player table, the twelve states and the action numbering."""
+    assert HARNESS.KUHN_INFORMATION_STATES == frozenset(OPENSPIEL_KUHN_KEYS)
+    policy = HARNESS._kuhn_policy_from_repository(OPENSPIEL_KUHN_KEYS)
+    s1, s2 = kuhn.equilibrium(0.0)
+    for card in range(3):
+        # Action 1 is the bet or the call, so it carries the aggressive probability.
+        assert policy[f"{card}"][1] == pytest.approx(s1[(card, "")])
+        assert policy[f"{card}pb"][1] == pytest.approx(s1[(card, "cb")])
+        assert policy[f"{card}p"][1] == pytest.approx(s2[(card, "c")])
+        assert policy[f"{card}b"][1] == pytest.approx(s2[(card, "b")])
+        for key in (f"{card}", f"{card}p", f"{card}b", f"{card}pb"):
+            assert sum(policy[key]) == pytest.approx(1.0), key
+
+
+class _ToyState:
+    """The slice of pyspiel's state API ``_verify_kuhn_action_encoding`` uses."""
+
+    def __init__(self, key="", children=None):
+        self.key = key
+        self.children = dict(children or {})
+
+    def new_initial_state(self):
+        return self
+
+    def is_terminal(self):
+        return not self.children
+
+    def is_chance_node(self):
+        return False
+
+    def information_state_string(self):
+        # pyspiel raises here, so the toy does too (a terminal node has none).
+        if self.is_terminal():
+            raise RuntimeError("no information state at a terminal node")
+        return self.key
+
+    def legal_actions(self):
+        return list(self.children)
+
+    def child(self, action):
+        return self.children[action]
+
+
+def _toy_kuhn(action_one_history: str) -> _ToyState:
+    """A Kuhn decision where action 1 continues the hand as ``action_one_history``."""
+    leaf = _ToyState()
+    return _ToyState(
+        "0",
+        {0: _ToyState("1p", {0: leaf, 1: leaf}), 1: _ToyState(f"1{action_one_history}", {0: leaf, 1: leaf})},
+    )
+
+
+def test_the_encoding_check_accepts_a_bet_that_continues_the_hand():
+    HARNESS._verify_kuhn_action_encoding(_toy_kuhn("b"))
+
+
+def test_the_encoding_check_refuses_a_pass_that_continues_the_hand():
+    with pytest.raises(RuntimeError, match="not a bet"):
+        HARNESS._verify_kuhn_action_encoding(_toy_kuhn("p"))
+
+
 def test_the_harness_imports_without_pyspiel():
     assert HARNESS.openspiel_version() is None or isinstance(HARNESS.openspiel_version(), str)
     assert HARNESS.OPENSPIEL_REQUIRED_VERSION.count(".") >= 1

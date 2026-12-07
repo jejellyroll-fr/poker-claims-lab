@@ -7,11 +7,12 @@ against independent implementations, with a pinned OpenSpiel comparison, and
 for the results to be recorded so CI can check them without the optional
 backend installed.
 
-**Status.** The independent-oracle half is implemented and green. The
-OpenSpiel harness is written and pinned, but **it has not been executed in
-this repository's environment**: `pyspiel` is not installed, so no OpenSpiel
-number is recorded in the fixture. The fixture says so explicitly instead of
-leaving a gap that could be mistaken for agreement.
+**Status.** Both halves have run. The independent oracle is green in CI, and
+the OpenSpiel comparison was executed on 7 December 2026 with
+`open_spiel==2.0.2` in a local virtual environment: every value agrees with the
+repository to `1e-9`, and the repository's equilibrium has a NashConv of 0
+inside OpenSpiel's own Kuhn tree. The fixture records those numbers, so CI
+checks them without the optional backend installed.
 
 ## What is compared
 
@@ -121,10 +122,11 @@ comparing the wrong quantities.
   OpenSpiel CFR run.
 * **Seeds.** Six recorded runs at two seeds each. That is enough to show
   dispersion exists, not to estimate it.
-* **Pending OpenSpiel run.** Until the fixture carries a recorded OpenSpiel
-  block, the "at least two independent implementations" criterion is met by
-  the oracle and the repository only; the third implementation is optional
-  and unverified here.
+* **OpenSpiel ran once, locally.** The comparison is recorded in the fixture,
+  not re-run in CI, which installs nothing optional: `tests/test_crossvalidation.py`
+  compares the recorded numbers and re-runs the comparison when `pyspiel` is
+  present. A future release that changes the Kuhn tree makes the harness raise
+  with the states it found, rather than compare different quantities.
 
 ## What the tests guarantee
 
