@@ -157,6 +157,36 @@ def run_hook(repo: Path, remote: str, *lines: str) -> subprocess.CompletedProces
     )
 
 
+def publishable_checkout(tmp_path: Path) -> tuple[Path, Path]:
+    """A checkout with the hook installed, wired to an empty bare remote."""
+    repo = hook_checkout(tmp_path)
+    # --all expects the tag known to ship no manifest, and the hook runs --all.
+    git(repo, "tag", "v0.1.0", git(repo, "rev-parse", "HEAD"))
+    # Uncommitted support files, so the manifest commit holds only the manifest.
+    (repo / ".git" / "info" / "exclude").write_text(".venv/\nhooks/\nscripts/\n")
+    (repo / "hooks").mkdir()
+    shutil.copy(HOOK, repo / "hooks" / HOOK.name)
+    git(repo, "config", "core.hooksPath", "hooks")
+    bare = tmp_path / "remote.git"
+    git(tmp_path, "init", "-q", "--bare", str(bare))
+    git(repo, "remote", "add", "origin", str(bare))
+    return repo, bare
+
+
+def push(repo: Path, *tags: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [*GIT, "push", "origin", *(f"refs/tags/{tag}" for tag in tags)],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+def remote_tags(bare: Path) -> list[str]:
+    return git(bare, "tag", "--list").split()
+
+
 def test_a_wrong_parent_commit_is_reported(tmp_path):
     repo, content = content_repo(tmp_path)
     write(repo, "unrelated.txt", "unrelated\n")
@@ -425,3 +455,45 @@ def test_the_pre_push_hook_ignores_a_push_that_publishes_no_tag_to_origin(tmp_pa
     result = run_hook(repo, remote, line.format(head=head, zero="0" * 40))
 
     assert (result.returncode, result.stdout, result.stderr) == (0, "", "")
+
+
+def test_a_verifying_tag_survives_a_real_push(tmp_path):
+    repo, bare = publishable_checkout(tmp_path)
+    add_manifest(repo, git(repo, "rev-parse", "HEAD"))
+
+    result = push(repo, TAG)
+
+    assert result.returncode == 0, result.stderr
+    # The report proves the hook ran inside the real push rather than being
+    # absent from the hooks path.
+    assert "checked 2 tags" in result.stdout + result.stderr
+    assert remote_tags(bare) == [TAG]
+
+
+def test_a_tag_that_does_not_verify_never_reaches_the_remote(tmp_path):
+    repo, bare = publishable_checkout(tmp_path)
+    git(repo, "tag", TAG, git(repo, "rev-parse", "HEAD"))
+
+    result = push(repo, TAG)
+
+    assert result.returncode != 0
+    assert f"refusing to push refs/tags/{TAG}" in result.stderr
+    assert remote_tags(bare) == []
+
+
+def test_every_tag_of_one_push_is_named_in_the_refusal(tmp_path):
+    repo, bare = publishable_checkout(tmp_path)
+    head = git(repo, "rev-parse", "HEAD")
+    tags = (TAG, "v9.9.10")
+    for tag in tags:
+        git(repo, "tag", tag, head)
+
+    result = push(repo, *tags)
+
+    assert result.returncode != 0
+    refusal = next(
+        line for line in result.stderr.splitlines() if line.startswith("pre-push: refusing")
+    )
+    assert all(f"refs/tags/{tag}" in refusal for tag in tags)
+    assert remote_tags(bare) == []
+
