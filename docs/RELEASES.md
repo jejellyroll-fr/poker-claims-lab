@@ -42,7 +42,7 @@ cumulative; a release never waives one because it is small.
 | The full test suite passes on the supported Python versions | CI |
 | Every published number comes from a listed evidence path | `tests/test_sheet_maths.py`, issue #24 checks |
 | The tagged commit ships the manifest that describes its content | `tests/test_release.py` (tag name, parent commit, diff and digests), `scripts/release_manifest.py --ref <tag>` |
-| Release notes list every outcome that changed since the last tag | section 5 |
+| Release notes ship and carry the six sections of section 5 | `scripts/check_release_tag.py` (file and headings); section 5 for what each section says |
 | No identifying material and no personal data are included | [editorial policy](EDITORIAL_POLICY.md) |
 
 The commands above are shown as an install provides them.
@@ -67,9 +67,10 @@ the working tree, so a release can be checked from a later checkout. The tag and
 clone can hold the tag without its parent, so fetch full history (CI uses
 `fetch-depth: 0`). It reports the tag name, that `release.commit` is the tagged
 commit's parent, that the diff between them is only the manifest, that the
-manifest describes every claim sheet, French translation and cited evidence
-file the tagged tree ships, and every recorded digest; a listed path missing
-from the tree is an error too. On failure it prints one `error:` line per
+tagged tree ships `releases/<tag>/RELEASE_NOTES.md` with the six headings of
+section 5, that the manifest describes every claim sheet, French translation
+and cited evidence file the tagged tree ships, and every recorded digest; a
+listed path missing from the tree is an error too. On failure it prints one `error:` line per
 problem and exits non-zero. `tests/test_release.py` runs this script for every tag that ships a
 manifest, so the checks have one implementation instead of a copy in the
 tests.
@@ -167,6 +168,11 @@ Software licensing and data licensing are separate questions:
 | any derived dataset a future study publishes | declared separately, with its redistribution terms, before release |
 
 ## 5. Release notes policy
+
+The tag check requires `releases/<tag>/RELEASE_NOTES.md` in the tagged tree and
+all six headings below, numbering optional; it reads nothing else in the file.
+What a section *says* is therefore a policy a reviewer applies, not something a
+script can decide.
 
 Every release ships `RELEASE_NOTES.md` with these sections, even when empty:
 
