@@ -118,6 +118,15 @@ def run(repo: Path) -> subprocess.CompletedProcess:
     )
 
 
+def run_all(repo: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(CHECK), "--all", "--repo", str(repo)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
 def test_a_wrong_parent_commit_is_reported(tmp_path):
     repo, content = content_repo(tmp_path)
     write(repo, "unrelated.txt", "unrelated\n")
@@ -210,3 +219,26 @@ def test_a_shallow_clone_cannot_be_checked(tmp_path):
 
     assert result.returncode == 1
     assert "shallow clone" in result.stderr
+
+
+def test_all_reports_an_unlisted_tag_without_a_manifest(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+    git(repo, "tag", "v1.0.0", content)
+
+    result = run_all(repo)
+
+    assert result.returncode == 1
+    assert "v1.0.0 does not contain releases/v1.0.0/manifest.json" in result.stderr
+
+
+def test_all_honours_the_listed_exception(tmp_path):
+    repo, content = content_repo(tmp_path)
+    git(repo, "tag", "v0.1.0", content)
+    add_manifest(repo, content)
+
+    result = run_all(repo)
+
+    assert result.returncode == 0, result.stderr
+    assert "v0.1.0: no manifest" in result.stdout
+    assert f"{TAG}: manifest and tagged tree agree" in result.stdout

@@ -72,6 +72,13 @@ non-zero. `tests/test_release.py` runs this script for every tag that ships a
 manifest, so the checks have one implementation instead of a copy in the
 tests.
 
+`--all` checks every tag under `refs/tags/`: a tag whose tree has no
+`releases/<tag>/manifest.json` is an error, so a new release cannot silently
+lose its manifest. The one historical exception is listed explicitly in
+`KNOWN_WITHOUT_MANIFEST` (`v0.1.0`, tagged before the manifest existed and
+superseded by `v0.1.1`); the same list catches a stale entry, either because
+the tag gained a manifest or because the tag no longer exists.
+
 ## 3. The archive manifest
 
 `scripts/release_manifest.py` writes JSON (standard library only, no network).

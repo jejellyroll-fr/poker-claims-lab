@@ -1,6 +1,7 @@
 """Check that a release tag ships a manifest describing its tagged tree.
 
     python scripts/check_release_tag.py v0.1.1
+    python scripts/check_release_tag.py --all
     python scripts/check_release_tag.py v0.1.1 --repo /path/to/checkout
 
 A manifest cannot contain the SHA of the commit that adds it, so a release tag
@@ -8,6 +9,8 @@ points at the commit that ships ``releases/<tag>/manifest.json`` and the
 manifest describes that commit's parent. This command checks exactly that:
 
 * the argument names a tag under ``refs/tags/`` (a branch or ``HEAD`` is refused);
+* with ``--all``, every tag is checked and a tag whose tree has no manifest is
+  an error, except the explicit ``KNOWN_WITHOUT_MANIFEST`` list;
 * the tag resolves, and its tree contains ``releases/<tag>/manifest.json``;
 * the manifest names the tag and a full commit SHA;
 * that SHA is the tagged commit's parent;
@@ -35,6 +38,12 @@ import tomllib
 from pathlib import Path
 
 SHA1 = re.compile(r"[0-9a-f]{40}")
+
+#: Tags that deliberately ship no manifest. Anything not listed here must
+#: contain ``releases/<tag>/manifest.json`` for ``--all`` to pass.
+KNOWN_WITHOUT_MANIFEST = {
+    "v0.1.0": "tagged before the manifest existed; superseded by v0.1.1",
+}
 
 
 def git(root: Path, *args: str, text: bool = True) -> str | bytes | None:
@@ -171,21 +180,75 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
     return problems, len(files)
 
 
+def all_tags(root: Path) -> list[str] | None:
+    """Every tag under ``refs/tags/``, or ``None`` when git cannot list them."""
+    listing = git(root, "for-each-ref", "--format=%(refname:short)", "refs/tags/")
+    return None if listing is None else sorted(str(listing).split())
+
+
+def verify_all(root: Path) -> tuple[list[str], list[str], int, int]:
+    """Check every tag; return problems, report lines, verified and total counts."""
+    tags = all_tags(root)
+    if tags is None:
+        return [f"cannot list tags in {root}"], [], 0, 0
+    problems: list[str] = []
+    lines: list[str] = []
+    verified = 0
+    for tag in tags:
+        if tag in KNOWN_WITHOUT_MANIFEST:
+            in_tree = git(root, "ls-tree", "-r", "--name-only", tag, "--", f"releases/{tag}/manifest.json")
+            if in_tree:
+                problems.append(f"{tag} is listed as shipping no manifest, but its tree contains one")
+            else:
+                lines.append(f"{tag}: no manifest ({KNOWN_WITHOUT_MANIFEST[tag]})")
+            continue
+        tag_problems, checked = verify(root, tag)
+        if tag_problems:
+            problems.extend(tag_problems)
+        else:
+            verified += 1
+            lines.append(f"{tag}: manifest and tagged tree agree on {checked} files")
+    for tag in KNOWN_WITHOUT_MANIFEST:
+        if tag not in tags:
+            problems.append(f"{tag} is listed as shipping no manifest, but no such tag exists")
+    return problems, lines, verified, len(tags)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Verify that a release tag ships the manifest that describes it."
+        description="Verify that release tags ship the manifests that describe them."
     )
-    parser.add_argument("tag", help="release tag under refs/tags/, for example v0.1.1")
+    parser.add_argument(
+        "tag", nargs="?", help="release tag under refs/tags/, for example v0.1.1"
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="check every tag; a tag without a manifest fails unless it is a listed exception",
+    )
     parser.add_argument("--repo", default=".", help="repository root (default: current directory)")
     args = parser.parse_args(argv)
 
+    if args.all and args.tag:
+        parser.error("pass either a tag or --all, not both")
+    if not args.all and not args.tag:
+        parser.error("pass a tag or --all")
+
     root = Path(args.repo).resolve()
-    problems, checked = verify(root, args.tag)
+    if args.all:
+        problems, lines, verified, total = verify_all(root)
+        for line in lines:
+            print(line)
+    else:
+        problems, checked = verify(root, args.tag)
+        if not problems:
+            print(f"{args.tag}: manifest and tagged tree agree on {checked} files")
     if problems:
         for problem in problems:
             print(f"error: {problem}", file=sys.stderr)
         return 1
-    print(f"{args.tag}: manifest and tagged tree agree on {checked} files")
+    if args.all:
+        print(f"checked {total} tags: {verified} verified, {total - verified} known without a manifest")
     return 0
 
 
