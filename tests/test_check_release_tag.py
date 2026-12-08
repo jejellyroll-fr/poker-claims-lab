@@ -169,6 +169,15 @@ def run_all(repo: Path) -> subprocess.CompletedProcess:
     )
 
 
+def run_record(repo: Path, tag: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(CHECK), "--record", tag, "--repo", str(repo)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
 def hook_checkout(tmp_path: Path, *tags: str) -> Path:
     """A throwaway repository shaped like a checkout: checker, .venv and tags."""
     repo, content = content_repo(tmp_path)
@@ -472,6 +481,50 @@ def test_a_shallow_clone_cannot_be_checked(tmp_path):
 
     assert result.returncode == 1
     assert "shallow clone" in result.stderr
+
+
+def test_record_writes_the_entries_a_registry_needs(tmp_path):
+    repo, content = content_repo(tmp_path)
+    git(repo, "tag", "v0.1.0", content)
+    tagged = add_manifest(repo, content)
+
+    assert run_record(repo, "v0.1.0").returncode == 0
+    result = run_record(repo, TAG)
+
+    assert result.returncode == 0, result.stderr
+    releases = json.loads((repo / REGISTRY).read_text(encoding="utf-8"))["releases"]
+    assert releases == [
+        {"tag": "v0.1.0", "commit": content, "manifest_sha256": None},
+        {"tag": TAG, "commit": tagged, "manifest_sha256": manifest_digest(repo, tagged, TAG)},
+    ]
+    # The written file is what --all accepts, once it is committed on main.
+    commit(repo, "record the published tags")
+    assert run_all(repo).returncode == 0
+
+
+def test_record_replaces_the_entry_of_a_moved_tag(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+    assert run_record(repo, TAG).returncode == 0
+    write(repo, "later.txt", "later\n")
+    git(repo, "tag", "-f", TAG, commit(repo, "a later change"))
+
+    result = run_record(repo, TAG)
+
+    assert result.returncode == 0, result.stderr
+    releases = json.loads((repo / REGISTRY).read_text(encoding="utf-8"))["releases"]
+    assert [entry["tag"] for entry in releases] == [TAG]
+    assert releases[0]["commit"] == git(repo, "rev-parse", f"refs/tags/{TAG}^{{commit}}")
+
+
+def test_record_refuses_a_tag_that_does_not_exist(tmp_path):
+    repo, content = content_repo(tmp_path)
+
+    result = run_record(repo, TAG)
+
+    assert result.returncode == 1
+    assert f"no tag refs/tags/{TAG}" in result.stderr
+    assert not (repo / REGISTRY).exists()
 
 
 def test_all_requires_the_published_tag_registry(tmp_path):

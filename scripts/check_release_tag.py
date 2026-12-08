@@ -2,6 +2,7 @@
 
     python scripts/check_release_tag.py v0.1.1
     python scripts/check_release_tag.py --all
+    python scripts/check_release_tag.py --record v0.1.2
     python scripts/check_release_tag.py v0.1.1 --repo /path/to/checkout
 
 A manifest cannot contain the SHA of the commit that adds it, so a release tag
@@ -18,6 +19,8 @@ manifest describes that commit's parent. This command checks exactly that:
 * with ``--all``, ``releases/registry.json`` records the commit each published
   tag points at and the SHA-256 of its manifest, so a tag moved, deleted or
   replaced after publication is an error, and so is an unrecorded tag;
+* ``--record <tag>`` writes or updates that tag's entry from the tag itself,
+  so a published tag is never transcribed by hand;
 * the tag resolves, and its tree contains ``releases/<tag>/manifest.json``;
 * the tagged tree ships ``releases/<tag>/RELEASE_NOTES.md`` with the six
   sections ``docs/RELEASES.md`` section 5 requires;
@@ -430,6 +433,48 @@ def verify_all(root: Path) -> tuple[list[str], list[str], int, int]:
     return problems, lines, verified, len(tags)
 
 
+def record(root: Path, tag: str) -> int:
+    """Write or update ``tag`` in the registry; return the exit status."""
+    commit = git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}")
+    if not commit:
+        print(f"error: no tag refs/tags/{tag} in {root}", file=sys.stderr)
+        return 1
+    commit = str(commit).strip()
+    blob = git(root, "show", f"{commit}:releases/{tag}/manifest.json", text=False)
+    digest = None if blob is None else hashlib.sha256(blob).hexdigest()  # type: ignore[arg-type]
+
+    path = root / REGISTRY_PATH
+    registry: dict = {"registry_version": 1, "releases": []}
+    if path.exists():
+        try:
+            registry = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            print(f"error: {REGISTRY_PATH} is not JSON: {exc}", file=sys.stderr)
+            return 1
+        if not isinstance(registry, dict) or not isinstance(registry.get("releases"), list):
+            print(f"error: {REGISTRY_PATH} has no releases list", file=sys.stderr)
+            return 1
+
+    releases = [
+        entry
+        for entry in registry["releases"]
+        if not (isinstance(entry, dict) and entry.get("tag") == tag)
+    ]
+    releases.append({"tag": tag, "commit": commit, "manifest_sha256": digest})
+    releases.sort(key=lambda entry: str(entry.get("tag")))
+    text = json.dumps(
+        {"registry_version": registry.get("registry_version", 1), "releases": releases},
+        indent=2,
+        sort_keys=True,
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text + "\n", encoding="utf-8")
+
+    state = "no manifest" if digest is None else f"manifest sha256 {digest}"
+    print(f"recorded {tag} at {commit} ({state}) in {REGISTRY_PATH}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Verify that release tags ship the manifests that describe them."
@@ -442,15 +487,23 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="check every tag; a tag without a manifest fails unless it is a listed exception",
     )
+    parser.add_argument(
+        "--record",
+        metavar="TAG",
+        help="write or update TAG in releases/registry.json from the tag itself",
+    )
     parser.add_argument("--repo", default=".", help="repository root (default: current directory)")
     args = parser.parse_args(argv)
 
-    if args.all and args.tag:
-        parser.error("pass either a tag or --all, not both")
-    if not args.all and not args.tag:
-        parser.error("pass a tag or --all")
+    modes = [bool(args.all), bool(args.tag), bool(args.record)]
+    if sum(modes) > 1:
+        parser.error("pass one of a tag, --all or --record TAG")
+    if not any(modes):
+        parser.error("pass a tag, --all or --record TAG")
 
     root = Path(args.repo).resolve()
+    if args.record:
+        return record(root, args.record)
     if args.all:
         problems, lines, verified, total = verify_all(root)
         for line in lines:
