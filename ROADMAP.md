@@ -18,7 +18,7 @@ None of them has been independently reviewed yet: the ledger is
 | P2 | Out-of-sample validation of heuristics | **Blocked on solved spots.** Rule, margin, negative control and split preregistered ([HEUR-001](docs/preregistrations/HEUR-001.md)); needs a pinned solver run. No hand histories required |
 | P2 | ICM model benchmark | ICM-001 compared with future-game simulation and with tournament finishing data |
 | P2 | NLHE and PLO experiments | equity-realisation study for EQ-001 in both games; COMPLEX-001 winrate dispersion by variant |
-| P2 | Archival release | citation metadata ([CITATION.cff](CITATION.cff)) and the release workflow ([docs/RELEASES.md](docs/RELEASES.md)) exist. A Zenodo DOI is optional and needs maintainer approval; it would not imply peer review |
+| P2 | Archival release | citation metadata ([CITATION.cff](CITATION.cff)) and the release workflow ([docs/RELEASES.md](docs/RELEASES.md)) exist, and the first release is tagged: [v0.1.0](releases/v0.1.0/RELEASE_NOTES.md) with its [manifest](releases/v0.1.0/manifest.json). A Zenodo DOI is optional and needs maintainer approval; it would not imply peer review |
 
 Data from real players will only be used anonymised, with the source and its
 licence recorded, and with analyses pre-registered before the data is opened.

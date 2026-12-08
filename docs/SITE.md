@@ -104,4 +104,6 @@ The Markdown converter is a documented subset, not a full implementation:
   their source, in a collapsible block.
 
 `site/` is generated output. It is not required by the tests (they build into a
-temporary directory), and it can be regenerated at any time.
+temporary directory), and it can be regenerated at any time. The published
+site is rebuilt from the repository on every change to the sheets or the
+generator, so it never lags the claims it describes.
