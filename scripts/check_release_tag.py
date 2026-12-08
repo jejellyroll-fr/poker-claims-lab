@@ -20,7 +20,8 @@ manifest describes that commit's parent. This command checks exactly that:
   tag points at and the SHA-256 of its manifest, so a tag moved, deleted or
   replaced after publication is an error, and so is an unrecorded tag;
 * ``--record <tag>`` writes or updates that tag's entry from the tag itself,
-  so a published tag is never transcribed by hand;
+  so a published tag is never transcribed by hand, and refuses a tag that
+  ``--all`` would reject, so the registry never records an unpublishable tag;
 * the tag resolves, and its tree contains ``releases/<tag>/manifest.json``;
 * the tagged tree ships ``releases/<tag>/RELEASE_NOTES.md`` with the six
   sections ``docs/RELEASES.md`` section 5 requires;
@@ -398,6 +399,18 @@ def registry_problems(root: Path, tags: list[str]) -> list[str]:
     return problems
 
 
+def verify_one(root: Path, tag: str) -> tuple[list[str], int]:
+    """What ``--all`` reports for one tag, exceptions included."""
+    if tag in KNOWN_WITHOUT_MANIFEST:
+        in_tree = git(
+            root, "ls-tree", "-r", "--name-only", tag, "--", f"releases/{tag}/manifest.json"
+        )
+        if in_tree:
+            return [f"{tag} is listed as shipping no manifest, but its tree contains one"], 0
+        return [], 0
+    return verify(root, tag)
+
+
 def all_tags(root: Path) -> list[str] | None:
     """Every tag under ``refs/tags/``, or ``None`` when git cannot list them."""
     listing = git(root, "for-each-ref", "--format=%(refname:short)", "refs/tags/")
@@ -413,16 +426,11 @@ def verify_all(root: Path) -> tuple[list[str], list[str], int, int]:
     lines: list[str] = []
     verified = 0
     for tag in tags:
-        if tag in KNOWN_WITHOUT_MANIFEST:
-            in_tree = git(root, "ls-tree", "-r", "--name-only", tag, "--", f"releases/{tag}/manifest.json")
-            if in_tree:
-                problems.append(f"{tag} is listed as shipping no manifest, but its tree contains one")
-            else:
-                lines.append(f"{tag}: no manifest ({KNOWN_WITHOUT_MANIFEST[tag]})")
-            continue
-        tag_problems, checked = verify(root, tag)
+        tag_problems, checked = verify_one(root, tag)
         if tag_problems:
             problems.extend(tag_problems)
+        elif tag in KNOWN_WITHOUT_MANIFEST:
+            lines.append(f"{tag}: no manifest ({KNOWN_WITHOUT_MANIFEST[tag]})")
         else:
             verified += 1
             lines.append(f"{tag}: manifest and tagged tree agree on {checked} files")
@@ -434,12 +442,17 @@ def verify_all(root: Path) -> tuple[list[str], list[str], int, int]:
 
 
 def record(root: Path, tag: str) -> int:
-    """Write or update ``tag`` in the registry; return the exit status."""
-    commit = git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}")
-    if not commit:
-        print(f"error: no tag refs/tags/{tag} in {root}", file=sys.stderr)
+    """Write or update ``tag`` in the registry; return the exit status.
+
+    A tag that ``--all`` would reject is never recorded: the registry must not
+    name a release that the hook refuses to publish.
+    """
+    problems, _ = verify_one(root, tag)
+    if problems:
+        for problem in problems:
+            print(f"error: {problem}", file=sys.stderr)
         return 1
-    commit = str(commit).strip()
+    commit = str(git(root, "rev-parse", f"refs/tags/{tag}^{{commit}}", text=True) or "").strip()
     blob = git(root, "show", f"{commit}:releases/{tag}/manifest.json", text=False)
     digest = None if blob is None else hashlib.sha256(blob).hexdigest()  # type: ignore[arg-type]
 

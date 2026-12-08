@@ -502,19 +502,30 @@ def test_record_writes_the_entries_a_registry_needs(tmp_path):
     assert run_all(repo).returncode == 0
 
 
-def test_record_replaces_the_entry_of_a_moved_tag(tmp_path):
+def test_record_replaces_a_wrong_entry(tmp_path):
     repo, content = content_repo(tmp_path)
     add_manifest(repo, content)
-    assert run_record(repo, TAG).returncode == 0
-    write(repo, "later.txt", "later\n")
-    git(repo, "tag", "-f", TAG, commit(repo, "a later change"))
+    write_registry(repo, {**registry_entry(repo, TAG), "manifest_sha256": "0" * 64})
 
     result = run_record(repo, TAG)
 
     assert result.returncode == 0, result.stderr
     releases = json.loads((repo / REGISTRY).read_text(encoding="utf-8"))["releases"]
-    assert [entry["tag"] for entry in releases] == [TAG]
-    assert releases[0]["commit"] == git(repo, "rev-parse", f"refs/tags/{TAG}^{{commit}}")
+    assert releases == [registry_entry(repo, TAG)]
+
+
+def test_record_refuses_a_tag_that_does_not_verify(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+    record_tags(repo)
+    before = (repo / REGISTRY).read_bytes()
+    git(repo, "tag", "v8.8.8", content)
+
+    result = run_record(repo, "v8.8.8")
+
+    assert result.returncode == 1
+    assert "v8.8.8 does not contain releases/v8.8.8/manifest.json" in result.stderr
+    assert (repo / REGISTRY).read_bytes() == before
 
 
 def test_record_refuses_a_tag_that_does_not_exist(tmp_path):
