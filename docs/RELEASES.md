@@ -59,9 +59,11 @@ The tag checks run outside pytest as well:
 python scripts/check_release_tag.py v0.1.1    # exit 0 when the tag verifies
 ```
 
-The command reads `releases/<tag>/manifest.json` from the tag's tree with
-`git show`, not from the working tree, so a release can be checked from a
-later checkout. The tag and the commit it parents must be present: a shallow
+The argument must be a tag name under `refs/tags/`; `HEAD`, a branch
+(`main`) or a fully qualified ref is refused, so a branch that happens to
+contain a manifest cannot pass for a release. The command reads
+`releases/<tag>/manifest.json` from the tag's tree with `git show`, not from
+the working tree, so a release can be checked from a later checkout. The tag and the commit it parents must be present: a shallow
 clone can hold the tag without its parent, so fetch full history (CI uses
 `fetch-depth: 0`). It reports the tag name, that `release.commit` is the tagged
 commit's parent, that the diff between them is only the manifest, and every

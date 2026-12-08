@@ -7,6 +7,7 @@ A manifest cannot contain the SHA of the commit that adds it, so a release tag
 points at the commit that ships ``releases/<tag>/manifest.json`` and the
 manifest describes that commit's parent. This command checks exactly that:
 
+* the argument names a tag under ``refs/tags/`` (a branch or ``HEAD`` is refused);
 * the tag resolves, and its tree contains ``releases/<tag>/manifest.json``;
 * the manifest names the tag and a full commit SHA;
 * that SHA is the tagged commit's parent;
@@ -64,13 +65,20 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
     """Return the problems found for ``tag`` and the number of files checked."""
     problems: list[str] = []
 
-    tagged = git(root, "rev-parse", f"{tag}^{{commit}}")
+    if not tag or tag.startswith("refs/") or tag.startswith("-"):
+        return [
+            f"{tag!r} is not a tag name; pass the tag under refs/tags/, for example v0.1.1"
+        ], 0
+    tagged = git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}")
     if not tagged:
-        return [f"cannot resolve tag {tag!r} in {root}"], 0
+        return [
+            f"no tag refs/tags/{tag} in {root}; "
+            "a branch, HEAD or a missing tag cannot be checked"
+        ], 0
     tagged = str(tagged).strip()
 
     manifest_path = f"releases/{tag}/manifest.json"
-    raw = git(root, "show", f"{tag}:{manifest_path}")
+    raw = git(root, "show", f"{tagged}:{manifest_path}")
     if raw is None:
         return [f"{tag} does not contain {manifest_path}"], 0
     try:
@@ -102,13 +110,13 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
 
     files = manifest_files(manifest)
     for path, digest in files:
-        blob = git(root, "show", f"{tag}:{path}", text=False)
+        blob = git(root, "show", f"{tagged}:{path}", text=False)
         if blob is None:
             problems.append(f"{path} is not in the tagged tree")
         elif hashlib.sha256(blob).hexdigest() != digest:  # type: ignore[arg-type]
             problems.append(f"{path} differs from the digest in the manifest")
 
-    pyproject = git(root, "show", f"{tag}:pyproject.toml")
+    pyproject = git(root, "show", f"{tagged}:pyproject.toml")
     if pyproject is None:
         problems.append("the tag has no pyproject.toml")
     else:
@@ -131,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Verify that a release tag ships the manifest that describes it."
     )
-    parser.add_argument("tag", help="release tag to check, for example v0.1.1")
+    parser.add_argument("tag", help="release tag under refs/tags/, for example v0.1.1")
     parser.add_argument("--repo", default=".", help="repository root (default: current directory)")
     args = parser.parse_args(argv)
 

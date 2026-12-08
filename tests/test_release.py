@@ -355,3 +355,13 @@ def test_the_current_version_tag_ships_its_manifest():
     if not git_stdout("rev-parse", "--verify", f"{tag}^{{commit}}"):
         pytest.skip(f"{tag} is not in this checkout; CI fetches tags")
     check_manifest_against_tag(tag)
+
+
+@pytest.mark.parametrize("ref", ["HEAD", "refs/heads/main"])
+def test_the_checker_only_accepts_a_tag_under_refs_tags(ref):
+    result = subprocess.run(
+        [sys.executable, str(CHECK), ref], cwd=ROOT, capture_output=True, text=True, timeout=60
+    )
+    assert result.returncode == 1
+    assert "not a tag name" in result.stderr or "no tag refs/tags/" in result.stderr
+    assert "manifest and tagged tree agree" not in result.stdout
