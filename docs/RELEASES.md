@@ -157,7 +157,8 @@ python scripts/check_release_tag.py --record <tag>
 
 It writes the entry in `releases/registry.json` on `main` from the tag itself,
 with the commit it points at and the SHA-256 of its `manifest.json` (`null` for
-a tag that ships none). Push the tag and that entry together: `--all` refuses a
+a tag that ships none). It refuses a tag that the checks in section 2
+reject, so the registry cannot name a release that the hook refuses to publish. Push the tag and that entry together: `--all` refuses a
 tag nobody recorded, and the hook runs the same check before the push leaves
 the clone, so a tag pushed on its own is never published. A clone that has
 neither `refs/heads/main` nor `refs/remotes/origin/main` cannot be checked,
