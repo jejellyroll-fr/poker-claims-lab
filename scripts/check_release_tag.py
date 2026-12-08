@@ -16,6 +16,8 @@ manifest describes that commit's parent. This command checks exactly that:
 * with ``--all``, every tag is checked and a tag whose tree has no manifest is
   an error, except the explicit ``KNOWN_WITHOUT_MANIFEST`` list;
 * the tag resolves, and its tree contains ``releases/<tag>/manifest.json``;
+* the tagged tree ships ``releases/<tag>/RELEASE_NOTES.md`` with the six
+  sections ``docs/RELEASES.md`` section 5 requires;
 * the manifest names the tag and a full commit SHA;
 * that SHA is the tagged commit's parent;
 * the diff between the two commits is only the manifest;
@@ -57,6 +59,17 @@ MAIN_REFS = ("refs/heads/main", "refs/remotes/origin/main")
 KNOWN_WITHOUT_MANIFEST = {
     "v0.1.0": "tagged before the manifest existed; superseded by v0.1.1",
 }
+
+#: The sections every release notes file carries (``docs/RELEASES.md``
+#: section 5), in the order the policy lists them. A heading may be numbered.
+NOTES_SECTIONS = (
+    "Changed outcomes",
+    "Corrected proofs and numbers",
+    "Superseded experiments",
+    "Review status",
+    "Dependency and backend changes",
+    "Compatibility",
+)
 
 
 def git(root: Path, *args: str, text: bool = True) -> str | bytes | None:
@@ -180,6 +193,23 @@ def completeness_problems(root: Path, tagged: str, manifest: dict) -> list[str]:
     return problems
 
 
+def notes_problems(root: Path, tagged: str, tag: str) -> list[str]:
+    """Problems with the release notes the tagged tree ships."""
+    path = f"releases/{tag}/RELEASE_NOTES.md"
+    blob = git(root, "show", f"{tagged}:{path}")
+    if blob is None:
+        return [f"{tag} does not contain {path}"]
+    headings = {
+        re.sub(r"^\d+\.\s*", "", match.strip())
+        for match in re.findall(r"^##\s+(.+)$", str(blob), flags=re.MULTILINE)
+    }
+    return [
+        f"{path} has no section {section!r} (docs/RELEASES.md section 5)"
+        for section in NOTES_SECTIONS
+        if section not in headings
+    ]
+
+
 def verify(root: Path, tag: str) -> tuple[list[str], int]:
     """Return the problems found for ``tag`` and the number of files checked."""
     problems: list[str] = []
@@ -212,6 +242,8 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
     malformed = structure_problems(manifest)
     if malformed:
         return problems + [f"{manifest_path}: {problem}" for problem in malformed], 0
+
+    problems.extend(notes_problems(root, tagged, tag))
 
     release = manifest.get("release", {})
     if release.get("tag") != tag:

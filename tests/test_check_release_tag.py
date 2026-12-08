@@ -21,6 +21,34 @@ CHECK = ROOT / "scripts" / "check_release_tag.py"
 HOOK = ROOT / "hooks" / "pre-push"
 TAG = "v9.9.9"
 
+#: Release notes with the six sections ``docs/RELEASES.md`` section 5 requires.
+NOTES = """# {tag} — test release
+
+## 1. Changed outcomes
+
+None.
+
+## 2. Corrected proofs and numbers
+
+None.
+
+## 3. Superseded experiments
+
+None.
+
+## 4. Review status
+
+Every sheet is unreviewed.
+
+## 5. Dependency and backend changes
+
+None.
+
+## 6. Compatibility
+
+Manifest version 1.
+"""
+
 #: Every git call runs with local identity and signing off, so the tests do not
 #: depend on the machine's git configuration.
 GIT = [
@@ -85,17 +113,22 @@ def manifest_for(repo: Path, described: str, version: str = "9.9.9") -> dict:
     }
 
 
-def content_repo(tmp_path: Path, version: str = "9.9.9") -> tuple[Path, str]:
+def content_repo(
+    tmp_path: Path, version: str = "9.9.9", notes: str | None = NOTES
+) -> tuple[Path, str]:
     """A repository whose first commit is the content the manifest describes.
 
     The project version is the one ``TAG`` names, so the tag policy passes and
-    each test breaks exactly the invariant it is about.
+    each test breaks exactly the invariant it is about. The commit also ships
+    the release notes, since the tagged commit adds only the manifest.
     """
     repo = tmp_path / "repo"
     repo.mkdir()
     git(repo, "init", "-q")
     write(repo, "pyproject.toml", f'[project]\nname = "poker-claims-lab"\nversion = "{version}"\n')
     write(repo, "claims/A-001.md", "# A-001\n")
+    if notes is not None:
+        write(repo, f"releases/{TAG}/RELEASE_NOTES.md", notes.format(tag=TAG))
     return repo, commit(repo, "content")
 
 
@@ -404,6 +437,32 @@ def test_a_shallow_clone_cannot_be_checked(tmp_path):
 
     assert result.returncode == 1
     assert "shallow clone" in result.stderr
+
+
+def test_a_tag_missing_its_release_notes_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path, notes=None)
+    add_manifest(repo, content)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert f"{TAG} does not contain releases/{TAG}/RELEASE_NOTES.md" in result.stderr
+    assert "manifest and tagged tree agree" not in result.stdout
+
+
+def test_release_notes_missing_a_section_are_reported(tmp_path):
+    repo, content = content_repo(
+        tmp_path, notes=NOTES.replace("## 4. Review status", "## 4. Review state")
+    )
+    add_manifest(repo, content)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert (
+        f"releases/{TAG}/RELEASE_NOTES.md has no section 'Review status'" in result.stderr
+    )
+    assert "manifest and tagged tree agree" not in result.stdout
 
 
 def test_all_reports_an_unlisted_tag_without_a_manifest(tmp_path):
