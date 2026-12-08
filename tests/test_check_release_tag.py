@@ -846,6 +846,67 @@ def test_the_pushed_tag_check_refuses_a_main_without_a_registry(tmp_path):
     ) in result.stderr
 
 
+def step_run(workflow: str, name: str) -> str:
+    """The ``run: |`` block of the step called ``name``, dedented.
+
+    Read from the file rather than copied here, so the test runs the commands
+    CI runs and cannot drift from them.
+    """
+    lines = workflow.splitlines()
+    start = next(
+        number for number, line in enumerate(lines) if line.strip() == f"- name: {name}"
+    )
+    for number in range(start, len(lines)):
+        if lines[number].strip() == "run: |":
+            indent = len(lines[number]) - len(lines[number].lstrip()) + 2
+            body: list[str] = []
+            for line in lines[number + 1 :]:
+                if line.strip() and len(line) - len(line.lstrip()) < indent:
+                    break
+                body.append(line[indent:])
+            return "\n".join(body).rstrip() + "\n"
+    raise AssertionError(f"no block run kept by the step {name!r}")
+
+
+def test_the_ci_step_accepts_a_tag_that_predates_the_script(tmp_path):
+    """The step never runs before the first tag push; this is that run."""
+    block = step_run(CI.read_text(encoding="utf-8"), "The pushed tag is recorded on main")
+    repo = tmp_path / "ci"
+    git(ROOT, "clone", "--quiet", "--no-hardlinks", str(ROOT), str(repo))
+    # v0.1.1 predates the script and the --record mode, so the tagged tree is
+    # exactly the case that made the step fail while the registry was right.
+    in_tree = git(
+        repo, "ls-tree", "-r", "--name-only", "refs/tags/v0.1.1", "--", "scripts/check_pushed_tag.sh"
+    )
+    assert not in_tree, "v0.1.1 now ships the script, so pick an older tag"
+    git(repo, "checkout", "--quiet", "--detach", "refs/tags/v0.1.1")
+    git(repo, "update-ref", "-d", "refs/heads/main")
+    runner = tmp_path / "runner"
+    runner.mkdir()
+
+    result = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", block],
+        cwd=repo,
+        env={
+            **os.environ,
+            "RUNNER_TEMP": str(runner),
+            "GITHUB_REF_NAME": "v0.1.1",
+            "PYTHON": sys.executable,
+        },
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "recorded v0.1.1 at" in result.stdout
+    assert "checked 2 tags: 1 verified, 1 known without a manifest" in result.stdout
+    # Neither tree is left dirty: the tag checkout is only read, and main's
+    # copy of the registry survives the re-recording byte for byte.
+    assert git(repo, "status", "--porcelain") == ""
+    assert git(runner / "main", "status", "--porcelain") == ""
+
+
 def test_ci_re_records_a_pushed_tag_on_one_python_version():
     workflow = CI.read_text(encoding="utf-8")
 
