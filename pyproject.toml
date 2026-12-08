@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "poker-claims-lab"
-version = "0.1.1"
+version = "0.1.2"
 description = "Testing poker strategy claims against proofs, counter-examples and data."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -15,4 +15,4 @@ subgame     exact one-street river game on real cards (best responses, CFR+)
 benchmarks  reference games with closed-form answers, used to check solvers
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
