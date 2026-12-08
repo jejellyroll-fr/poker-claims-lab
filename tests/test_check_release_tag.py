@@ -178,10 +178,20 @@ def add_remote(repo: Path, name: str) -> Path:
     return bare
 
 
+def remote_branches(bare: Path) -> list[str]:
+    listing = git(bare, "for-each-ref", "--format=%(refname:short)", "refs/heads")
+    return listing.split() if listing else []
+
+
 def push(
-    repo: Path, *tags: str, remote: str = "origin", delete: bool = False
+    repo: Path,
+    *tags: str,
+    branches: tuple[str, ...] = (),
+    remote: str = "origin",
+    delete: bool = False,
 ) -> subprocess.CompletedProcess:
     refspecs = [f"refs/tags/{tag}" for tag in tags]
+    refspecs += [f"refs/heads/{branch}:refs/heads/{branch}" for branch in branches]
     return subprocess.run(
         [*GIT, "push", *(["--delete"] if delete else []), remote, *refspecs],
         cwd=repo,
@@ -534,4 +544,23 @@ def test_deleting_a_tag_on_origin_is_not_checked(tmp_path):
     assert remote_tags(bare) == []
     # The tag itself is still refused, so the hook is wired and was skipped.
     assert push(repo, TAG).returncode != 0
+
+
+def test_a_branch_pushed_with_a_tag_is_ignored_by_the_hook(tmp_path):
+    repo, bare = publishable_checkout(tmp_path)
+    head = git(repo, "rev-parse", "HEAD")
+    git(repo, "branch", "feature", head)
+    git(repo, "tag", TAG, head)
+
+    result = push(repo, TAG, branches=("feature",))
+
+    assert result.returncode != 0
+    refusal = next(
+        line for line in result.stderr.splitlines() if line.startswith("pre-push: refusing")
+    )
+    # The tag travelled with the branch and was checked; the branch was not.
+    assert f"refs/tags/{TAG}" in refusal
+    assert "refs/heads/feature" not in refusal
+    assert remote_tags(bare) == []
+    assert remote_branches(bare) == []
 
