@@ -745,6 +745,35 @@ def test_a_verifying_tag_survives_a_real_push(tmp_path):
     assert remote_tags(bare) == [TAG]
 
 
+def test_the_documented_recipe_publishes_a_tag_through_the_hook(tmp_path):
+    repo, bare = publishable_checkout(tmp_path)
+    add_manifest(repo, git(repo, "rev-parse", "HEAD"))
+    branch = git(repo, "rev-parse", "--abbrev-ref", "HEAD")
+
+    # Section 3 of docs/RELEASES.md, in order and with nothing added: record the
+    # tag with the command it prints, commit the entry, push both together.
+    recorded = subprocess.run(
+        [sys.executable, "scripts/check_release_tag.py", "--record", TAG],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert recorded.returncode == 0, recorded.stderr
+    commit(repo, "record the published tags")
+
+    result = push(repo, TAG, branches=(branch,))
+
+    assert result.returncode == 0, result.stderr
+    # The report proves the hook ran inside the real push, not around it.
+    assert "checked 2 tags" in result.stdout + result.stderr
+    assert remote_tags(bare) == [TAG]
+    assert remote_branches(bare) == [branch]
+    # The entry the push carried is the one --record wrote, digest included.
+    pushed = json.loads(git(bare, "show", f"{branch}:{REGISTRY}"))
+    assert pushed["releases"] == registry_entries(repo)
+
+
 def test_a_tag_that_does_not_verify_never_reaches_the_remote(tmp_path):
     repo, bare = publishable_checkout(tmp_path)
     git(repo, "tag", TAG, git(repo, "rev-parse", "HEAD"))
