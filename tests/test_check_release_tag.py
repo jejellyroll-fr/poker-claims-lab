@@ -245,6 +245,20 @@ def test_a_tag_off_main_is_reported(tmp_path):
     assert "manifest and tagged tree agree" not in result.stdout
 
 
+def test_a_repository_without_main_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    git(repo, "branch", "-m", "trunk")
+    add_manifest(repo, content)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert (
+        "no refs/heads/main or refs/remotes/origin/main to check that "
+        f"{TAG} is on main; fetch main and retry"
+    ) in result.stderr
+
+
 def test_a_sheet_missing_from_the_manifest_is_reported(tmp_path):
     repo, content = content_repo(tmp_path)
     write(repo, "claims/B-001.md", "# B-001\n")
