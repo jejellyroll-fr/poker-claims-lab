@@ -74,6 +74,15 @@ problem and exits non-zero. `tests/test_release.py` runs this script for every t
 manifest, so the checks have one implementation instead of a copy in the
 tests.
 
+The tag policy is checked with the manifest: the name must be
+`vMAJOR.MINOR.PATCH` (no leading zeros, no suffix), it must name the version
+`pyproject.toml` declares at the tag (`v0.1.1` for `version = "0.1.1"`), and
+the tagged commit must be reachable from `main`. Main is read as
+`refs/heads/main`, else as `refs/remotes/origin/main`; a clone that has
+neither is an error, so fetch `main` before running the checker. A CI run
+triggered by a tag push fetches only that tag, so the workflow fetches `main`
+first.
+
 `--all` checks every tag under `refs/tags/`: a tag whose tree has no
 `releases/<tag>/manifest.json` is an error, so a new release cannot silently
 lose its manifest. The one historical exception is listed explicitly in

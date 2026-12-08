@@ -24,6 +24,10 @@ jobs:
           # the tag but not the release commit it parents.
           fetch-depth: 0
           fetch-tags: true
+      - name: Fetch main
+        # A run triggered by a tag push fetches only that tag; the tag check
+        # also needs main to prove the tagged commit is reachable from it.
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}

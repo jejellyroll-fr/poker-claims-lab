@@ -9,6 +9,10 @@ points at the commit that ships ``releases/<tag>/manifest.json`` and the
 manifest describes that commit's parent. This command checks exactly that:
 
 * the argument names a tag under ``refs/tags/`` (a branch or ``HEAD`` is refused);
+* the tag is a release tag: ``vMAJOR.MINOR.PATCH``, and it names the version
+  ``pyproject.toml`` declares at that tag;
+* the tagged commit is reachable from ``main`` (``refs/heads/main``, else
+  ``refs/remotes/origin/main``), so a release never sits on an unmerged branch;
 * with ``--all``, every tag is checked and a tag whose tree has no manifest is
   an error, except the explicit ``KNOWN_WITHOUT_MANIFEST`` list;
 * the tag resolves, and its tree contains ``releases/<tag>/manifest.json``;
@@ -42,6 +46,12 @@ from pathlib import Path
 
 SHA1 = re.compile(r"[0-9a-f]{40}")
 
+#: A release tag: ``v`` and three dot-separated numbers, no leading zeros.
+TAG_NAME = re.compile(r"v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)")
+
+#: Refs that can stand for main, tried in this order.
+MAIN_REFS = ("refs/heads/main", "refs/remotes/origin/main")
+
 #: Tags that deliberately ship no manifest. Anything not listed here must
 #: contain ``releases/<tag>/manifest.json`` for ``--all`` to pass.
 KNOWN_WITHOUT_MANIFEST = {
@@ -53,6 +63,15 @@ def git(root: Path, *args: str, text: bool = True) -> str | bytes | None:
     """Standard output of ``git``, or ``None`` when the command fails."""
     result = subprocess.run(["git", *args], cwd=root, capture_output=True, text=text)
     return result.stdout if result.returncode == 0 else None
+
+
+def main_ref(root: Path) -> tuple[str | None, str | None]:
+    """The ref and commit that stand for main, or ``(None, None)``."""
+    for ref in MAIN_REFS:
+        commit = git(root, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+        if commit:
+            return ref, str(commit).strip()
+    return None, None
 
 
 def manifest_files(manifest: dict) -> list[tuple[str, str]]:
@@ -169,9 +188,13 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
         return [
             f"{tag!r} is not a tag name; pass the tag under refs/tags/, for example v0.1.1"
         ], 0
+    problems: list[str] = []
+    if not TAG_NAME.fullmatch(tag):
+        problems.append(f"{tag!r} is not a release tag of the form vMAJOR.MINOR.PATCH")
+
     tagged = git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}")
     if not tagged:
-        return [
+        return problems + [
             f"no tag refs/tags/{tag} in {root}; "
             "a branch, HEAD or a missing tag cannot be checked"
         ], 0
@@ -180,19 +203,47 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
     manifest_path = f"releases/{tag}/manifest.json"
     raw = git(root, "show", f"{tagged}:{manifest_path}")
     if raw is None:
-        return [f"{tag} does not contain {manifest_path}"], 0
+        return problems + [f"{tag} does not contain {manifest_path}"], 0
     try:
         manifest = json.loads(raw)
     except json.JSONDecodeError as exc:
-        return [f"{manifest_path} is not JSON: {exc}"], 0
+        return problems + [f"{manifest_path} is not JSON: {exc}"], 0
 
     malformed = structure_problems(manifest)
     if malformed:
-        return [f"{manifest_path}: {problem}" for problem in malformed], 0
+        return problems + [f"{manifest_path}: {problem}" for problem in malformed], 0
 
     release = manifest.get("release", {})
     if release.get("tag") != tag:
         problems.append(f"the manifest names tag {release.get('tag')!r}, not {tag!r}")
+
+    pyproject = git(root, "show", f"{tagged}:pyproject.toml")
+    project: dict | None = None
+    if pyproject is None:
+        problems.append("the tag has no pyproject.toml")
+    else:
+        try:
+            project = tomllib.loads(str(pyproject)).get("project", {})
+        except tomllib.TOMLDecodeError as exc:
+            problems.append(f"pyproject.toml at the tag is not TOML: {exc}")
+
+    version = None if project is None else project.get("version")
+    if project is not None and not isinstance(version, str):
+        problems.append("pyproject.toml at the tag declares no string project.version")
+    elif isinstance(version, str) and tag != f"v{version}":
+        problems.append(
+            f"{tag} does not name the version in pyproject.toml at the tag ({version}): "
+            f"a release tag for that version is v{version}"
+        )
+
+    ref, tip = main_ref(root)
+    if tip is None:
+        problems.append(
+            "no refs/heads/main or refs/remotes/origin/main to check that "
+            f"{tag} is on main; fetch main and retry"
+        )
+    elif git(root, "merge-base", "--is-ancestor", tagged, tip) is None:
+        problems.append(f"{tag} points at {tagged}, which is not reachable from {ref}")
 
     described = release.get("commit") or ""
     if not SHA1.fullmatch(described):
@@ -222,11 +273,7 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
         elif hashlib.sha256(blob).hexdigest() != digest:  # type: ignore[arg-type]
             problems.append(f"{path} differs from the digest in the manifest")
 
-    pyproject = git(root, "show", f"{tagged}:pyproject.toml")
-    if pyproject is None:
-        problems.append("the tag has no pyproject.toml")
-    else:
-        project = tomllib.loads(str(pyproject)).get("project", {})
+    if project is not None:
         if release.get("version") != project.get("version"):
             problems.append(
                 f"the manifest says version {release.get('version')!r}, "

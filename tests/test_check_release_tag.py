@@ -58,13 +58,13 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def manifest_for(repo: Path, described: str) -> dict:
+def manifest_for(repo: Path, described: str, version: str = "9.9.9") -> dict:
     return {
         "manifest_version": 1,
         "release": {
             "tag": TAG,
             "commit": described,
-            "version": "0.1.0",
+            "version": version,
             "dirty": False,
             "ref": TAG,
             "source": "working tree",
@@ -82,12 +82,16 @@ def manifest_for(repo: Path, described: str) -> dict:
     }
 
 
-def content_repo(tmp_path: Path) -> tuple[Path, str]:
-    """A repository whose first commit is the content the manifest describes."""
+def content_repo(tmp_path: Path, version: str = "9.9.9") -> tuple[Path, str]:
+    """A repository whose first commit is the content the manifest describes.
+
+    The project version is the one ``TAG`` names, so the tag policy passes and
+    each test breaks exactly the invariant it is about.
+    """
     repo = tmp_path / "repo"
     repo.mkdir()
     git(repo, "init", "-q")
-    write(repo, "pyproject.toml", '[project]\nname = "poker-claims-lab"\nversion = "0.1.0"\n')
+    write(repo, "pyproject.toml", f'[project]\nname = "poker-claims-lab"\nversion = "{version}"\n')
     write(repo, "claims/A-001.md", "# A-001\n")
     return repo, commit(repo, "content")
 
@@ -97,21 +101,22 @@ def add_manifest(
     described: str,
     manifest: dict | str | None = None,
     extra: tuple[str, ...] = (),
+    tag: str = TAG,
 ) -> str:
     if manifest is None:
         manifest = manifest_for(repo, described)
     text = manifest if isinstance(manifest, str) else json.dumps(manifest, indent=2)
-    write(repo, f"releases/{TAG}/manifest.json", text)
+    write(repo, f"releases/{tag}/manifest.json", text)
     for name in extra:
         write(repo, name, "extra\n")
     tagged = commit(repo, "add release manifest")
-    git(repo, "tag", TAG, tagged)
+    git(repo, "tag", tag, tagged)
     return tagged
 
 
-def run(repo: Path) -> subprocess.CompletedProcess:
+def run(repo: Path, tag: str = TAG) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, str(CHECK), TAG, "--repo", str(repo)],
+        [sys.executable, str(CHECK), tag, "--repo", str(repo)],
         capture_output=True,
         text=True,
         timeout=60,
@@ -203,6 +208,41 @@ def test_a_moved_tag_is_reported(tmp_path):
     assert result.returncode == 1
     assert "the manifest describes" in result.stderr
     assert "parents" in result.stderr
+
+
+def test_a_tag_name_outside_the_pattern_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content, tag="v9.9")
+
+    result = run(repo, tag="v9.9")
+
+    assert result.returncode == 1
+    assert "'v9.9' is not a release tag of the form vMAJOR.MINOR.PATCH" in result.stderr
+
+
+def test_a_tag_that_does_not_name_the_project_version_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path, version="0.2.0")
+    manifest = manifest_for(repo, content, version="0.2.0")
+    add_manifest(repo, content, manifest=manifest)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert f"{TAG} does not name the version in pyproject.toml at the tag (0.2.0)" in result.stderr
+    assert "a release tag for that version is v0.2.0" in result.stderr
+
+
+def test_a_tag_off_main_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    git(repo, "checkout", "-q", "-b", "side")
+    add_manifest(repo, content)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert f"{TAG} points at" in result.stderr
+    assert "is not reachable from refs/heads/main" in result.stderr
+    assert "manifest and tagged tree agree" not in result.stdout
 
 
 def test_a_sheet_missing_from_the_manifest_is_reported(tmp_path):
