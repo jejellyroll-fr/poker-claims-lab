@@ -167,15 +167,23 @@ def publishable_checkout(tmp_path: Path) -> tuple[Path, Path]:
     (repo / "hooks").mkdir()
     shutil.copy(HOOK, repo / "hooks" / HOOK.name)
     git(repo, "config", "core.hooksPath", "hooks")
-    bare = tmp_path / "remote.git"
-    git(tmp_path, "init", "-q", "--bare", str(bare))
-    git(repo, "remote", "add", "origin", str(bare))
-    return repo, bare
+    return repo, add_remote(repo, "origin")
 
 
-def push(repo: Path, *tags: str) -> subprocess.CompletedProcess:
+def add_remote(repo: Path, name: str) -> Path:
+    """Add an empty bare repository as a remote and return its path."""
+    bare = repo.parent / f"{name}.git"
+    git(repo.parent, "init", "-q", "--bare", str(bare))
+    git(repo, "remote", "add", name, str(bare))
+    return bare
+
+
+def push(
+    repo: Path, *tags: str, remote: str = "origin", delete: bool = False
+) -> subprocess.CompletedProcess:
+    refspecs = [f"refs/tags/{tag}" for tag in tags]
     return subprocess.run(
-        [*GIT, "push", "origin", *(f"refs/tags/{tag}" for tag in tags)],
+        [*GIT, "push", *(["--delete"] if delete else []), remote, *refspecs],
         cwd=repo,
         capture_output=True,
         text=True,
@@ -496,4 +504,34 @@ def test_every_tag_of_one_push_is_named_in_the_refusal(tmp_path):
     )
     assert all(f"refs/tags/{tag}" in refusal for tag in tags)
     assert remote_tags(bare) == []
+
+
+def test_a_tag_pushed_to_another_remote_is_not_checked(tmp_path):
+    repo, bare = publishable_checkout(tmp_path)
+    upstream = add_remote(repo, "upstream")
+    git(repo, "tag", TAG, git(repo, "rev-parse", "HEAD"))
+
+    result = push(repo, TAG, remote="upstream")
+
+    assert result.returncode == 0, result.stderr
+    assert remote_tags(upstream) == [TAG]
+    # The same tag going to origin is still refused, so the remote name decided.
+    assert push(repo, TAG).returncode != 0
+    assert remote_tags(bare) == []
+
+
+def test_deleting_a_tag_on_origin_is_not_checked(tmp_path):
+    repo, bare = publishable_checkout(tmp_path)
+    git(repo, "tag", TAG, git(repo, "rev-parse", "HEAD"))
+    # A tag that cannot verify, put on the remote without the hook, so --all
+    # would still fail if it ran.
+    git(repo, "push", "--no-verify", "origin", f"refs/tags/{TAG}")
+    assert remote_tags(bare) == [TAG]
+
+    result = push(repo, TAG, delete=True)
+
+    assert result.returncode == 0, result.stderr
+    assert remote_tags(bare) == []
+    # The tag itself is still refused, so the hook is wired and was skipped.
+    assert push(repo, TAG).returncode != 0
 
