@@ -8,6 +8,7 @@ checks that run against the real releases.
 
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECK = ROOT / "scripts" / "check_release_tag.py"
+HOOK = ROOT / "hooks" / "pre-push"
 TAG = "v9.9.9"
 
 #: Every git call runs with local identity and signing off, so the tests do not
@@ -126,6 +128,29 @@ def run(repo: Path, tag: str = TAG) -> subprocess.CompletedProcess:
 def run_all(repo: Path) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, str(CHECK), "--all", "--repo", str(repo)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+def hook_checkout(tmp_path: Path, *tags: str) -> Path:
+    """A throwaway repository shaped like a checkout: checker, .venv and tags."""
+    repo, content = content_repo(tmp_path)
+    (repo / "scripts").mkdir(parents=True)
+    shutil.copy(CHECK, repo / "scripts" / CHECK.name)
+    (repo / ".venv" / "bin").mkdir(parents=True)
+    (repo / ".venv" / "bin" / "python").symlink_to(sys.executable)
+    for tag in tags:
+        git(repo, "tag", tag, content)
+    return repo
+
+
+def run_hook(repo: Path, remote: str, *lines: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["sh", str(HOOK), remote, "https://example.invalid/repo.git"],
+        cwd=repo,
+        input="".join(f"{line}\n" for line in lines),
         capture_output=True,
         text=True,
         timeout=60,
@@ -372,3 +397,31 @@ def test_all_rejects_a_listed_tag_that_no_longer_exists(tmp_path):
 
     assert result.returncode == 1
     assert "v0.1.0 is listed as shipping no manifest, but no such tag exists" in result.stderr
+
+
+def test_the_pre_push_hook_refuses_a_tag_that_does_not_verify(tmp_path):
+    repo = hook_checkout(tmp_path, TAG)
+    head = git(repo, "rev-parse", "HEAD")
+
+    result = run_hook(repo, "origin", f"refs/tags/{TAG} {head} refs/tags/{TAG} {'0' * 40}")
+
+    assert result.returncode == 1
+    assert f"{TAG} does not contain releases/{TAG}/manifest.json" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("remote", "line"),
+    [
+        ("origin", "refs/heads/main {head} refs/heads/main {zero}"),
+        ("upstream", "refs/tags/v9.9.9 {head} refs/tags/v9.9.9 {zero}"),
+        ("origin", "refs/tags/v9.9.9 {zero} refs/tags/v9.9.9 {head}"),
+    ],
+    ids=["branch to origin", "tag to another remote", "tag deletion"],
+)
+def test_the_pre_push_hook_ignores_a_push_that_publishes_no_tag_to_origin(tmp_path, remote, line):
+    repo = hook_checkout(tmp_path)
+    head = git(repo, "rev-parse", "HEAD")
+
+    result = run_hook(repo, remote, line.format(head=head, zero="0" * 40))
+
+    assert (result.returncode, result.stdout, result.stderr) == (0, "", "")

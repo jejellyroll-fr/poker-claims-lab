@@ -94,6 +94,21 @@ CI runs `python scripts/check_release_tag.py --all` on a full clone, both for
 `main` and for pushes of `v*` tags, so a tag created without its manifest
 fails the build instead of staying invisible until the next commit.
 
+A tag that reaches `origin` is already published, so the same check runs
+before the push leaves the clone. [`hooks/pre-push`](../hooks/pre-push) runs
+`scripts/check_release_tag.py --all` when the push carries a tag to `origin`
+and refuses it when the checker fails. Hooks live in the working tree, so
+enable it once per clone:
+
+```bash
+git config core.hooksPath hooks
+```
+
+A push that carries no tag, a tag going to another remote and a tag deletion
+are left alone. The hook runs `.venv/bin/python` when it exists, else
+`python3`, and stops if that interpreter cannot read `pyproject.toml` (Python
+3.11+). CI remains the backstop for a clone that never enabled it.
+
 ## 3. The archive manifest
 
 `scripts/release_manifest.py` writes JSON (standard library only, no network).

@@ -1,0 +1,48 @@
+#!/bin/sh
+# Refuse to publish a release tag that does not verify.
+#
+# docs/RELEASES.md section 2 requires the tagged commit to ship the manifest
+# that describes it. CI checks that after the push, which is too late to keep a
+# broken tag off the remote, so the same check runs here first.
+#
+# Install it once per clone:
+#
+#     git config core.hooksPath hooks
+#
+# Only a tag going to origin is checked: a push carrying no tag, a tag going to
+# another remote and a tag deletion are left alone, so ordinary work is never
+# blocked.
+
+set -eu
+
+[ "${1:-}" = origin ] || exit 0
+
+# git passes one line per ref: <local ref> <local sha> <remote ref> <remote sha>.
+tags=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+    case "$remote_ref" in
+        refs/tags/*) ;;
+        *) continue ;;
+    esac
+    case "$local_sha" in
+        0000000000000000000000000000000000000000) continue ;;  # deleting a tag
+    esac
+    tags="$tags $remote_ref"
+done
+
+[ -n "$tags" ] || exit 0
+
+cd "$(git rev-parse --show-toplevel)"
+python=.venv/bin/python
+[ -x "$python" ] || python=python3
+
+if ! "$python" -c 'import tomllib' 2>/dev/null; then
+    echo "pre-push: $python cannot read pyproject.toml (Python 3.11+ is required)" >&2
+    exit 1
+fi
+
+if ! "$python" scripts/check_release_tag.py --all; then
+    echo "pre-push: refusing to push$tags: a released tag must pass scripts/check_release_tag.py --all" >&2
+    echo "pre-push: see docs/RELEASES.md section 2" >&2
+    exit 1
+fi
