@@ -8,6 +8,7 @@ checks that run against the real releases.
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -189,12 +190,14 @@ def push(
     branches: tuple[str, ...] = (),
     remote: str = "origin",
     delete: bool = False,
+    env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess:
     refspecs = [f"refs/tags/{tag}" for tag in tags]
     refspecs += [f"refs/heads/{branch}:refs/heads/{branch}" for branch in branches]
     return subprocess.run(
         [*GIT, "push", *(["--delete"] if delete else []), remote, *refspecs],
         cwd=repo,
+        env=env,
         capture_output=True,
         text=True,
         timeout=60,
@@ -563,4 +566,28 @@ def test_a_branch_pushed_with_a_tag_is_ignored_by_the_hook(tmp_path):
     assert "refs/heads/feature" not in refusal
     assert remote_tags(bare) == []
     assert remote_branches(bare) == []
+
+
+def test_the_hook_refuses_when_the_interpreter_cannot_read_tomllib(tmp_path):
+    repo, bare = publishable_checkout(tmp_path)
+    # A tag that verifies, so only the interpreter pre-check can refuse it.
+    add_manifest(repo, git(repo, "rev-parse", "HEAD"))
+    # The hook prefers .venv/bin/python; drop it so PATH decides instead.
+    (repo / ".venv" / "bin" / "python").unlink()
+    stub = write(
+        tmp_path,
+        "bin/python3",
+        "#!/bin/sh\n# Like Python 3.10 and older: no tomllib.\nexit 1\n",
+    )
+    stub.chmod(0o755)
+    env = {**os.environ, "PATH": f"{stub.parent}{os.pathsep}{os.environ['PATH']}"}
+
+    result = push(repo, TAG, env=env)
+
+    assert result.returncode == 1
+    assert (
+        "pre-push: python3 cannot read pyproject.toml (Python 3.11+ is required)"
+        in result.stderr
+    )
+    assert remote_tags(bare) == []
 
