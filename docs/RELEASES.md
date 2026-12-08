@@ -149,14 +149,19 @@ exact content the digests describe, with the tagged commit adding only
 `manifest.json`. A tag never has to be moved after publication, and no forced
 push is involved in making a release.
 
-Publication is recorded, not assumed. Once the tag exists, add it to
-`releases/registry.json` on `main` — the commit it points at and the SHA-256 of
-its `manifest.json` (`null` for a tag that ships none) — and push the tag and
-that entry together: `--all` refuses a tag nobody recorded, and the hook runs
-the same check before the push leaves the clone, so a tag pushed on its own is
-never published. A clone that has neither `refs/heads/main` nor
-`refs/remotes/origin/main` cannot be checked, since the registry is read from
-main rather than from the tagged tree.
+Publication is recorded, not assumed. Once the tag exists, run
+
+```bash
+python scripts/check_release_tag.py --record <tag>
+```
+
+It writes the entry in `releases/registry.json` on `main` from the tag itself,
+with the commit it points at and the SHA-256 of its `manifest.json` (`null` for
+a tag that ships none). Push the tag and that entry together: `--all` refuses a
+tag nobody recorded, and the hook runs the same check before the push leaves
+the clone, so a tag pushed on its own is never published. A clone that has
+neither `refs/heads/main` nor `refs/remotes/origin/main` cannot be checked,
+since the registry is read from main rather than from the tagged tree.
 
 ## 4. What a release does not contain
 
