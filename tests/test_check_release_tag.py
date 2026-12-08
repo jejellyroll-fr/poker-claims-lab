@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECK = ROOT / "scripts" / "check_release_tag.py"
 HOOK = ROOT / "hooks" / "pre-push"
 PUSHED = ROOT / "scripts" / "check_pushed_tag.sh"
-WORKFLOW = ROOT / ".github" / "workflows" / "release-registry.yml"
+CI = ROOT / ".github" / "workflows" / "ci.yml"
 TAG = "v9.9.9"
 REGISTRY = "releases/registry.json"
 
@@ -813,13 +813,19 @@ def test_the_pushed_tag_check_refuses_a_main_without_a_registry(tmp_path):
     ) in result.stderr
 
 
-def test_the_release_registry_workflow_runs_the_script_on_every_release_tag():
-    workflow = WORKFLOW.read_text(encoding="utf-8")
+def test_ci_re_records_a_pushed_tag_on_one_python_version():
+    workflow = CI.read_text(encoding="utf-8")
 
     assert PUSHED.is_file()
     assert 'tags: ["v*"]' in workflow
-    assert "scripts/check_pushed_tag.sh" in workflow
-    assert "git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main" in workflow
+    assert 'run: sh scripts/check_pushed_tag.sh "$GITHUB_REF_NAME"' in workflow
+    # One version runs it: the --all step above covers the tag on all three.
+    assert (
+        "if: startsWith(github.ref, 'refs/tags/') && matrix.python-version == '3.13'"
+        in workflow
+    )
+    # No second workflow: a tag push must not pay for another checkout.
+    assert not (ROOT / ".github" / "workflows" / "release-registry.yml").exists()
 
 
 def test_the_pre_push_hook_refuses_a_tag_that_does_not_verify(tmp_path):

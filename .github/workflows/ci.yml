@@ -35,6 +35,12 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Every tag ships its manifest
         run: python scripts/check_release_tag.py --all
+      - name: The pushed tag is recorded on main
+        # The case the hook cannot cover: it only sees the clone that pushes, so
+        # a tag can reach origin while its entry never reaches main. One version
+        # is enough; the step above checks the recorded tag on all three.
+        if: startsWith(github.ref, 'refs/tags/') && matrix.python-version == '3.13'
+        run: sh scripts/check_pushed_tag.sh "$GITHUB_REF_NAME"
       - name: Validate claim sheets
         run: python -m poker_claims_lab check
       - name: Tests (claims, models, examples, oracles)
