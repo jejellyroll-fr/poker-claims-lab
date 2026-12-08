@@ -10,6 +10,11 @@
       "commit": "f26fd9ca13e6754fd1faf5d0850d43b75adc18fa",
       "manifest_sha256": "dce323fad8d0ff4c418e6d6af51f1310a6c75cfb15bdb46dc8f30f976e62054b",
       "tag": "v0.1.1"
+    },
+    {
+      "commit": "99b2411da6b8fd1c826d5f83283feca4a6aa0e6d",
+      "manifest_sha256": "0298192024a8b868932409841c0f45e6423adaed3559891776b599ef6cb5832e",
+      "tag": "v0.1.2"
     }
   ]
 }
