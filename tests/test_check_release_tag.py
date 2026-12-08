@@ -77,6 +77,25 @@ def git(repo: Path, *args: str) -> str:
     ).stdout.strip()
 
 
+def main_commit() -> str:
+    """The commit main points at in this checkout, as a branch or as CI fetches it.
+
+    CI checks out a tag with a detached HEAD, so the checkout has no
+    ``refs/heads/main`` there; the workflow fetches main as
+    ``refs/remotes/origin/main`` instead.
+    """
+    for ref in ("refs/heads/main", "refs/remotes/origin/main"):
+        found = subprocess.run(
+            [*GIT, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if found.returncode == 0:
+            return found.stdout.strip()
+    raise AssertionError("this checkout has no main: fetch it before running these tests")
+
+
 def write(repo: Path, path: str, text: str) -> Path:
     target = repo / path
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -526,6 +545,9 @@ def test_the_committed_registry_is_exactly_what_record_writes(tmp_path):
     # No checkout: --record reads the tags through git and writes one file, and
     # the project's working tree is left alone.
     git(ROOT, "clone", "--quiet", "--no-checkout", "--shared", str(ROOT), str(repo))
+    # A clone copies branches only, and a checkout detached at a tag has none:
+    # give the clone the remote-tracking ref the workflow's fetch creates.
+    git(repo, "update-ref", "refs/remotes/origin/main", main_commit())
     tags = git(ROOT, "tag", "--list").split()
     assert tags, "no tag to compare, so this test would pass on an empty registry"
     for tag in tags:
@@ -537,7 +559,16 @@ def test_the_committed_registry_is_exactly_what_record_writes(tmp_path):
         )
         assert result.returncode == 0, result.stderr
 
-    committed = (ROOT / REGISTRY).read_text(encoding="utf-8")
+    # The registry is committed on main after the tag is cut, so a checkout
+    # detached at a tag carries the tagged tree's copy, which lacks its own
+    # entry: compare with main's committed file, the one the tag check reads.
+    committed = subprocess.run(
+        [*GIT, "show", f"{main_commit()}:{REGISTRY}"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
     written = (repo / REGISTRY).read_text(encoding="utf-8")
     assert written == committed
 
@@ -973,6 +1004,12 @@ def test_the_ci_step_accepts_a_tag_that_predates_the_script(tmp_path):
     block = step_run(CI.read_text(encoding="utf-8"), "The pushed tag is recorded on main")
     repo = tmp_path / "ci"
     git(ROOT, "clone", "--quiet", "--no-hardlinks", str(ROOT), str(repo))
+    # A clone copies branches only, and the checkout below drops main: the
+    # workflow fetches it as a remote-tracking ref, so the clone stands in for
+    # that step as well.
+    git(repo, "update-ref", "refs/remotes/origin/main", main_commit())
+    tags = git(repo, "tag", "--list").split()
+    assert "v0.1.0" in tags, "the known-without-manifest case is what this test starts from"
     # v0.1.1 predates the script and the --record mode, so the tagged tree is
     # exactly the case that made the step fail while the registry was right.
     in_tree = git(
@@ -1000,7 +1037,10 @@ def test_the_ci_step_accepts_a_tag_that_predates_the_script(tmp_path):
 
     assert result.returncode == 0, result.stderr
     assert "recorded v0.1.1 at" in result.stdout
-    assert "checked 2 tags: 1 verified, 1 known without a manifest" in result.stdout
+    assert (
+        f"checked {len(tags)} tags: {len(tags) - 1} verified, 1 known without a manifest"
+        in result.stdout
+    )
     # Neither tree is left dirty: the tag checkout is only read, and main's
     # copy of the registry survives the re-recording byte for byte.
     assert git(repo, "status", "--porcelain") == ""
