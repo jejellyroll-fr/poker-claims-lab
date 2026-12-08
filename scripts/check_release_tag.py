@@ -15,6 +15,9 @@ manifest describes that commit's parent. This command checks exactly that:
 * the manifest names the tag and a full commit SHA;
 * that SHA is the tagged commit's parent;
 * the diff between the two commits is only the manifest;
+* the manifest is complete for the tagged tree: every claim sheet and French
+  translation present there is described, and so is every evidence file a
+  sheet cites and the tree ships;
 * every digest the manifest records (claim sheets, French translations,
   evidence, generated results, experiment manifest) matches the blob in the
   tagged tree, read with ``git show`` rather than from the working tree;
@@ -102,6 +105,62 @@ def structure_problems(manifest: object) -> list[str]:
     return problems
 
 
+def front_matter_evidence(blob: str | bytes | None) -> list[str]:
+    """Evidence paths declared in a claim sheet's TOML front matter."""
+    if blob is None:
+        return []
+    text = blob.decode("utf-8", "replace") if isinstance(blob, bytes) else str(blob)
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "<!--":
+        return []
+    try:
+        start = lines.index("+++")
+        end = lines.index("+++", start + 1)
+        meta = tomllib.loads("\n".join(lines[start + 1 : end]))
+    except (ValueError, tomllib.TOMLDecodeError):
+        return []
+    values = meta.get("evidence")
+    return [value for value in values if isinstance(value, str)] if isinstance(values, list) else []
+
+
+def completeness_problems(root: Path, tagged: str, manifest: dict) -> list[str]:
+    """Files the tagged tree ships that the manifest fails to describe.
+
+    Sheet and translation names are derived the way ``release_manifest.py``
+    derives them (``claims/<id>.md`` and ``claims/fr/<id>.md``), so the check
+    does not depend on the generator being run.
+    """
+    listing = git(root, "ls-tree", "-r", "--name-only", tagged)
+    if listing is None:
+        return [f"cannot list the tree of {tagged}"]
+    tree = {path for path in str(listing).splitlines() if path}
+    sheets = manifest["claims"]["sheets"]
+    described = {sheet["path"] for sheet in sheets}
+    problems: list[str] = []
+    for path in sorted(tree):
+        if path.count("/") == 1 and path.startswith("claims/") and path.endswith(".md"):
+            if path not in described:
+                problems.append(
+                    f"{path} is a claim sheet in the tagged tree, but the manifest does not describe it"
+                )
+    for sheet in sheets:
+        path = sheet["path"]
+        translation = f"claims/fr/{Path(path).stem}.md"
+        listed_translations = {item.get("path") for item in sheet.get("translations") or []}
+        if translation in tree and translation not in listed_translations:
+            problems.append(
+                f"{translation} is a translation in the tagged tree, but the manifest does not describe it"
+            )
+        listed_evidence = {item.get("path") for item in sheet.get("evidence") or []}
+        cited = front_matter_evidence(git(root, "show", f"{tagged}:{path}"))
+        for evidence in cited:
+            if evidence in tree and evidence not in listed_evidence:
+                problems.append(
+                    f"{path} cites {evidence} as evidence, but the manifest does not describe it"
+                )
+    return problems
+
+
 def verify(root: Path, tag: str) -> tuple[list[str], int]:
     """Return the problems found for ``tag`` and the number of files checked."""
     problems: list[str] = []
@@ -152,6 +211,8 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
             changed = str(git(root, "diff", "--name-only", described, tagged) or "").splitlines()
             if changed != [manifest_path]:
                 problems.append(f"the tagged commit adds {changed or 'nothing'}, not only {manifest_path}")
+
+    problems.extend(completeness_problems(root, tagged, manifest))
 
     files = manifest_files(manifest)
     for path, digest in files:

@@ -205,6 +205,61 @@ def test_a_moved_tag_is_reported(tmp_path):
     assert "parents" in result.stderr
 
 
+def test_a_sheet_missing_from_the_manifest_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    write(repo, "claims/B-001.md", "# B-001\n")
+    content = commit(repo, "a second sheet")
+    add_manifest(repo, content)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert "claims/B-001.md is a claim sheet in the tagged tree" in result.stderr
+
+
+def test_a_translation_missing_from_the_manifest_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    write(repo, "claims/fr/A-001.md", "# A-001 (fr)\n")
+    content = commit(repo, "a translation")
+    add_manifest(repo, content)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert "claims/fr/A-001.md is a translation in the tagged tree" in result.stderr
+
+
+def test_evidence_cited_by_a_sheet_must_be_described(tmp_path):
+    repo, content = content_repo(tmp_path)
+    write(
+        repo,
+        "claims/A-001.md",
+        '<!--\n+++\nid = "A-001"\nevidence = ["examples/proof.py"]\n+++\n-->\n',
+    )
+    write(repo, "examples/proof.py", "print('proof')\n")
+    content = commit(repo, "content with cited evidence")
+    add_manifest(repo, content)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert "claims/A-001.md cites examples/proof.py as evidence" in result.stderr
+
+
+def test_evidence_listed_but_absent_from_the_tree_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    manifest = manifest_for(repo, content)
+    manifest["claims"]["sheets"][0]["evidence"] = [
+        {"path": "examples/missing.py", "sha256": "0" * 64}
+    ]
+    add_manifest(repo, content, manifest=manifest)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert "examples/missing.py is not in the tagged tree" in result.stderr
+
+
 def test_a_shallow_clone_cannot_be_checked(tmp_path):
     repo, content = content_repo(tmp_path)
     add_manifest(repo, content)
