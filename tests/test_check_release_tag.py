@@ -818,7 +818,14 @@ def test_ci_re_records_a_pushed_tag_on_one_python_version():
 
     assert PUSHED.is_file()
     assert 'tags: ["v*"]' in workflow
-    assert 'run: sh scripts/check_pushed_tag.sh "$GITHUB_REF_NAME"' in workflow
+    # Main's tree, not the tagged tree: a tag cut before the script existed has
+    # no copy of it and no checker that knows --record.
+    assert (
+        'git worktree add --quiet --detach "$RUNNER_TEMP/main" refs/remotes/origin/main'
+        in workflow
+    )
+    assert 'cd "$RUNNER_TEMP/main"' in workflow
+    assert 'sh scripts/check_pushed_tag.sh "$GITHUB_REF_NAME"' in workflow
     # One version runs it: the --all step above covers the tag on all three.
     assert (
         "if: startsWith(github.ref, 'refs/tags/') && matrix.python-version == '3.13'"

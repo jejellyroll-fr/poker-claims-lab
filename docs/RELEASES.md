@@ -173,9 +173,12 @@ copy of `releases/registry.json` in place, records the pushed tag with
 recorded another commit or another digest, or who pushed the tag without the
 entry reaching main, gets a red run instead of a silent gap. The same script
 then runs `--all`, which reads the registry from main rather than from the
-tagged tree. The step runs on one Python version only, since `--all` above
-covers the tag on all three. The hook cannot catch that case: it sees only the
-clone that pushes, and a tag can travel alone.
+tagged tree. The step runs in a worktree of `main`, so it uses the script and
+the checker that `main` ships rather than the ones in the tagged tree: a tag
+cut before they existed has neither, and `v0.1.0` and `v0.1.1` predate both.
+It runs on one Python version only, since `--all` above covers the tag on all
+three. The hook cannot catch that case: it sees only the clone that pushes, and
+a tag can travel alone.
 
 ## 4. What a release does not contain
 
