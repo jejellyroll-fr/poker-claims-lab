@@ -42,6 +42,7 @@ cumulative; a release never waives one because it is small.
 | The full test suite passes on the supported Python versions | CI |
 | Every published number comes from a listed evidence path | `tests/test_sheet_maths.py`, issue #24 checks |
 | The tagged commit ships the manifest that describes its content | `tests/test_release.py` (tag name, parent commit, diff and digests), `scripts/release_manifest.py --ref <tag>` |
+| The tag is recorded at the commit it names, with the digest of its manifest | `scripts/check_release_tag.py --all` (`releases/registry.json` on `main`) |
 | Release notes ship and carry the six sections of section 5 | `scripts/check_release_tag.py` (file and headings); section 5 for what each section says |
 | No identifying material and no personal data are included | [editorial policy](EDITORIAL_POLICY.md) |
 
@@ -147,6 +148,15 @@ is pushed. `release.commit` is therefore the release commit's parent: the
 exact content the digests describe, with the tagged commit adding only
 `manifest.json`. A tag never has to be moved after publication, and no forced
 push is involved in making a release.
+
+Publication is recorded, not assumed. Once the tag exists, add it to
+`releases/registry.json` on `main` — the commit it points at and the SHA-256 of
+its `manifest.json` (`null` for a tag that ships none) — and push the tag and
+that entry together: `--all` refuses a tag nobody recorded, and the hook runs
+the same check before the push leaves the clone, so a tag pushed on its own is
+never published. A clone that has neither `refs/heads/main` nor
+`refs/remotes/origin/main` cannot be checked, since the registry is read from
+main rather than from the tagged tree.
 
 ## 4. What a release does not contain
 
