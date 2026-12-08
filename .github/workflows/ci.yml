@@ -18,6 +18,9 @@ jobs:
           # One test compares the release manifest with HEAD~1; a depth-1
           # checkout has no parent and the test would skip instead of run.
           fetch-depth: 2
+          # tests/test_release.py checks the manifest shipped by each tag
+          # against that tag's tree, so the tags must be present too.
+          fetch-tags: true
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}

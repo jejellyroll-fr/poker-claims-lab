@@ -22,8 +22,8 @@ repository-code: "https://github.com/jejellyroll-fr/poker-claims-lab"
 url: "https://github.com/jejellyroll-fr/poker-claims-lab"
 license: Apache-2.0
 license-url: "https://www.apache.org/licenses/LICENSE-2.0"
-version: "0.1.0"
-date-released: "2026-12-06"
+version: "0.1.1"
+date-released: "2026-12-08"
 keywords:
   - poker
   - game theory

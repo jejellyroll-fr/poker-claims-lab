@@ -1,5 +1,11 @@
 # v0.1.0 — first research release
 
+> **Superseded by [v0.1.1](../v0.1.1/RELEASE_NOTES.md).** The `v0.1.0` tag does
+> not contain `manifest.json`: the manifest was committed one commit later, so a
+> checkout of the tag cannot verify itself against it. v0.1.1 ships the
+> manifest inside the tagged tree and has the same claim, evidence and
+> benchmark content; these notes stay as published.
+
 This is the first tagged release of poker-claims-lab. It freezes the sixteen
 claim sheets, their evidence scripts and the exact benchmarks described in
 [docs/RELEASES.md](../../docs/RELEASES.md). The archive manifest
