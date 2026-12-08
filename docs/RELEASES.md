@@ -61,7 +61,9 @@ python scripts/check_release_tag.py v0.1.1    # exit 0 when the tag verifies
 
 The command reads `releases/<tag>/manifest.json` from the tag's tree with
 `git show`, not from the working tree, so a release can be checked from a
-later checkout. It reports the tag name, that `release.commit` is the tagged
+later checkout. The tag and the commit it parents must be present: a shallow
+clone can hold the tag without its parent, so fetch full history (CI uses
+`fetch-depth: 0`). It reports the tag name, that `release.commit` is the tagged
 commit's parent, that the diff between them is only the manifest, and every
 recorded digest; on failure it prints one `error:` line per problem and exits
 non-zero. `tests/test_release.py` runs this script for every tag that ships a

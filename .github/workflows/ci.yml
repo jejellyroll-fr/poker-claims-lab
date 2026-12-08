@@ -15,11 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # One test compares the release manifest with HEAD~1; a depth-1
-          # checkout has no parent and the test would skip instead of run.
-          fetch-depth: 2
-          # tests/test_release.py checks the manifest shipped by each tag
-          # against that tag's tree, so the tags must be present too.
+          # tests/test_release.py compares the manifest with HEAD~1 and checks
+          # each release tag against the commit it describes, so both the
+          # parents and the tags must be in the clone: a depth-2 checkout has
+          # the tag but not the release commit it parents.
+          fetch-depth: 0
           fetch-tags: true
       - uses: actions/setup-python@v5
         with:

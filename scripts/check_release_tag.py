@@ -86,7 +86,10 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
     if not SHA1.fullmatch(described):
         problems.append(f"{described!r} is not a full commit SHA")
     elif git(root, "rev-parse", "--verify", f"{described}^{{commit}}") is None:
-        problems.append(f"described commit {described} is not in this repository")
+        problems.append(
+            f"described commit {described} is not in this repository "
+            "(a shallow clone may have the tag without its parent: fetch full history)"
+        )
     else:
         parent = git(root, "rev-parse", f"{tagged}^")
         expected = described if parent is None else str(parent).strip()
