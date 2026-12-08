@@ -79,6 +79,10 @@ lose its manifest. The one historical exception is listed explicitly in
 superseded by `v0.1.1`); the same list catches a stale entry, either because
 the tag gained a manifest or because the tag no longer exists.
 
+CI runs `python scripts/check_release_tag.py --all` on a full clone, both for
+`main` and for pushes of `v*` tags, so a tag created without its manifest
+fails the build instead of staying invisible until the next commit.
+
 ## 3. The archive manifest
 
 `scripts/release_manifest.py` writes JSON (standard library only, no network).
