@@ -19,6 +19,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 CHECK = ROOT / "scripts" / "check_release_tag.py"
 HOOK = ROOT / "hooks" / "pre-push"
+PUSHED = ROOT / "scripts" / "check_pushed_tag.sh"
+WORKFLOW = ROOT / ".github" / "workflows" / "release-registry.yml"
 TAG = "v9.9.9"
 REGISTRY = "releases/registry.json"
 
@@ -283,6 +285,39 @@ def record_tags(repo: Path) -> str:
 
 def remote_tags(bare: Path) -> list[str]:
     return git(bare, "tag", "--list").split()
+
+
+def run_pushed_check(repo: Path, tag: str = TAG) -> subprocess.CompletedProcess:
+    # The checkout has no .venv, so name the interpreter the tests run on.
+    return subprocess.run(
+        ["sh", str(PUSHED), tag],
+        cwd=repo,
+        env={**os.environ, "PYTHON": sys.executable},
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+def push_ready(tmp_path: Path) -> Path:
+    """A clone with the pushed-tag script in place and ``TAG`` tagged."""
+    repo, content = content_repo(tmp_path)
+    git(repo, "tag", "v0.1.0", content)
+    add_manifest(repo, content)
+    # Uncommitted support files, so the tagged commit holds only the manifest.
+    (repo / ".git" / "info" / "exclude").write_text(".venv/\nscripts/\n")
+    (repo / "scripts").mkdir()
+    shutil.copy(CHECK, repo / "scripts" / CHECK.name)
+    shutil.copy(PUSHED, repo / "scripts" / PUSHED.name)
+    return repo
+
+
+def publish(repo: Path, *tags: str) -> None:
+    """Record ``tags`` on main with --record, then fetch main like CI does."""
+    for tag in tags:
+        assert run_record(repo, tag).returncode == 0
+    commit(repo, "record the published tags")
+    git(repo, "update-ref", "refs/remotes/origin/main", git(repo, "rev-parse", "HEAD"))
 
 
 def test_a_wrong_parent_commit_is_reported(tmp_path):
@@ -701,6 +736,90 @@ def test_all_rejects_a_listed_tag_that_no_longer_exists(tmp_path):
 
     assert result.returncode == 1
     assert "v0.1.0 is listed as shipping no manifest, but no such tag exists" in result.stderr
+
+
+def test_a_tag_pushed_with_its_entry_passes(tmp_path):
+    repo = push_ready(tmp_path)
+    publish(repo, "v0.1.0", TAG)
+
+    result = run_pushed_check(repo)
+
+    assert result.returncode == 0, result.stderr
+    assert f"recorded {TAG} at" in result.stdout
+    assert "checked 2 tags" in result.stdout
+
+
+def test_the_pushed_tag_check_reports_an_entry_missing_from_main(tmp_path):
+    repo = push_ready(tmp_path)
+    publish(repo, "v0.1.0")
+
+    result = run_pushed_check(repo)
+
+    assert result.returncode == 1
+    assert f"origin/main does not hold the entry --record writes for {TAG}" in result.stderr
+    assert "checked 2 tags" not in result.stdout
+
+
+def test_the_pushed_tag_check_reports_a_digest_main_no_longer_holds(tmp_path):
+    repo = push_ready(tmp_path)
+    publish(repo, "v0.1.0", TAG)
+    # Main keeps the digest of a tag that moved: only the value differs, so the
+    # comparison fails on the entry and not on the formatting of the file.
+    recorded = (repo / REGISTRY).read_text(encoding="utf-8")
+    stale = recorded.replace(registry_entry(repo, TAG)["manifest_sha256"], "0" * 64)
+    assert stale != recorded
+    write(repo, REGISTRY, stale)
+    commit(repo, "a digest main still holds")
+    git(repo, "update-ref", "refs/remotes/origin/main", git(repo, "rev-parse", "HEAD"))
+
+    result = run_pushed_check(repo)
+
+    assert result.returncode == 1
+    assert f"origin/main does not hold the entry --record writes for {TAG}" in result.stderr
+
+
+def test_the_pushed_tag_check_refuses_a_tag_that_does_not_verify(tmp_path):
+    repo = push_ready(tmp_path)
+    publish(repo, "v0.1.0")
+    git(repo, "tag", "v8.8.8", git(repo, "rev-parse", "HEAD"))
+
+    result = run_pushed_check(repo, "v8.8.8")
+
+    assert result.returncode == 1
+    assert "v8.8.8 does not contain releases/v8.8.8/manifest.json" in result.stderr
+
+
+def test_the_pushed_tag_check_refuses_a_clone_without_main(tmp_path):
+    repo = push_ready(tmp_path)
+    publish(repo, "v0.1.0", TAG)
+    git(repo, "update-ref", "-d", "refs/remotes/origin/main")
+
+    result = run_pushed_check(repo)
+
+    assert result.returncode == 1
+    assert "error: no refs/remotes/origin/main: fetch main before checking a pushed tag" in result.stderr
+
+
+def test_the_pushed_tag_check_refuses_a_main_without_a_registry(tmp_path):
+    repo = push_ready(tmp_path)
+    git(repo, "update-ref", "refs/remotes/origin/main", git(repo, "rev-parse", "HEAD"))
+
+    result = run_pushed_check(repo)
+
+    assert result.returncode == 1
+    assert (
+        "error: refs/remotes/origin/main ships no releases/registry.json: "
+        "no tag is recorded there"
+    ) in result.stderr
+
+
+def test_the_release_registry_workflow_runs_the_script_on_every_release_tag():
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    assert PUSHED.is_file()
+    assert 'tags: ["v*"]' in workflow
+    assert "scripts/check_pushed_tag.sh" in workflow
+    assert "git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main" in workflow
 
 
 def test_the_pre_push_hook_refuses_a_tag_that_does_not_verify(tmp_path):

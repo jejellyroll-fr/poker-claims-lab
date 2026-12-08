@@ -1,0 +1,33 @@
+name: Release registry
+
+# A tag push is checked here as well as in hooks/pre-push: the hook runs in the
+# maintainer's clone, so a clone that never enabled it, or a tag whose entry
+# never reached main, is only visible after the push. The job writes nothing -
+# it re-records the pushed tag on top of main's copy of the registry and fails
+# when the file changes, which is what "the entry is on main" means.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  recorded:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The checker reads the tag's tree and needs the tag's parent, so the
+          # clone cannot be shallow.
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Fetch main
+        # The registry is read from main, and a run triggered by a tag push
+        # fetches only that tag.
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The pushed tag is recorded on main
+        run: sh scripts/check_pushed_tag.sh "$GITHUB_REF_NAME"

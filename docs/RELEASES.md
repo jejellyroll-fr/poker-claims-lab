@@ -165,6 +165,17 @@ its own is never published. A clone that has neither `refs/heads/main` nor
 `refs/remotes/origin/main` cannot be checked, since the registry is read from
 main rather than from the tagged tree.
 
+A pushed tag is checked once more, from the other side. The
+`Release registry` workflow runs on every `v*` tag push and calls
+[`scripts/check_pushed_tag.sh`](../scripts/check_pushed_tag.sh): it puts main's
+copy of `releases/registry.json` in place, records the pushed tag with
+`--record`, and fails unless the file comes out unchanged. A maintainer who
+recorded another commit or another digest, or who pushed the tag without the
+entry reaching main, gets a red run instead of a silent gap. The same script
+then runs `--all`, which reads the registry from main rather than from the
+tagged tree. The hook cannot catch that case: it sees only the clone that
+pushes, and a tag can travel alone.
+
 ## 4. What a release does not contain
 
 * **No raw hand histories.** Private or restricted exports, and anything
