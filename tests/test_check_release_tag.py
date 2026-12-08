@@ -518,6 +518,39 @@ def test_a_shallow_clone_cannot_be_checked(tmp_path):
     assert "shallow clone" in result.stderr
 
 
+def test_the_committed_registry_is_exactly_what_record_writes(tmp_path):
+    """The CI step compares bytes, so the committed file has to be canonical."""
+    repo = tmp_path / "repo"
+    # No checkout: --record reads the tags through git and writes one file, and
+    # the project's working tree is left alone.
+    git(ROOT, "clone", "--quiet", "--no-checkout", "--shared", str(ROOT), str(repo))
+    tags = git(ROOT, "tag", "--list").split()
+    assert tags, "no tag to compare, so this test would pass on an empty registry"
+    for tag in tags:
+        result = subprocess.run(
+            [sys.executable, str(CHECK), "--record", tag, "--repo", str(repo)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert result.returncode == 0, result.stderr
+
+    committed = (ROOT / REGISTRY).read_text(encoding="utf-8")
+    written = (repo / REGISTRY).read_text(encoding="utf-8")
+    assert written == committed
+
+    # Spelled out as well as compared, so a reader sees the shape the byte
+    # comparison depends on: sorted keys, two-space indent, one final newline.
+    registry = json.loads(committed)
+    assert list(registry) == ["registry_version", "releases"]
+    assert committed == json.dumps(registry, indent=2, sort_keys=True) + "\n"
+    entries = registry["releases"]
+    assert all(list(entry) == ["commit", "manifest_sha256", "tag"] for entry in entries)
+    names = [entry["tag"] for entry in entries]
+    assert names == sorted(names)
+    assert names == tags
+
+
 def test_record_writes_the_entries_a_registry_needs(tmp_path):
     repo, content = content_repo(tmp_path)
     git(repo, "tag", "v0.1.0", content)
