@@ -12,7 +12,6 @@ they exercise the real CLI, and compare it with the claim sheets parsed
 independently here.
 """
 
-import hashlib
 import json
 import re
 import subprocess
@@ -315,14 +314,12 @@ def test_script_is_offline():
 
 # --- tagged releases --------------------------------------------------------
 
+CHECK = ROOT / "scripts" / "check_release_tag.py"
+
+
 def git_stdout(*args: str) -> str | None:
     """Standard output of a git command, or ``None`` when it fails."""
     result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
-    return result.stdout if result.returncode == 0 else None
-
-
-def git_blob(*args: str) -> bytes | None:
-    result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
     return result.stdout if result.returncode == 0 else None
 
 
@@ -338,54 +335,13 @@ def released_tags() -> list[str]:
 RELEASED_TAGS = released_tags()
 
 
-def manifest_files(manifest: dict) -> list[tuple[str, str]]:
-    """Every (path, sha256) the manifest claims for the released content."""
-    files: list[tuple[str, str]] = []
-    for sheet in manifest["claims"]["sheets"]:
-        files.append((sheet["path"], sheet["sha256"]))
-        for translation in sheet["translations"]:
-            files.append((translation["path"], translation["sha256"]))
-        for evidence in sheet["evidence"]:
-            if evidence["sha256"]:
-                files.append((evidence["path"], evidence["sha256"]))
-    for result in manifest.get("generated_results") or []:
-        files.append((result["path"], result["sha256"]))
-    if manifest.get("experiments"):
-        files.append((manifest["experiments"]["path"], manifest["experiments"]["sha256"]))
-    return files
-
-
 def check_manifest_against_tag(tag: str) -> None:
-    """Assert that the manifest shipped by ``tag`` describes that tag's tree.
-
-    A manifest cannot contain the SHA of the commit that adds it, so the tag
-    points at the commit shipping the manifest and the manifest describes its
-    parent. The only file the tagged commit may add is the manifest itself.
-    """
-    tagged = (git_stdout("rev-parse", f"{tag}^{{commit}}") or "").strip()
-    assert re.fullmatch(r"[0-9a-f]{40}", tagged), tag
-    raw = git_stdout("show", f"{tag}:releases/{tag}/manifest.json")
-    assert raw is not None, f"{tag} does not ship releases/{tag}/manifest.json"
-    manifest = json.loads(raw)
-    assert manifest["release"]["tag"] == tag
-
-    described = manifest["release"]["commit"]
-    assert re.fullmatch(r"[0-9a-f]{40}", described)
-    assert (git_stdout("rev-parse", f"{described}^{{commit}}") or "").strip() == described
-    assert described == (git_stdout("rev-parse", f"{tagged}^") or "").strip(), (
-        f"{tag}: the manifest must describe the tagged commit's parent"
+    """Run the checker; the verification itself lives in scripts/check_release_tag.py."""
+    result = subprocess.run(
+        [sys.executable, str(CHECK), tag], cwd=ROOT, capture_output=True, text=True, timeout=60
     )
-    changed = (git_stdout("diff", "--name-only", described, tagged) or "").splitlines()
-    assert changed == [f"releases/{tag}/manifest.json"], changed
-
-    for path, digest in manifest_files(manifest):
-        blob = git_blob("show", f"{tag}:{path}")
-        assert blob is not None, f"{tag}: {path} is not in the tagged tree"
-        assert hashlib.sha256(blob).hexdigest() == digest, (tag, path)
-
-    tagged_pyproject = tomllib.loads(git_stdout("show", f"{tag}:pyproject.toml"))
-    assert manifest["release"]["version"] == tagged_pyproject["project"]["version"]
-    assert manifest["software"]["name"] == tagged_pyproject["project"]["name"]
+    assert result.returncode == 0, result.stderr
+    assert tag in result.stdout
 
 
 @pytest.mark.parametrize("tag", RELEASED_TAGS)

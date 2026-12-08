@@ -1,0 +1,146 @@
+"""Check that a release tag ships a manifest describing its tagged tree.
+
+    python scripts/check_release_tag.py v0.1.1
+    python scripts/check_release_tag.py v0.1.1 --repo /path/to/checkout
+
+A manifest cannot contain the SHA of the commit that adds it, so a release tag
+points at the commit that ships ``releases/<tag>/manifest.json`` and the
+manifest describes that commit's parent. This command checks exactly that:
+
+* the tag resolves, and its tree contains ``releases/<tag>/manifest.json``;
+* the manifest names the tag and a full commit SHA;
+* that SHA is the tagged commit's parent;
+* the diff between the two commits is only the manifest;
+* every digest the manifest records (claim sheets, French translations,
+  evidence, generated results, experiment manifest) matches the blob in the
+  tagged tree, read with ``git show`` rather than from the working tree;
+* the version and package name match ``pyproject.toml`` at the tag.
+
+Standard library and the ``git`` command only: no network, no import from
+``poker_claims_lab``, so an old tag can be checked from a newer checkout.
+
+Exit status: 0 when every check passes, 1 when one fails, 2 on bad usage.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+SHA1 = re.compile(r"[0-9a-f]{40}")
+
+
+def git(root: Path, *args: str, text: bool = True) -> str | bytes | None:
+    """Standard output of ``git``, or ``None`` when the command fails."""
+    result = subprocess.run(["git", *args], cwd=root, capture_output=True, text=text)
+    return result.stdout if result.returncode == 0 else None
+
+
+def manifest_files(manifest: dict) -> list[tuple[str, str]]:
+    """Every ``(path, sha256)`` the manifest claims for the released content."""
+    files: list[tuple[str, str]] = []
+    for sheet in manifest["claims"]["sheets"]:
+        files.append((sheet["path"], sheet["sha256"]))
+        for translation in sheet.get("translations", []):
+            files.append((translation["path"], translation["sha256"]))
+        for evidence in sheet.get("evidence", []):
+            if evidence.get("sha256"):
+                files.append((evidence["path"], evidence["sha256"]))
+    for result in manifest.get("generated_results") or []:
+        files.append((result["path"], result["sha256"]))
+    experiment = manifest.get("experiments")
+    if experiment:
+        files.append((experiment["path"], experiment["sha256"]))
+    return files
+
+
+def verify(root: Path, tag: str) -> tuple[list[str], int]:
+    """Return the problems found for ``tag`` and the number of files checked."""
+    problems: list[str] = []
+
+    tagged = git(root, "rev-parse", f"{tag}^{{commit}}")
+    if not tagged:
+        return [f"cannot resolve tag {tag!r} in {root}"], 0
+    tagged = str(tagged).strip()
+
+    manifest_path = f"releases/{tag}/manifest.json"
+    raw = git(root, "show", f"{tag}:{manifest_path}")
+    if raw is None:
+        return [f"{tag} does not contain {manifest_path}"], 0
+    try:
+        manifest = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        return [f"{manifest_path} is not JSON: {exc}"], 0
+
+    release = manifest.get("release", {})
+    if release.get("tag") != tag:
+        problems.append(f"the manifest names tag {release.get('tag')!r}, not {tag!r}")
+
+    described = release.get("commit") or ""
+    if not SHA1.fullmatch(described):
+        problems.append(f"{described!r} is not a full commit SHA")
+    elif git(root, "rev-parse", "--verify", f"{described}^{{commit}}") is None:
+        problems.append(f"described commit {described} is not in this repository")
+    else:
+        parent = git(root, "rev-parse", f"{tagged}^")
+        expected = described if parent is None else str(parent).strip()
+        if expected != described:
+            problems.append(f"the manifest describes {described}, but {tag} parents {expected}")
+        else:
+            changed = str(git(root, "diff", "--name-only", described, tagged) or "").splitlines()
+            if changed != [manifest_path]:
+                problems.append(f"the tagged commit adds {changed or 'nothing'}, not only {manifest_path}")
+
+    files = manifest_files(manifest)
+    for path, digest in files:
+        blob = git(root, "show", f"{tag}:{path}", text=False)
+        if blob is None:
+            problems.append(f"{path} is not in the tagged tree")
+        elif hashlib.sha256(blob).hexdigest() != digest:  # type: ignore[arg-type]
+            problems.append(f"{path} differs from the digest in the manifest")
+
+    pyproject = git(root, "show", f"{tag}:pyproject.toml")
+    if pyproject is None:
+        problems.append("the tag has no pyproject.toml")
+    else:
+        project = tomllib.loads(str(pyproject)).get("project", {})
+        if release.get("version") != project.get("version"):
+            problems.append(
+                f"the manifest says version {release.get('version')!r}, "
+                f"pyproject.toml at the tag says {project.get('version')!r}"
+            )
+        if manifest.get("software", {}).get("name") != project.get("name"):
+            problems.append(
+                f"the manifest says package {manifest.get('software', {}).get('name')!r}, "
+                f"pyproject.toml at the tag says {project.get('name')!r}"
+            )
+
+    return problems, len(files)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Verify that a release tag ships the manifest that describes it."
+    )
+    parser.add_argument("tag", help="release tag to check, for example v0.1.1")
+    parser.add_argument("--repo", default=".", help="repository root (default: current directory)")
+    args = parser.parse_args(argv)
+
+    root = Path(args.repo).resolve()
+    problems, checked = verify(root, args.tag)
+    if problems:
+        for problem in problems:
+            print(f"error: {problem}", file=sys.stderr)
+        return 1
+    print(f"{args.tag}: manifest and tagged tree agree on {checked} files")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
