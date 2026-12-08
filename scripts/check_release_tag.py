@@ -61,6 +61,38 @@ def manifest_files(manifest: dict) -> list[tuple[str, str]]:
     return files
 
 
+def structure_problems(manifest: object) -> list[str]:
+    """Shape checks that turn a malformed manifest into an error, not a crash."""
+    if not isinstance(manifest, dict):
+        return ["the manifest is not a JSON object"]
+    problems = []
+    for key in ("release", "software", "claims"):
+        if not isinstance(manifest.get(key), dict):
+            problems.append(f"the manifest has no {key} object")
+    if problems:
+        return problems
+    sheets = manifest["claims"].get("sheets")
+    if not isinstance(sheets, list):
+        return ["the manifest has no claims.sheets list"]
+    for index, sheet in enumerate(sheets):
+        if not isinstance(sheet, dict) or not all(
+            isinstance(sheet.get(key), str) for key in ("path", "sha256")
+        ):
+            problems.append(f"claims.sheets[{index}] needs a string path and sha256")
+    for index, result in enumerate(manifest.get("generated_results") or []):
+        if not isinstance(result, dict) or not all(
+            isinstance(result.get(key), str) for key in ("path", "sha256")
+        ):
+            problems.append(f"generated_results[{index}] needs a string path and sha256")
+    experiment = manifest.get("experiments")
+    if experiment is not None and (
+        not isinstance(experiment, dict)
+        or not all(isinstance(experiment.get(key), str) for key in ("path", "sha256"))
+    ):
+        problems.append("experiments needs a string path and sha256")
+    return problems
+
+
 def verify(root: Path, tag: str) -> tuple[list[str], int]:
     """Return the problems found for ``tag`` and the number of files checked."""
     problems: list[str] = []
@@ -85,6 +117,10 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
         manifest = json.loads(raw)
     except json.JSONDecodeError as exc:
         return [f"{manifest_path} is not JSON: {exc}"], 0
+
+    malformed = structure_problems(manifest)
+    if malformed:
+        return [f"{manifest_path}: {problem}" for problem in malformed], 0
 
     release = manifest.get("release", {})
     if release.get("tag") != tag:

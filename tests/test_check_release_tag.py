@@ -1,0 +1,212 @@
+"""Negative tests for ``scripts/check_release_tag.py``.
+
+Each test builds a small repository in ``tmp_path``, breaks exactly one
+invariant of the checker and asserts both the exit status and the message.
+The project's own tags are never touched, so a failure here cannot weaken the
+checks that run against the real releases.
+"""
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECK = ROOT / "scripts" / "check_release_tag.py"
+TAG = "v9.9.9"
+
+#: Every git call runs with local identity and signing off, so the tests do not
+#: depend on the machine's git configuration.
+GIT = [
+    "git",
+    "-c",
+    "user.name=Release Test",
+    "-c",
+    "user.email=release@example.invalid",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "tag.gpgsign=false",
+    "-c",
+    "init.defaultBranch=main",
+]
+
+
+def git(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        [*GIT, *args], cwd=repo, check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def write(repo: Path, path: str, text: str) -> Path:
+    target = repo / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    return target
+
+
+def commit(repo: Path, message: str) -> str:
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", message)
+    return git(repo, "rev-parse", "HEAD")
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def manifest_for(repo: Path, described: str) -> dict:
+    return {
+        "manifest_version": 1,
+        "release": {
+            "tag": TAG,
+            "commit": described,
+            "version": "0.1.0",
+            "dirty": False,
+            "ref": TAG,
+            "source": "working tree",
+        },
+        "software": {"name": "poker-claims-lab"},
+        "claims": {
+            "sheets": [
+                {
+                    "id": "A-001",
+                    "path": "claims/A-001.md",
+                    "sha256": digest(repo / "claims" / "A-001.md"),
+                }
+            ]
+        },
+    }
+
+
+def content_repo(tmp_path: Path) -> tuple[Path, str]:
+    """A repository whose first commit is the content the manifest describes."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q")
+    write(repo, "pyproject.toml", '[project]\nname = "poker-claims-lab"\nversion = "0.1.0"\n')
+    write(repo, "claims/A-001.md", "# A-001\n")
+    return repo, commit(repo, "content")
+
+
+def add_manifest(
+    repo: Path,
+    described: str,
+    manifest: dict | str | None = None,
+    extra: tuple[str, ...] = (),
+) -> str:
+    if manifest is None:
+        manifest = manifest_for(repo, described)
+    text = manifest if isinstance(manifest, str) else json.dumps(manifest, indent=2)
+    write(repo, f"releases/{TAG}/manifest.json", text)
+    for name in extra:
+        write(repo, name, "extra\n")
+    tagged = commit(repo, "add release manifest")
+    git(repo, "tag", TAG, tagged)
+    return tagged
+
+
+def run(repo: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(CHECK), TAG, "--repo", str(repo)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+def test_a_wrong_parent_commit_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    write(repo, "unrelated.txt", "unrelated\n")
+    commit(repo, "an unrelated change")
+    add_manifest(repo, content)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert "the manifest describes" in result.stderr
+    assert "parents" in result.stderr
+    assert "manifest and tagged tree agree" not in result.stdout
+
+
+def test_an_extra_file_in_the_manifest_commit_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content, extra=("extra.txt",))
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert "extra.txt" in result.stderr
+    assert f"not only releases/{TAG}/manifest.json" in result.stderr
+
+
+def test_a_wrong_digest_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    manifest = manifest_for(repo, content)
+    manifest["claims"]["sheets"][0]["sha256"] = "0" * 64
+    add_manifest(repo, content, manifest=manifest)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert "claims/A-001.md differs from the digest in the manifest" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("manifest", "message"),
+    [
+        ("{not json", "is not JSON"),
+        ({"manifest_version": 1}, "has no claims object"),
+        (
+            {
+                "manifest_version": 1,
+                "release": {"tag": TAG, "commit": "0" * 40, "version": "0.1.0"},
+                "software": {"name": "poker-claims-lab"},
+                "claims": {"sheets": [{"id": "A-001"}]},
+            },
+            "claims.sheets[0] needs a string path and sha256",
+        ),
+    ],
+)
+def test_an_invalid_manifest_is_reported(tmp_path, manifest, message):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content, manifest=manifest)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert message in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def test_a_moved_tag_is_reported(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+    write(repo, "later.txt", "later\n")
+    later = commit(repo, "later change")
+    git(repo, "tag", "-f", TAG, later)
+
+    result = run(repo)
+
+    assert result.returncode == 1
+    assert "the manifest describes" in result.stderr
+    assert "parents" in result.stderr
+
+
+def test_a_shallow_clone_cannot_be_checked(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+    shallow = tmp_path / "shallow"
+    subprocess.run(
+        ["git", "clone", "-q", "--depth=1", repo.as_uri(), str(shallow)],
+        check=True,
+        capture_output=True,
+    )
+
+    result = run(shallow)
+
+    assert result.returncode == 1
+    assert "shallow clone" in result.stderr
