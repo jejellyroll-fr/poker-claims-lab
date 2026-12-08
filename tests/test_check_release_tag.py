@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECK = ROOT / "scripts" / "check_release_tag.py"
 HOOK = ROOT / "hooks" / "pre-push"
 PUSHED = ROOT / "scripts" / "check_pushed_tag.sh"
+CUT = ROOT / "scripts" / "cut_release.sh"
+MANIFEST = ROOT / "scripts" / "release_manifest.py"
 CI = ROOT / ".github" / "workflows" / "ci.yml"
 TAG = "v9.9.9"
 REGISTRY = "releases/registry.json"
@@ -769,6 +771,104 @@ def test_all_rejects_a_listed_tag_that_no_longer_exists(tmp_path):
 
     assert result.returncode == 1
     assert "v0.1.0 is listed as shipping no manifest, but no such tag exists" in result.stderr
+
+
+def cut_ready(tmp_path: Path) -> tuple[Path, Path]:
+    """A checkout ready to cut ``TAG``: hook installed, remote, script in place."""
+    repo, bare = publishable_checkout(tmp_path)
+    for script in (CUT, MANIFEST):
+        shutil.copy(script, repo / "scripts" / script.name)
+    # release_manifest.py reads the TOML front matter of every sheet; the other
+    # tests never build one, so this fixture gives A-001 its block.
+    write(repo, "claims/A-001.md", '<!--\n+++\nid = "A-001"\n+++\n-->\n')
+    commit(repo, "give the sheet its front matter")
+    return repo, bare
+
+
+def run_cut(repo: Path, tag: str = TAG) -> subprocess.CompletedProcess:
+    # The script commits, so the identity comes from the environment, and the
+    # checkout has no .venv for it to prefer.
+    return subprocess.run(
+        ["sh", "scripts/cut_release.sh", tag],
+        cwd=repo,
+        env={
+            **os.environ,
+            "PYTHON": sys.executable,
+            "GIT_AUTHOR_NAME": "Release Test",
+            "GIT_AUTHOR_EMAIL": "release@example.invalid",
+            "GIT_COMMITTER_NAME": "Release Test",
+            "GIT_COMMITTER_EMAIL": "release@example.invalid",
+        },
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+
+def test_the_release_script_cuts_a_tag_end_to_end(tmp_path):
+    repo, bare = cut_ready(tmp_path)
+
+    result = run_cut(repo)
+
+    assert result.returncode == 0, result.stderr
+    assert f"cut {TAG}: tag and main pushed to origin" in result.stdout
+    # The tag and the entry travelled together, through the hook.
+    assert remote_tags(bare) == [TAG]
+    assert remote_branches(bare) == ["main"]
+    assert "checked 2 tags" in result.stdout + result.stderr
+    # The tag verifies on its own: manifest, notes and parent commit.
+    assert run(repo).returncode == 0
+    pushed = json.loads(git(bare, "show", f"main:{REGISTRY}"))
+    assert pushed["releases"] == registry_entries(repo)
+
+
+def test_the_release_script_refuses_a_dirty_tree(tmp_path):
+    repo, bare = cut_ready(tmp_path)
+    write(repo, "claims/A-002.md", "# A-002\n")
+
+    result = run_cut(repo)
+
+    assert result.returncode == 1
+    assert "error: the working tree is not clean, and the manifest describes a commit" in result.stderr
+    # Nothing was created: no tag here, nothing on the remote.
+    assert git(repo, "tag", "--list") == "v0.1.0"
+    assert remote_tags(bare) == []
+
+
+def test_the_release_script_refuses_a_tag_that_already_exists(tmp_path):
+    repo, bare = cut_ready(tmp_path)
+    git(repo, "tag", TAG, git(repo, "rev-parse", "HEAD"))
+
+    result = run_cut(repo)
+
+    assert result.returncode == 1
+    assert f"error: tag {TAG} already exists here" in result.stderr
+    assert remote_tags(bare) == []
+
+
+def test_the_release_script_refuses_a_tag_already_on_the_remote(tmp_path):
+    repo, bare = cut_ready(tmp_path)
+    git(repo, "tag", TAG, git(repo, "rev-parse", "HEAD"))
+    git(repo, "push", "--no-verify", "origin", f"refs/tags/{TAG}")
+    git(repo, "tag", "-d", TAG)
+
+    result = run_cut(repo)
+
+    assert result.returncode == 1
+    assert f"error: origin already has tag {TAG}" in result.stderr
+
+
+def test_the_release_script_refuses_a_tag_without_release_notes(tmp_path):
+    repo, bare = cut_ready(tmp_path)
+
+    result = run_cut(repo, "v9.9.10")
+
+    assert result.returncode == 1
+    assert (
+        "error: releases/v9.9.10/RELEASE_NOTES.md is missing: "
+        "write the notes of section 5 first"
+    ) in result.stderr
+    assert remote_tags(bare) == []
 
 
 def test_a_tag_pushed_with_its_entry_passes(tmp_path):

@@ -165,6 +165,20 @@ its own is never published. A clone that has neither `refs/heads/main` nor
 `refs/remotes/origin/main` cannot be checked, since the registry is read from
 main rather than from the tagged tree.
 
+Those steps are one command:
+
+```bash
+sh scripts/cut_release.sh v0.1.2
+```
+
+It refuses to start unless the branch is `main`, the working tree is clean,
+`releases/<tag>/RELEASE_NOTES.md` is in the tree, and neither the clone nor
+`origin` has the tag. It then creates the tag on the release commit, writes the
+manifest for it, commits the manifest, moves the tag to that commit, records the
+entry with `--record`, commits the entry, and pushes the tag and `main`
+together. Nothing leaves the clone before that push, so a failure leaves the tag
+and both commits local.
+
 A pushed tag is checked once more, from the other side. CI already runs on
 every `v*` tag push, so one of its steps calls
 [`scripts/check_pushed_tag.sh`](../scripts/check_pushed_tag.sh): it puts main's
