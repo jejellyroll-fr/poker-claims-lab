@@ -1,0 +1,15 @@
+{
+  "registry_version": 1,
+  "releases": [
+    {
+      "commit": "d26932de139b8d5ca75d71c1814a2a7ec04f4577",
+      "manifest_sha256": null,
+      "tag": "v0.1.0"
+    },
+    {
+      "commit": "f26fd9ca13e6754fd1faf5d0850d43b75adc18fa",
+      "manifest_sha256": "dce323fad8d0ff4c418e6d6af51f1310a6c75cfb15bdb46dc8f30f976e62054b",
+      "tag": "v0.1.1"
+    }
+  ]
+}

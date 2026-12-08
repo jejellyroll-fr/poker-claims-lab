@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECK = ROOT / "scripts" / "check_release_tag.py"
 HOOK = ROOT / "hooks" / "pre-push"
 TAG = "v9.9.9"
+REGISTRY = "releases/registry.json"
 
 #: Release notes with the six sections ``docs/RELEASES.md`` section 5 requires.
 NOTES = """# {tag} — test release
@@ -201,6 +202,9 @@ def publishable_checkout(tmp_path: Path) -> tuple[Path, Path]:
     (repo / "hooks").mkdir()
     shutil.copy(HOOK, repo / "hooks" / HOOK.name)
     git(repo, "config", "core.hooksPath", "hooks")
+    # The registry is written on main before the push, so the hook's --all reads
+    # it from there rather than from the tagged tree.
+    record_tags(repo)
     return repo, add_remote(repo, "origin")
 
 
@@ -235,6 +239,37 @@ def push(
         text=True,
         timeout=60,
     )
+
+
+def manifest_digest(repo: Path, commit: str, tag: str) -> str | None:
+    """The SHA-256 of the manifest ``commit`` ships for ``tag``, or ``None``."""
+    blob = subprocess.run(
+        [*GIT, "show", f"{commit}:releases/{tag}/manifest.json"],
+        cwd=repo,
+        capture_output=True,
+    )
+    return hashlib.sha256(blob.stdout).hexdigest() if blob.returncode == 0 else None
+
+
+def registry_entry(repo: Path, tag: str) -> dict:
+    """What a correct ``releases/registry.json`` holds for ``tag``."""
+    commit = git(repo, "rev-parse", f"refs/tags/{tag}^{{commit}}")
+    return {"tag": tag, "commit": commit, "manifest_sha256": manifest_digest(repo, commit, tag)}
+
+
+def registry_entries(repo: Path) -> list[dict]:
+    return [registry_entry(repo, tag) for tag in sorted(git(repo, "tag", "--list").split())]
+
+
+def write_registry(repo: Path, *entries: dict) -> str:
+    text = json.dumps({"registry_version": 1, "releases": list(entries)}, indent=2) + "\n"
+    write(repo, REGISTRY, text)
+    return commit(repo, "record the published tags")
+
+
+def record_tags(repo: Path) -> str:
+    """Record every tag of the repository as published, as a release does."""
+    return write_registry(repo, *registry_entries(repo))
 
 
 def remote_tags(bare: Path) -> list[str]:
@@ -439,6 +474,97 @@ def test_a_shallow_clone_cannot_be_checked(tmp_path):
     assert "shallow clone" in result.stderr
 
 
+def test_all_requires_the_published_tag_registry(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+
+    result = run_all(repo)
+
+    assert result.returncode == 1
+    assert f"no {REGISTRY} at refs/heads/main" in result.stderr
+    assert "every published tag must be recorded" in result.stderr
+
+
+def test_all_reports_a_tag_that_is_not_recorded(tmp_path):
+    repo, content = content_repo(tmp_path)
+    git(repo, "tag", "v0.1.0", content)
+    add_manifest(repo, content)
+    write_registry(repo, registry_entry(repo, "v0.1.0"))
+
+    result = run_all(repo)
+
+    assert result.returncode == 1
+    assert f"{TAG} is not recorded in {REGISTRY}" in result.stderr
+
+
+def test_all_reports_a_tag_moved_after_publication(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+    published = git(repo, "rev-parse", f"refs/tags/{TAG}^{{commit}}")
+    record_tags(repo)
+    write(repo, "later.txt", "later\n")
+    git(repo, "tag", "-f", TAG, commit(repo, "a later change"))
+
+    result = run_all(repo)
+
+    assert result.returncode == 1
+    assert f"{TAG} points at" in result.stderr
+    assert f"but {REGISTRY} records {published}" in result.stderr
+    assert "the tag moved after publication" in result.stderr
+
+
+def test_all_reports_a_manifest_digest_that_does_not_match_the_registry(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+    write_registry(repo, {**registry_entry(repo, TAG), "manifest_sha256": "0" * 64})
+
+    result = run_all(repo)
+
+    assert result.returncode == 1
+    assert f"{TAG}'s manifest differs from the digest in {REGISTRY}" in result.stderr
+
+
+def test_all_reports_a_recorded_tag_that_no_longer_exists(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+    write_registry(
+        repo,
+        registry_entry(repo, TAG),
+        {"tag": "v7.7.7", "commit": "1" * 40, "manifest_sha256": None},
+    )
+
+    result = run_all(repo)
+
+    assert result.returncode == 1
+    assert f"{REGISTRY} records v7.7.7, which is not a tag in this repository" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("tag", "changes", "message"),
+    [
+        (TAG, {"manifest_sha256": None}, f"records no manifest_sha256 for {TAG}"),
+        ("v8.8.8", {"manifest_sha256": "0" * 64}, "records a manifest digest for v8.8.8"),
+    ],
+    ids=["manifest without a digest", "digest without a manifest"],
+)
+def test_all_reports_a_registry_entry_with_the_wrong_manifest_state(
+    tmp_path, tag, changes, message
+):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+    git(repo, "tag", "v8.8.8", content)
+    entries = [
+        {**entry, **changes} if entry["tag"] == tag else entry
+        for entry in registry_entries(repo)
+    ]
+    write_registry(repo, *entries)
+
+    result = run_all(repo)
+
+    assert result.returncode == 1
+    assert message in result.stderr
+
+
 def test_a_tag_missing_its_release_notes_is_reported(tmp_path):
     repo, content = content_repo(tmp_path, notes=None)
     add_manifest(repo, content)
@@ -469,6 +595,7 @@ def test_all_reports_an_unlisted_tag_without_a_manifest(tmp_path):
     repo, content = content_repo(tmp_path)
     add_manifest(repo, content)
     git(repo, "tag", "v1.0.0", content)
+    record_tags(repo)
 
     result = run_all(repo)
 
@@ -480,6 +607,7 @@ def test_all_honours_the_listed_exception(tmp_path):
     repo, content = content_repo(tmp_path)
     git(repo, "tag", "v0.1.0", content)
     add_manifest(repo, content)
+    record_tags(repo)
 
     result = run_all(repo)
 
@@ -492,6 +620,7 @@ def test_all_rejects_a_listed_tag_that_gained_a_manifest(tmp_path):
     repo, content = content_repo(tmp_path)
     write(repo, "releases/v0.1.0/manifest.json", "{}\n")
     git(repo, "tag", "v0.1.0", commit(repo, "backfill an old manifest"))
+    record_tags(repo)
 
     result = run_all(repo)
 
@@ -502,6 +631,7 @@ def test_all_rejects_a_listed_tag_that_gained_a_manifest(tmp_path):
 def test_all_rejects_a_listed_tag_that_no_longer_exists(tmp_path):
     repo, content = content_repo(tmp_path)
     add_manifest(repo, content)
+    record_tags(repo)
 
     result = run_all(repo)
 
@@ -540,6 +670,7 @@ def test_the_pre_push_hook_ignores_a_push_that_publishes_no_tag_to_origin(tmp_pa
 def test_a_verifying_tag_survives_a_real_push(tmp_path):
     repo, bare = publishable_checkout(tmp_path)
     add_manifest(repo, git(repo, "rev-parse", "HEAD"))
+    record_tags(repo)
 
     result = push(repo, TAG)
 

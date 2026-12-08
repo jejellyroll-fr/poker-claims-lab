@@ -15,6 +15,9 @@ manifest describes that commit's parent. This command checks exactly that:
   ``refs/remotes/origin/main``), so a release never sits on an unmerged branch;
 * with ``--all``, every tag is checked and a tag whose tree has no manifest is
   an error, except the explicit ``KNOWN_WITHOUT_MANIFEST`` list;
+* with ``--all``, ``releases/registry.json`` records the commit each published
+  tag points at and the SHA-256 of its manifest, so a tag moved, deleted or
+  replaced after publication is an error, and so is an unrecorded tag;
 * the tag resolves, and its tree contains ``releases/<tag>/manifest.json``;
 * the tagged tree ships ``releases/<tag>/RELEASE_NOTES.md`` with the six
   sections ``docs/RELEASES.md`` section 5 requires;
@@ -59,6 +62,11 @@ MAIN_REFS = ("refs/heads/main", "refs/remotes/origin/main")
 KNOWN_WITHOUT_MANIFEST = {
     "v0.1.0": "tagged before the manifest existed; superseded by v0.1.1",
 }
+
+#: The published-tag registry, read from main: one commit and one manifest
+#: digest per tag. It is what makes a tag immutable after publication, since
+#: the tag's own tree can only prove that it agrees with itself.
+REGISTRY_PATH = "releases/registry.json"
 
 #: The sections every release notes file carries (``docs/RELEASES.md``
 #: section 5), in the order the policy lists them. A heading may be numbered.
@@ -320,6 +328,73 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
     return problems, len(files)
 
 
+def registry_problems(root: Path, tags: list[str]) -> list[str]:
+    """Compare the tags of this repository with the recorded publications.
+
+    The registry lives on main, not in the tagged tree: a tag can only prove
+    that it agrees with itself, so a tag deleted and recreated at another
+    consistent commit is invisible without a record written before the push.
+    """
+    ref, tip = main_ref(root)
+    source, where = (tip, ref) if tip else ("HEAD", "HEAD")
+    raw = git(root, "show", f"{source}:{REGISTRY_PATH}")
+    if raw is None:
+        return [f"no {REGISTRY_PATH} at {where}: every published tag must be recorded there"]
+    try:
+        registry = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        return [f"{REGISTRY_PATH} is not JSON: {exc}"]
+    releases = registry.get("releases") if isinstance(registry, dict) else None
+    if not isinstance(releases, list):
+        return [f"{REGISTRY_PATH} has no releases list"]
+
+    problems: list[str] = []
+    recorded: set[str] = set()
+    for index, entry in enumerate(releases):
+        if not isinstance(entry, dict) or not all(
+            isinstance(entry.get(key), str) for key in ("tag", "commit")
+        ):
+            problems.append(f"{REGISTRY_PATH} releases[{index}] needs a string tag and commit")
+            continue
+        digest = entry.get("manifest_sha256")
+        if digest is not None and not isinstance(digest, str):
+            problems.append(
+                f"{REGISTRY_PATH} releases[{index}] needs a string manifest_sha256 or null"
+            )
+            continue
+        tag = entry["tag"]
+        recorded.add(tag)
+        if tag not in tags:
+            problems.append(f"{REGISTRY_PATH} records {tag}, which is not a tag in this repository")
+            continue
+        commit = git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}")
+        commit = "" if commit is None else str(commit).strip()
+        if commit != entry["commit"]:
+            problems.append(
+                f"{tag} points at {commit or 'nothing'}, but {REGISTRY_PATH} records "
+                f"{entry['commit']}: the tag moved after publication"
+            )
+            continue
+        blob = git(root, "show", f"{commit}:releases/{tag}/manifest.json", text=False)
+        if blob is None:
+            if digest is not None:
+                problems.append(
+                    f"{REGISTRY_PATH} records a manifest digest for {tag}, which ships no manifest"
+                )
+        elif digest is None:
+            problems.append(
+                f"{REGISTRY_PATH} records no manifest_sha256 for {tag}, which ships a manifest"
+            )
+        elif hashlib.sha256(blob).hexdigest() != digest:  # type: ignore[arg-type]
+            problems.append(f"{tag}'s manifest differs from the digest in {REGISTRY_PATH}")
+    for tag in tags:
+        if tag not in recorded:
+            problems.append(
+                f"{tag} is not recorded in {REGISTRY_PATH}: every published tag must be"
+            )
+    return problems
+
+
 def all_tags(root: Path) -> list[str] | None:
     """Every tag under ``refs/tags/``, or ``None`` when git cannot list them."""
     listing = git(root, "for-each-ref", "--format=%(refname:short)", "refs/tags/")
@@ -351,6 +426,7 @@ def verify_all(root: Path) -> tuple[list[str], list[str], int, int]:
     for tag in KNOWN_WITHOUT_MANIFEST:
         if tag not in tags:
             problems.append(f"{tag} is listed as shipping no manifest, but no such tag exists")
+    problems.extend(registry_problems(root, tags))
     return problems, lines, verified, len(tags)
 
 
