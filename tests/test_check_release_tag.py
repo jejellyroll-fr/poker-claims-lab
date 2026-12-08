@@ -242,3 +242,24 @@ def test_all_honours_the_listed_exception(tmp_path):
     assert result.returncode == 0, result.stderr
     assert "v0.1.0: no manifest" in result.stdout
     assert f"{TAG}: manifest and tagged tree agree" in result.stdout
+
+
+def test_all_rejects_a_listed_tag_that_gained_a_manifest(tmp_path):
+    repo, content = content_repo(tmp_path)
+    write(repo, "releases/v0.1.0/manifest.json", "{}\n")
+    git(repo, "tag", "v0.1.0", commit(repo, "backfill an old manifest"))
+
+    result = run_all(repo)
+
+    assert result.returncode == 1
+    assert "v0.1.0 is listed as shipping no manifest, but its tree contains one" in result.stderr
+
+
+def test_all_rejects_a_listed_tag_that_no_longer_exists(tmp_path):
+    repo, content = content_repo(tmp_path)
+    add_manifest(repo, content)
+
+    result = run_all(repo)
+
+    assert result.returncode == 1
+    assert "v0.1.0 is listed as shipping no manifest, but no such tag exists" in result.stderr
