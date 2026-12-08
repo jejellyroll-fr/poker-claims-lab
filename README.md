@@ -256,7 +256,9 @@ the glossary, the protocol, the review state of every sheet, and three
 interactive calculators (EV-003, STAT-002, STAT-005) whose formulas are
 checked against Python fixtures at build time. The calculators are
 illustrative toys, not validated empirical claims, and the site offers no
-live-play decision assistance. See [docs/SITE.md](docs/SITE.md).
+live-play decision assistance. A CI lane rebuilds it from the sheets and
+deploys it to <https://jejellyroll-fr.github.io/poker-claims-lab/>. See
+[docs/SITE.md](docs/SITE.md).
 
 ## Citing and releases
 

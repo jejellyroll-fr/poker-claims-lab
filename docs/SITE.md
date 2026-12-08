@@ -12,9 +12,18 @@ python scripts/build_site.py --out site
 The output is plain files: open `site/index.html` in a browser, or serve the
 folder with any static file server. There is no build step beyond that
 command, no JavaScript framework, no external font, script or stylesheet, and
-no network access at build time or when reading a page. **Deployment is out of
-scope here**: the script only writes files; publishing them is a separate,
-deliberate decision.
+no network access at build time or when reading a page.
+
+The generator only writes files. Publishing them is a separate, deliberate
+step, done by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml):
+on a push to `main` that touches the sheets, the documents or the generator,
+it runs `tests/test_site.py` and `tests/test_translations.py` (every relative
+link and anchor, and translation staleness), builds the site and deploys it to
+GitHub Pages at <https://jejellyroll-fr.github.io/poker-claims-lab/>. The lane
+can also be started by hand with `workflow_dispatch`.
+
+The repository's Pages source must be set to **GitHub Actions** once, in
+Settings → Pages; without that, the deploy step has nowhere to publish.
 
 ## What the pages show
 
