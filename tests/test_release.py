@@ -336,6 +336,21 @@ def version_key(tag: str) -> tuple[int, ...]:
     return tuple(int(part) for part in tag[1:].split("."))
 
 
+def bash_blocks(path: Path) -> list[str]:
+    """The fenced ``bash`` blocks of a Markdown file, one string per block."""
+    blocks: list[str] = []
+    body: list[str] | None = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if body is None and line.strip() == "```bash":
+            body = []
+        elif body is not None and line.strip() == "```":
+            blocks.append("\n".join(body))
+            body = None
+        elif body is not None:
+            body.append(line)
+    return blocks
+
+
 RELEASED_TAGS = released_tags()
 
 
@@ -387,6 +402,35 @@ def test_the_roadmap_names_the_newest_release():
     )
     assert f"releases/{newest}/manifest.json" in row, (
         f"the release row names {newest} without linking its manifest: {row}"
+    )
+
+
+def test_example_release_commands_name_the_newest_release():
+    """An example named v0.1.1 after v0.1.3 was published: the roadmap drifted too.
+
+    Only a tag that exists is judged: a block may show a shape, such as the
+    ``v1.0.0`` layout of a release commit, rather than a published release.
+    """
+    blocks = bash_blocks(ROOT / "docs" / "RELEASES.md")
+    assert blocks, "no bash example in docs/RELEASES.md, so this test guards nothing"
+    tags = released_tags()
+    if not tags:
+        pytest.skip("no released tag in this checkout; CI fetches tags")
+    newest = max(tags, key=version_key)
+    named: list[str] = []
+    stale: list[str] = []
+    for block in blocks:
+        for line in block.splitlines():
+            for tag in re.findall(r"v\d+\.\d+\.\d+", line):
+                if tag not in tags:
+                    continue
+                named.append(tag)
+                if version_key(tag) < version_key(newest):
+                    stale.append(f"{tag} in: {line.strip()}")
+    assert named, "no example names a released tag, so this test guards nothing"
+    assert not stale, (
+        f"{newest} is the newest release, so an example command must not name an older tag:\n"
+        + "\n".join(stale)
     )
 
 

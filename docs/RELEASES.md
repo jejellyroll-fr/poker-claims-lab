@@ -57,7 +57,7 @@ reviewed, and the release notes must say what the review state is.
 The tag checks run outside pytest as well:
 
 ```bash
-python scripts/check_release_tag.py v0.1.1    # exit 0 when the tag verifies
+python scripts/check_release_tag.py v0.1.3    # exit 0 when the tag verifies
 ```
 
 The argument must be a tag name under `refs/tags/`; `HEAD`, a branch
