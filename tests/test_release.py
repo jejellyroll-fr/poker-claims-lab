@@ -332,6 +332,10 @@ def released_tags() -> list[str]:
     return shipped
 
 
+def version_key(tag: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in tag[1:].split("."))
+
+
 RELEASED_TAGS = released_tags()
 
 
@@ -355,6 +359,35 @@ def test_the_current_version_tag_ships_its_manifest():
     if not git_stdout("rev-parse", "--verify", f"{tag}^{{commit}}"):
         pytest.skip(f"{tag} is not in this checkout; CI fetches tags")
     check_manifest_against_tag(tag)
+
+
+def test_the_roadmap_names_the_newest_release():
+    """The release row went stale once: it still called v0.1.1 the first release.
+
+    It names older tags on purpose, since v0.1.0 is kept as the superseded one,
+    so the rule is about the newest tag it names, not about the only one.
+    """
+    rows = [
+        line
+        for line in (ROOT / "ROADMAP.md").read_text(encoding="utf-8").splitlines()
+        if "| Archival release |" in line
+    ]
+    assert len(rows) == 1, f"expected one archival-release row, found {len(rows)}: {rows}"
+    row = rows[0]
+    tags = released_tags()
+    if not tags:
+        pytest.skip("no released tag in this checkout; CI fetches tags")
+    newest = max(tags, key=version_key)
+    named = re.findall(r"v\d+\.\d+\.\d+", row)
+    assert named, f"the release row names no tag: {row}"
+    current = max(named, key=version_key)
+    assert current == newest, (
+        f"the release row calls {current} the current release, but the newest release "
+        f"is {newest}: name {newest} with its manifest"
+    )
+    assert f"releases/{newest}/manifest.json" in row, (
+        f"the release row names {newest} without linking its manifest: {row}"
+    )
 
 
 @pytest.mark.parametrize("ref", ["HEAD", "refs/heads/main"])
