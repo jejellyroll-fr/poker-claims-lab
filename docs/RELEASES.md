@@ -241,10 +241,12 @@ What a section *says* is therefore a policy a reviewer applies, not something a
 script can decide.
 
 The list of headings is kept in the tag check, so the same rule applies to any
-release, old or new. Two tests hold it to this section: one compares the list
-with the six headings below, and one applies it to every
+release, old or new. Three tests hold the notes to this section: one compares
+the list with the six headings below, one applies it to every
 `releases/*/RELEASE_NOTES.md` in the working tree, so a missing heading fails
-before the tag, not after it.
+before the tag, not after it, and one checks that every relative link in those
+files points at a file that exists, so a moved document or sheet does not leave
+a broken link in a published note.
 
 Every release ships `RELEASE_NOTES.md` with these sections, even when empty:
 

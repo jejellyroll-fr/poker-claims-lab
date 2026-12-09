@@ -800,6 +800,32 @@ def test_every_release_notes_file_has_the_sections_the_policy_requires():
     assert not problems, "\n".join(problems)
 
 
+def relative_links(path: Path) -> list[str]:
+    """The targets of the relative markdown links and images in ``path``."""
+    text = path.read_text(encoding="utf-8")
+    return [
+        target
+        for target in re.findall(r"!?\[[^\]]*\]\(([^)\s]+)\)", text)
+        if not target.startswith(("http:", "https:", "mailto:", "#", "/"))
+    ]
+
+
+def test_every_relative_link_in_the_release_notes_points_at_a_file_that_exists():
+    """A moved doc or sheet must not leave a broken link in a published note."""
+    links = [
+        (path, target)
+        for path in sorted((ROOT / "releases").glob("*/RELEASE_NOTES.md"))
+        for target in relative_links(path)
+    ]
+    assert links, "no relative link in the release notes, so this test guards nothing"
+    broken = [
+        f"{path.relative_to(ROOT)} links to {target!r}, which does not exist"
+        for path, target in links
+        if not (path.parent / target.split("#", 1)[0]).exists()
+    ]
+    assert not broken, "\n".join(broken)
+
+
 def test_all_reports_an_unlisted_tag_without_a_manifest(tmp_path):
     repo, content = content_repo(tmp_path)
     add_manifest(repo, content)
