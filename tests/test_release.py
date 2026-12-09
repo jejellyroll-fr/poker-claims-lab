@@ -5,7 +5,9 @@ runtime is dependency-free), so this module reads the small YAML subset the
 file uses -- top-level scalars, a list of mappings and a list of strings —
 with an explicit indentation-based reader. It then checks the rules the
 Citation File Format 1.2.0 schema imposes on those keys, and that the file
-agrees with ``pyproject.toml``, ``LICENSE`` and ``NOTICE``.
+agrees with ``pyproject.toml``, ``LICENSE`` and ``NOTICE``, and that
+``pyproject.toml``, ``CITATION.cff`` and the package's ``__version__`` all
+declare the same version.
 
 The manifest tests run ``scripts/release_manifest.py`` as a subprocess, so
 they exercise the real CLI, and compare it with the claim sheets parsed
@@ -20,6 +22,8 @@ import tomllib
 from pathlib import Path
 
 import pytest
+
+import poker_claims_lab
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "release_manifest.py"
@@ -185,6 +189,17 @@ def test_cff_repository_url_matches_pyproject():
 
 def test_cff_version_matches_the_package():
     assert CFF_DATA["version"] == project()["version"]
+
+
+def test_pyproject_cff_and_the_package_declare_one_version():
+    """Only the CFF is checked today: a missed edit would ship the wrong version."""
+    pyproject = project()["version"]
+    cff = CFF_DATA["version"]
+    package = poker_claims_lab.__version__
+    assert pyproject == cff == package, (
+        f"pyproject.toml says {pyproject}, CITATION.cff says {cff}, "
+        f"poker_claims_lab.__version__ says {package}"
+    )
 
 
 def test_cff_date_is_iso():
