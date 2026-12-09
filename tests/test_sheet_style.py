@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from markdown_links import markdown_links
 from poker_claims_lab.claims import load_claims, repo_root
 from poker_claims_lab.render import BEGIN, END, _split
 
@@ -139,10 +140,12 @@ LINKING_FILES = [s.path for s in SHEETS] + GLOSSARIES + [repo_root() / "README.m
 @pytest.mark.parametrize("path", LINKING_FILES, ids=lambda p: str(p.relative_to(repo_root())))
 def test_relative_links_resolve(path):
     """Every relative link (sheet to sheet, sheet to docs, examples, tests) points to a file."""
-    for target in re.findall(r"\]\(([^)\s#]+)(?:#[^)]*)?\)", path.read_text(encoding="utf-8")):
-        if "://" in target:
-            continue
-        assert (path.parent / target).resolve().exists(), f"broken link {target}"
+    targets, undefined = markdown_links(path)
+    assert not undefined, f"no [label]: path line defines {undefined}"
+    broken = [
+        target for target in targets if not (path.parent / target.split("#", 1)[0]).exists()
+    ]
+    assert not broken, f"broken link {broken}"
 
 
 @pytest.mark.parametrize("sheet", [s for s in SHEETS if s.lang == "fr"], ids=str)

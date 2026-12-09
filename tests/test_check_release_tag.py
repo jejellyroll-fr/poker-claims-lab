@@ -17,6 +17,8 @@ from pathlib import Path
 
 import pytest
 
+from markdown_links import markdown_links
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -798,51 +800,6 @@ def test_every_release_notes_file_has_the_sections_the_policy_requires():
         for section in check_release_tag.missing_sections(path.read_text(encoding="utf-8"))
     ]
     assert not problems, "\n".join(problems)
-
-
-FENCE = re.compile(r"^\s*(```|~~~)")
-INLINE_CODE = re.compile(r"(`+)(?:(?!\1).)+?\1", re.DOTALL)
-INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
-REFERENCE_LINK = re.compile(r"!?\[[^\]]*\]\[([^\]]+)\]")
-REFERENCE_DEFINITION = re.compile(r"^ {0,3}\[([^\]]+)\]:\s*<?([^\s>]+)>?", re.MULTILINE)
-
-
-def prose(text: str) -> str:
-    """The text without its code blocks or code spans, so an example is no link."""
-    kept, fence = [], None
-    for line in text.splitlines():
-        marker = FENCE.match(line)
-        if marker and fence in (None, marker.group(1)):
-            fence = None if fence else marker.group(1)
-        elif fence is None:
-            kept.append(line)
-    return INLINE_CODE.sub(" ", "\n".join(kept))
-
-
-def markdown_links(path: Path) -> tuple[list[str], list[str]]:
-    """The relative targets in ``path``, and the reference labels it never defines.
-
-    A fenced or inline example is no link, so it is skipped. A reference-style
-    link resolves through its ``[ref]: path`` line; a label with no such line
-    renders as text, so it must not pass unseen.
-    """
-    text = prose(path.read_text(encoding="utf-8"))
-    defined = {
-        label.strip().casefold(): target
-        for label, target in REFERENCE_DEFINITION.findall(text)
-    }
-    references = [label.strip() for label in REFERENCE_LINK.findall(text)]
-    targets = INLINE_LINK.findall(text) + [
-        defined[label.casefold()] for label in references if label.casefold() in defined
-    ]
-    return (
-        [
-            target
-            for target in targets
-            if not target.startswith(("http:", "https:", "mailto:", "#", "/"))
-        ],
-        [label for label in references if label.casefold() not in defined],
-    )
 
 
 def documentation() -> list[Path]:
