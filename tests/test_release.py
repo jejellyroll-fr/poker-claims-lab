@@ -191,6 +191,25 @@ def test_cff_date_is_iso():
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(CFF_DATA["date-released"]))
 
 
+def test_cff_date_is_not_older_than_the_newest_release():
+    """The date said 2026-12-08 after v0.1.2 and v0.1.3 were tagged on 2026-12-09.
+
+    The tag date is the date of the commit it points at, so a lightweight tag
+    and an annotated one are read the same way. ISO dates compare as strings.
+    """
+    tags = released_tags()
+    if not tags:
+        pytest.skip("no released tag in this checkout; CI fetches tags")
+    newest = max(tags, key=version_key)
+    tagged = (git_stdout("log", "-1", "--format=%cs", newest) or "").strip()
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", tagged), f"no commit date for {newest}"
+    released = str(CFF_DATA["date-released"])
+    assert released >= tagged, (
+        f"date-released is {released}, but {newest} was tagged on {tagged}: "
+        "a citation must not date the software before its newest release"
+    )
+
+
 def test_cff_claims_no_doi_yet():
     """A DOI needs maintainer approval before any deposit (docs/RELEASES.md)."""
     assert "doi" not in CFF_DATA
