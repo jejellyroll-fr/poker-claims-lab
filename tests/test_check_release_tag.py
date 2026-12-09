@@ -800,14 +800,49 @@ def test_every_release_notes_file_has_the_sections_the_policy_requires():
     assert not problems, "\n".join(problems)
 
 
-def relative_links(path: Path) -> list[str]:
-    """The targets of the relative markdown links and images in ``path``."""
-    text = path.read_text(encoding="utf-8")
-    return [
-        target
-        for target in re.findall(r"!?\[[^\]]*\]\(([^)\s]+)\)", text)
-        if not target.startswith(("http:", "https:", "mailto:", "#", "/"))
+FENCE = re.compile(r"^\s*(```|~~~)")
+INLINE_CODE = re.compile(r"(`+)(?:(?!\1).)+?\1", re.DOTALL)
+INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
+REFERENCE_LINK = re.compile(r"!?\[[^\]]*\]\[([^\]]+)\]")
+REFERENCE_DEFINITION = re.compile(r"^ {0,3}\[([^\]]+)\]:\s*<?([^\s>]+)>?", re.MULTILINE)
+
+
+def prose(text: str) -> str:
+    """The text without its code blocks or code spans, so an example is no link."""
+    kept, fence = [], None
+    for line in text.splitlines():
+        marker = FENCE.match(line)
+        if marker and fence in (None, marker.group(1)):
+            fence = None if fence else marker.group(1)
+        elif fence is None:
+            kept.append(line)
+    return INLINE_CODE.sub(" ", "\n".join(kept))
+
+
+def markdown_links(path: Path) -> tuple[list[str], list[str]]:
+    """The relative targets in ``path``, and the reference labels it never defines.
+
+    A fenced or inline example is no link, so it is skipped. A reference-style
+    link resolves through its ``[ref]: path`` line; a label with no such line
+    renders as text, so it must not pass unseen.
+    """
+    text = prose(path.read_text(encoding="utf-8"))
+    defined = {
+        label.strip().casefold(): target
+        for label, target in REFERENCE_DEFINITION.findall(text)
+    }
+    references = [label.strip() for label in REFERENCE_LINK.findall(text)]
+    targets = INLINE_LINK.findall(text) + [
+        defined[label.casefold()] for label in references if label.casefold() in defined
     ]
+    return (
+        [
+            target
+            for target in targets
+            if not target.startswith(("http:", "https:", "mailto:", "#", "/"))
+        ],
+        [label for label in references if label.casefold() not in defined],
+    )
 
 
 def documentation() -> list[Path]:
@@ -819,14 +854,36 @@ def documentation() -> list[Path]:
 
 def test_every_relative_link_in_the_documentation_points_at_a_file_that_exists():
     """A moved doc or sheet must not leave a broken link anywhere in docs/."""
-    links = [(path, target) for path in documentation() for target in relative_links(path)]
-    assert links, "no relative link in docs/ or the release notes, so this test guards nothing"
-    broken = [
+    parsed = [(path, *markdown_links(path)) for path in documentation()]
+    assert any(links for _, links, _ in parsed), (
+        "no relative link in docs/ or the release notes, so this test guards nothing"
+    )
+    problems = [
         f"{path.relative_to(ROOT)} links to {target!r}, which does not exist"
-        for path, target in links
+        for path, links, _ in parsed
+        for target in links
         if not (path.parent / target.split("#", 1)[0]).exists()
+    ] + [
+        f"{path.relative_to(ROOT)} uses the reference {label!r}, which no [label]: path"
+        " line defines, so it renders as text and not as a link"
+        for path, _, undefined in parsed
+        for label in undefined
     ]
-    assert not broken, "\n".join(broken)
+    assert not problems, "\n".join(problems)
+
+
+def test_the_link_extractor_skips_examples_and_resolves_reference_links(tmp_path):
+    """No doc has a fenced link or a reference link today, so test the rule here."""
+    note = tmp_path / "NOTE.md"
+    note.write_text(
+        "```\nrun [x](fenced.sh) now\n```\n"
+        "See [the ledger][ledger] and [an undefined one][gone], and the example\n"
+        "`[x](span.sh)` in a sentence.\n"
+        "\n[ledger]: ../docs/REVIEW_LEDGER.md\n",
+        encoding="utf-8",
+    )
+
+    assert markdown_links(note) == (["../docs/REVIEW_LEDGER.md"], ["gone"])
 
 
 def test_all_reports_an_unlisted_tag_without_a_manifest(tmp_path):
