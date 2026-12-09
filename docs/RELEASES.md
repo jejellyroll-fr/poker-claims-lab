@@ -26,7 +26,8 @@ manifest, and every recorded digest matches the tagged tree.
 
 A tag may also have a GitHub Release page. The page is a convenience, not a
 criterion: it adds nothing to the tag, and the tag and the commit it names
-stay unchanged. v0.1.3 is the first tag with one:
+stay unchanged. A maintainer creates it by hand, after the push: section 3
+gives the command. v0.1.3 is the first tag with one:
 [releases/tag/v0.1.3](https://github.com/jejellyroll-fr/poker-claims-lab/releases/tag/v0.1.3).
 It shows `releases/v0.1.3/RELEASE_NOTES.md` as its description and
 `releases/v0.1.3/manifest.json` as its only attached file. One link in the
@@ -222,6 +223,31 @@ cut before they existed has neither, and `v0.1.0` and `v0.1.1` predate both.
 It runs on one Python version only, since `--all` above covers the tag on all
 three. The hook cannot catch that case: it sees only the clone that pushes, and
 a tag can travel alone.
+
+### Who creates the release page, and when
+
+`cut_release.sh` stops at the push and stays local-only. It opens no command
+that writes outside the clone except that push: it needs no `gh`, no token and
+no network earlier, and the tag's own CI run has not happened yet when it
+ends. A release page must not exist before the tag it describes has passed CI,
+so the page is not a step of the cut.
+
+The maintainer who cut the release creates the page, on the same machine,
+after the CI run on the pushed tag is green. `--verify-tag` makes the command
+refuse a tag that is not on the remote, and it creates no tag:
+
+```bash
+gh release create <tag> --verify-tag \
+  --title "$(head -1 releases/<tag>/RELEASE_NOTES.md | sed 's/^# //')" \
+  --notes-file releases/<tag>/RELEASE_NOTES.md \
+  releases/<tag>/manifest.json
+```
+
+The notes are the description and the manifest is the only asset. If the notes
+carry a relative link (`../../docs/...`), write the body to a temporary file
+first with that link pointing at the tree of `<tag>` on GitHub, and pass that
+file to `--notes-file`: a relative path does not resolve on a release page.
+The notes, the manifest and the tag stay as they are; only the page is new.
 
 ## 4. What a release does not contain
 
