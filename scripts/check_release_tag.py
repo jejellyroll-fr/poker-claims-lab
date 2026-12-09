@@ -205,20 +205,24 @@ def completeness_problems(root: Path, tagged: str, manifest: dict) -> list[str]:
     return problems
 
 
+def missing_sections(text: str) -> list[str]:
+    """The section 5 headings ``text`` does not have, in the policy's order."""
+    headings = {
+        re.sub(r"^\d+\.\s*", "", match.strip())
+        for match in re.findall(r"^##\s+(.+)$", text, flags=re.MULTILINE)
+    }
+    return [section for section in NOTES_SECTIONS if section not in headings]
+
+
 def notes_problems(root: Path, tagged: str, tag: str) -> list[str]:
     """Problems with the release notes the tagged tree ships."""
     path = f"releases/{tag}/RELEASE_NOTES.md"
     blob = git(root, "show", f"{tagged}:{path}")
     if blob is None:
         return [f"{tag} does not contain {path}"]
-    headings = {
-        re.sub(r"^\d+\.\s*", "", match.strip())
-        for match in re.findall(r"^##\s+(.+)$", str(blob), flags=re.MULTILINE)
-    }
     return [
         f"{path} has no section {section!r} (docs/RELEASES.md section 5)"
-        for section in NOTES_SECTIONS
-        if section not in headings
+        for section in missing_sections(str(blob))
     ]
 
 

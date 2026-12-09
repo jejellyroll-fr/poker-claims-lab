@@ -240,6 +240,12 @@ all six headings below, numbering optional; it reads nothing else in the file.
 What a section *says* is therefore a policy a reviewer applies, not something a
 script can decide.
 
+The list of headings is kept in the tag check, so the same rule applies to any
+release, old or new. Two tests hold it to this section: one compares the list
+with the six headings below, and one applies it to every
+`releases/*/RELEASE_NOTES.md` in the working tree, so a missing heading fails
+before the tag, not after it.
+
 Every release ships `RELEASE_NOTES.md` with these sections, even when empty:
 
 1. **Changed outcomes.** One line per sheet whose `outcome` changed, with the

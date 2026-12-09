@@ -18,6 +18,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import check_release_tag  # noqa: E402
+
 CHECK = ROOT / "scripts" / "check_release_tag.py"
 HOOK = ROOT / "hooks" / "pre-push"
 PUSHED = ROOT / "scripts" / "check_pushed_tag.sh"
@@ -755,6 +759,45 @@ def test_release_notes_missing_a_section_are_reported(tmp_path):
         f"releases/{TAG}/RELEASE_NOTES.md has no section 'Review status'" in result.stderr
     )
     assert "manifest and tagged tree agree" not in result.stdout
+
+
+def policy_headings() -> list[str]:
+    """The headings ``docs/RELEASES.md`` section 5 lists, in its order."""
+    heading = "## 5. Release notes policy"
+    text = (ROOT / "docs" / "RELEASES.md").read_text(encoding="utf-8")
+    parts = text.split(heading, 1)
+    assert len(parts) == 2, (
+        f"docs/RELEASES.md has no heading {heading!r}: this test reads the release "
+        "notes policy from that section, so keep the heading or update this test"
+    )
+    policy = parts[1].split("\n## ", 1)[0]
+    return [
+        re.sub(r"^\d+\.\s+\*\*(.+?)\.?\*\*.*$", r"\1", line).strip()
+        for line in policy.splitlines()
+        if re.match(r"^\d+\.\s+\*\*", line)
+    ]
+
+
+def test_the_checker_requires_the_sections_the_policy_lists():
+    """The checker keeps its own copy of section 5; this test holds them equal.
+
+    It must judge an old tag by the policy of that tag, not by today's doc, so
+    it cannot read the doc when it runs. The copy is compared here instead: a
+    section added to the doc fails this test, not a release cut months later.
+    """
+    assert policy_headings() == list(check_release_tag.NOTES_SECTIONS)
+
+
+def test_every_release_notes_file_has_the_sections_the_policy_requires():
+    """The tag check sees the notes once tagged; this one sees them before."""
+    notes = sorted((ROOT / "releases").glob("*/RELEASE_NOTES.md"))
+    assert notes, "no release notes in releases/, so this test guards nothing"
+    problems = [
+        f"{path.relative_to(ROOT)} has no section {section!r}"
+        for path in notes
+        for section in check_release_tag.missing_sections(path.read_text(encoding="utf-8"))
+    ]
+    assert not problems, "\n".join(problems)
 
 
 def test_all_reports_an_unlisted_tag_without_a_manifest(tmp_path):
