@@ -24,6 +24,15 @@ invariant for every tag that ships a manifest: the tag name matches, the
 described commit is the tag's parent, the diff between them is exactly the
 manifest, and every recorded digest matches the tagged tree.
 
+A tag may also have a GitHub Release page. The page is a convenience, not a
+criterion: it adds nothing to the tag, and the tag and the commit it names
+stay unchanged. v0.1.3 is the first tag with one:
+[releases/tag/v0.1.3](https://github.com/jejellyroll-fr/poker-claims-lab/releases/tag/v0.1.3).
+It shows `releases/v0.1.3/RELEASE_NOTES.md` as its description and
+`releases/v0.1.3/manifest.json` as its only attached file. One link in the
+notes points at the `v0.1.3` tree instead of `../../docs/`, because a relative
+path does not resolve on a release page.
+
 Machine-readable citation metadata lives in [`CITATION.cff`](../CITATION.cff).
 Cite a release, not the branch. When a release has a DOI (section 7), cite the
 DOI **and** the commit; the DOI alone does not identify a revision of a sheet.
