@@ -1,0 +1,905 @@
+{
+  "claims": {
+    "count": 16,
+    "schema": 2,
+    "sheets": [
+      {
+        "evidence": [
+          {
+            "bytes": 1239,
+            "path": "examples/kuhn_gto_vs_best_response.py",
+            "sha256": "ab10de4b9f5c3895ce527de224c6b6a09600215bda707e79d0f336dc90976908"
+          },
+          {
+            "bytes": 2342,
+            "path": "tests/test_kuhn.py",
+            "sha256": "c5609283bebac024b7fbdc70ccdbb68da44c677b66ea7c0584ceaf1f49715ef4"
+          }
+        ],
+        "evidence_types": [
+          "proof",
+          "counterexample"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "COMPLEX-001",
+        "maturity": "provisional",
+        "model_validity": "exact",
+        "outcome": "contradicted",
+        "path": "claims/COMPLEX-001.md",
+        "quantifier": "comparative",
+        "references": [
+          "kuhn1950"
+        ],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "f3e587c25e7f829a1392acb9bc21c50bdc82a7b554fd446ad564ff2031587f2b",
+        "subclaims": [],
+        "title": "More complex games give bigger edges",
+        "translations": [
+          {
+            "path": "claims/fr/COMPLEX-001.md",
+            "sha256": "c7ce1e416c5984dcb1dbd58f20cfc0c4bda2f669d409693ccfaf8fb1d20a6513"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 1154,
+            "path": "examples/eq001_raw_equity.py",
+            "sha256": "ff94f87f56f9079a9f68d7fe1156d78cc7adf1b15a57356577f0900f31c10c9b"
+          },
+          {
+            "bytes": 3158,
+            "path": "tests/test_equity.py",
+            "sha256": "06100c1c0b4ff39c0290aa98337eeeb8ca3dd088d71d2832af7c80178de469cf"
+          },
+          {
+            "bytes": 5882,
+            "path": "tests/test_sheet_maths.py",
+            "sha256": "a8b8533b23338f669aa0f672b15bc37b68255335951d59eb9cb37c392bec8184"
+          }
+        ],
+        "evidence_types": [],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "EQ-001",
+        "maturity": "exploratory",
+        "model_validity": "simulated",
+        "outcome": "not-assessed",
+        "path": "claims/EQ-001.md",
+        "quantifier": "universal",
+        "references": [],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "9ee5a5872422d7a8a6fb269d3e30f14377b365709cdd56bd4c091ead87cd2e88",
+        "subclaims": [],
+        "title": "Equity determines playability",
+        "translations": [
+          {
+            "path": "claims/fr/EQ-001.md",
+            "sha256": "fb4123dee3b5dedd9128b531360f8dd23290a672f6ba65ad505bc951642d0ba9"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 985,
+            "path": "examples/ev001_bad_price_bet.py",
+            "sha256": "666da24f817420e2d68167e43090c9d1c456d5f7eb56cae3ecb363a6b16b8a20"
+          },
+          {
+            "bytes": 3930,
+            "path": "tests/test_ev.py",
+            "sha256": "151453a9669a1be0e5043912c3bf268b690e71e1de23ca391afa95067079551b"
+          },
+          {
+            "bytes": 5882,
+            "path": "tests/test_sheet_maths.py",
+            "sha256": "a8b8533b23338f669aa0f672b15bc37b68255335951d59eb9cb37c392bec8184"
+          }
+        ],
+        "evidence_types": [
+          "proof",
+          "counterexample"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "EV-001",
+        "maturity": "provisional",
+        "model_validity": "exact",
+        "outcome": "contradicted",
+        "path": "claims/EV-001.md",
+        "quantifier": "universal",
+        "references": [],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "a5ecf55f7fad939320abcff72930a5c52ae5b80e473c7a7139538d84d4f50b90",
+        "subclaims": [],
+        "title": "A bad price for the opponent makes a bet profitable",
+        "translations": [
+          {
+            "path": "claims/fr/EV-001.md",
+            "sha256": "e0e636a5c9cb91d5b0adf43c618868583781c024f631826701f708d549afb564"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 1322,
+            "path": "examples/ev002_protection_bet.py",
+            "sha256": "83206f5973b6c1008e93085a9ad480173dde7ba4f2608749f3b59f05ca32a894"
+          },
+          {
+            "bytes": 3930,
+            "path": "tests/test_ev.py",
+            "sha256": "151453a9669a1be0e5043912c3bf268b690e71e1de23ca391afa95067079551b"
+          },
+          {
+            "bytes": 5882,
+            "path": "tests/test_sheet_maths.py",
+            "sha256": "a8b8533b23338f669aa0f672b15bc37b68255335951d59eb9cb37c392bec8184"
+          }
+        ],
+        "evidence_types": [
+          "proof",
+          "counterexample",
+          "simulation"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "EV-002",
+        "maturity": "provisional",
+        "model_validity": "exact",
+        "outcome": "contradicted",
+        "path": "claims/EV-002.md",
+        "quantifier": "universal",
+        "references": [],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "7764aab095128cb362396e37f3763381c67b9204ddd875f714610a8f2909e62f",
+        "subclaims": [],
+        "title": "Protection bets are profitable",
+        "translations": [
+          {
+            "path": "claims/fr/EV-002.md",
+            "sha256": "986e35b152dbba64c29e1a0107129629e1d8b9eb2fdbee0d3f5c712dc81effa2"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 2464,
+            "path": "examples/ev003_profitable_call.py",
+            "sha256": "bf69c612126e63466ccd3a30dada788cc5cf392f393bebad8466a35b9139b637"
+          },
+          {
+            "bytes": 3930,
+            "path": "tests/test_ev.py",
+            "sha256": "151453a9669a1be0e5043912c3bf268b690e71e1de23ca391afa95067079551b"
+          }
+        ],
+        "evidence_types": [
+          "proof",
+          "counterexample"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "EV-003",
+        "maturity": "provisional",
+        "model_validity": "exact",
+        "outcome": "contradicted",
+        "path": "claims/EV-003.md",
+        "quantifier": "universal",
+        "references": [],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "5171ad4a41a7d49e6e887a242144fcb626b9a398a0bc67ee5d8fac7fa507b93b",
+        "subclaims": [],
+        "title": "A bet is pointless if the opponent can call profitably",
+        "translations": [
+          {
+            "path": "claims/fr/EV-003.md",
+            "sha256": "6bdb645bc50fbd4b01279ecc03d5c8c365d1aa827608e3eeebeb49bf7325773e"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 1275,
+            "path": "examples/mixed_strategy_rounding.py",
+            "sha256": "6168a56ce883438df9c29fd2ac8ac30d48a14f866be86e1e21d0ee48940bc70e"
+          },
+          {
+            "bytes": 2342,
+            "path": "tests/test_kuhn.py",
+            "sha256": "c5609283bebac024b7fbdc70ccdbb68da44c677b66ea7c0584ceaf1f49715ef4"
+          },
+          {
+            "bytes": 5882,
+            "path": "tests/test_sheet_maths.py",
+            "sha256": "a8b8533b23338f669aa0f672b15bc37b68255335951d59eb9cb37c392bec8184"
+          }
+        ],
+        "evidence_types": [
+          "proof",
+          "counterexample",
+          "simulation"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "EXP-001",
+        "maturity": "provisional",
+        "model_validity": "exact",
+        "outcome": "contradicted",
+        "path": "claims/EXP-001.md",
+        "quantifier": "universal",
+        "references": [
+          "kuhn1950"
+        ],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "082c01c1234863f200051c7e3fdce37e3d740c84eb8b04280e0001f4daaefa0a",
+        "subclaims": [],
+        "title": "Any deviation from GTO makes you exploitable",
+        "translations": [
+          {
+            "path": "claims/fr/EXP-001.md",
+            "sha256": "8bc70a78480b2fa3d982575db5110f1ed15a8e8e228c9d09fab33f429a82d86c"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 1239,
+            "path": "examples/kuhn_gto_vs_best_response.py",
+            "sha256": "ab10de4b9f5c3895ce527de224c6b6a09600215bda707e79d0f336dc90976908"
+          },
+          {
+            "bytes": 2342,
+            "path": "tests/test_kuhn.py",
+            "sha256": "c5609283bebac024b7fbdc70ccdbb68da44c677b66ea7c0584ceaf1f49715ef4"
+          }
+        ],
+        "evidence_types": [
+          "proof"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "GTO-001",
+        "maturity": "provisional",
+        "model_validity": "exact",
+        "outcome": "conditional",
+        "path": "claims/GTO-001.md",
+        "quantifier": "universal",
+        "references": [
+          "kuhn1950",
+          "brown2019"
+        ],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "10cdcd85a73297306dc9e1374baec04855655ae0e0f8b37742cd0be07d217ece",
+        "subclaims": [],
+        "title": "GTO maximises winnings",
+        "translations": [
+          {
+            "path": "claims/fr/GTO-001.md",
+            "sha256": "bf45240963263b883e9dd3b649908a94a63781501200686562a26070eec94196"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 3040,
+            "path": "examples/gto002_guarantees.py",
+            "sha256": "f0b4a1e80336fd7899f879ce9acf74f586669491246d06d00e964033934cd20d"
+          },
+          {
+            "bytes": 2643,
+            "path": "examples/gto002_approximate_equilibrium.py",
+            "sha256": "9ff2f56ce77c5cb600c31819f60ab21e52cefff4d26d4ddd3730816368e94054"
+          },
+          {
+            "bytes": 1050,
+            "path": "examples/river_range_sensitivity.py",
+            "sha256": "46cff7cf9ae22ad7ce83f86607c9ebbc41f1900ed3ba891642efa2b260740ef9"
+          },
+          {
+            "bytes": 2350,
+            "path": "examples/solver_verification.py",
+            "sha256": "10a83a5a579ab06c7423b2a7b2612e62496d888d8928635f6eb44853b7cea09c"
+          },
+          {
+            "bytes": 6012,
+            "path": "tests/test_guarantees.py",
+            "sha256": "e901578e136989db76ecbcdb58fa30efc373dfb2846fd38df265df5b558434ea"
+          },
+          {
+            "bytes": 4434,
+            "path": "tests/test_gto002_bounds.py",
+            "sha256": "ccef1cc9d3316fdcf03e81c58fbdf1a629b92b1f743c3f2d2e5f3372c30f8edc"
+          },
+          {
+            "bytes": 4087,
+            "path": "tests/test_models.py",
+            "sha256": "4ddadd6fef2825c9b0d87329b4d013a9302a23fb02ff526ed5bf1abd8e376a51"
+          },
+          {
+            "bytes": 6933,
+            "path": "tests/test_subgame.py",
+            "sha256": "f72fd30fad0d18c986531ac6eae824972320c08624330593fcc4a3d23153430a"
+          }
+        ],
+        "evidence_types": [
+          "proof",
+          "counterexample",
+          "simulation"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "GTO-002",
+        "maturity": "provisional",
+        "model_validity": "mixed",
+        "outcome": "conditional",
+        "path": "claims/GTO-002.md",
+        "quantifier": "universal",
+        "references": [
+          "vonneumann1928",
+          "nash1951",
+          "shoham2008",
+          "zinkevich2007",
+          "brown2019"
+        ],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "9eeb830a8cec2f67daf955cb3e2ab12a1878ae5d50d9f6013c95e2282077249b",
+        "subclaims": [
+          {
+            "evidence_types": [
+              "proof"
+            ],
+            "id": "GTO-002-a",
+            "note": "",
+            "outcome": "supported"
+          },
+          {
+            "evidence_types": [
+              "proof",
+              "counterexample"
+            ],
+            "id": "GTO-002-b",
+            "note": "",
+            "outcome": "supported"
+          },
+          {
+            "evidence_types": [
+              "counterexample",
+              "proof"
+            ],
+            "id": "GTO-002-c",
+            "note": "",
+            "outcome": "contradicted"
+          },
+          {
+            "evidence_types": [
+              "counterexample"
+            ],
+            "id": "GTO-002-d",
+            "note": "",
+            "outcome": "contradicted"
+          }
+        ],
+        "title": "Solver outputs apply to real opponents",
+        "translations": [
+          {
+            "path": "claims/fr/GTO-002.md",
+            "sha256": "9a888c3c86070ef96cdcab415d2029deb3a778b0e88f32a043c87fbac1a4764a"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 1275,
+            "path": "examples/mixed_strategy_rounding.py",
+            "sha256": "6168a56ce883438df9c29fd2ac8ac30d48a14f866be86e1e21d0ee48940bc70e"
+          },
+          {
+            "bytes": 2342,
+            "path": "tests/test_kuhn.py",
+            "sha256": "c5609283bebac024b7fbdc70ccdbb68da44c677b66ea7c0584ceaf1f49715ef4"
+          },
+          {
+            "bytes": 5882,
+            "path": "tests/test_sheet_maths.py",
+            "sha256": "a8b8533b23338f669aa0f672b15bc37b68255335951d59eb9cb37c392bec8184"
+          }
+        ],
+        "evidence_types": [
+          "proof"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "GTO-003",
+        "maturity": "provisional",
+        "model_validity": "exact",
+        "outcome": "conditional",
+        "path": "claims/GTO-003.md",
+        "quantifier": "comparative",
+        "references": [
+          "kuhn1950"
+        ],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "b6dad0767f22cef4c3e8dc7fc5ee42377ca845f7a9c22ccd6aec025fce4d61a1",
+        "subclaims": [],
+        "title": "Simplified mixed strategies cost nothing",
+        "translations": [
+          {
+            "path": "claims/fr/GTO-003.md",
+            "sha256": "cd4dbdffcd8014cc6ad2cb5e2601a09744709bc989f43b74d180ca848a33d13b"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 3750,
+            "path": "examples/heur001_noninferiority.py",
+            "sha256": "3795203f2c8139d8e0bd437836abb99e052fb6347d713e6ea9cd92cff8e4c6b2"
+          },
+          {
+            "bytes": 15262,
+            "path": "tests/test_noninferiority.py",
+            "sha256": "20804bff0dc379965eb40eb5249e67b1c5d5dc8a3e259abd612aa41f3b77e014"
+          }
+        ],
+        "evidence_types": [],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "HEUR-001",
+        "maturity": "exploratory",
+        "model_validity": "approximate",
+        "outcome": "not-assessed",
+        "path": "claims/HEUR-001.md",
+        "quantifier": "methodological",
+        "references": [],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "826cae882a8854f039e55e6e107ce0b931c7a3396f19d13df4ff2f391b31be07",
+        "subclaims": [],
+        "title": "Heuristics generalise across spots",
+        "translations": [
+          {
+            "path": "claims/fr/HEUR-001.md",
+            "sha256": "3b7367bd9a21b2cac150f853a3573481d5f9554b4c5e9d2ba90e36754193aa06"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 790,
+            "path": "examples/icm_chip_vs_dollar.py",
+            "sha256": "eac0add3f90c5585674711de236c12e47b35ad37f9ad9f9842b1682d6f0ab164"
+          },
+          {
+            "bytes": 4087,
+            "path": "tests/test_models.py",
+            "sha256": "4ddadd6fef2825c9b0d87329b4d013a9302a23fb02ff526ed5bf1abd8e376a51"
+          },
+          {
+            "bytes": 5882,
+            "path": "tests/test_sheet_maths.py",
+            "sha256": "a8b8533b23338f669aa0f672b15bc37b68255335951d59eb9cb37c392bec8184"
+          }
+        ],
+        "evidence_types": [
+          "proof"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "ICM-001",
+        "maturity": "provisional",
+        "model_validity": "approximate",
+        "outcome": "conditional",
+        "path": "claims/ICM-001.md",
+        "quantifier": "universal",
+        "references": [
+          "harville1973"
+        ],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "892177aa0b26132e2cb0f3ada202bb989f8d51f4937be9f92abba88aeb4eaa18",
+        "subclaims": [],
+        "title": "ICM gives the true monetary value of a stack",
+        "translations": [
+          {
+            "path": "claims/fr/ICM-001.md",
+            "sha256": "faba80359496b35738e84e115fa085ace39fcc53da2bc64f8388ffd543b044b2"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 1153,
+            "path": "examples/zero_skill_pareto.py",
+            "sha256": "7b8df716fa9545b5a9bdffbe6878883b1a83d3504485068686610e3978b3b0f2"
+          },
+          {
+            "bytes": 4087,
+            "path": "tests/test_models.py",
+            "sha256": "4ddadd6fef2825c9b0d87329b4d013a9302a23fb02ff526ed5bf1abd8e376a51"
+          },
+          {
+            "bytes": 5882,
+            "path": "tests/test_sheet_maths.py",
+            "sha256": "a8b8533b23338f669aa0f672b15bc37b68255335951d59eb9cb37c392bec8184"
+          }
+        ],
+        "evidence_types": [],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "STAT-001",
+        "maturity": "exploratory",
+        "model_validity": "simulated",
+        "outcome": "not-assessed",
+        "path": "claims/STAT-001.md",
+        "quantifier": "prevalence",
+        "references": [
+          "vanloon2015"
+        ],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "c9c6b3fa6bc6da9b4d655240d692d78952e9591d53b74d40601ee81212132118",
+        "subclaims": [],
+        "title": "Pareto concentration of profits shows skill",
+        "translations": [
+          {
+            "path": "claims/fr/STAT-001.md",
+            "sha256": "de1ea06765c97263571f1df7decbe6f0897a9e2786aa4a3d8cd5084d27174554"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 988,
+            "path": "examples/variance_long_run.py",
+            "sha256": "5d185d9fdccb73a4d3a784d3a95a246d88a87b6d5deaf9abf42b6e363619f03a"
+          },
+          {
+            "bytes": 4087,
+            "path": "tests/test_models.py",
+            "sha256": "4ddadd6fef2825c9b0d87329b4d013a9302a23fb02ff526ed5bf1abd8e376a51"
+          },
+          {
+            "bytes": 5882,
+            "path": "tests/test_sheet_maths.py",
+            "sha256": "a8b8533b23338f669aa0f672b15bc37b68255335951d59eb9cb37c392bec8184"
+          }
+        ],
+        "evidence_types": [
+          "proof",
+          "simulation"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "STAT-002",
+        "maturity": "provisional",
+        "model_validity": "approximate",
+        "outcome": "conditional",
+        "path": "claims/STAT-002.md",
+        "quantifier": "comparative",
+        "references": [],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "863fecdc6f5f295a11a0e195400c949f3010572bbebdfa0fc83e74a5cf6e92ac",
+        "subclaims": [],
+        "title": "A few thousand hands reveal your true winrate",
+        "translations": [
+          {
+            "path": "claims/fr/STAT-002.md",
+            "sha256": "d26e4693009b797e56e014a8944ea3c17463f960665dacbda9cad9b85443ef91"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 988,
+            "path": "examples/variance_long_run.py",
+            "sha256": "5d185d9fdccb73a4d3a784d3a95a246d88a87b6d5deaf9abf42b6e363619f03a"
+          },
+          {
+            "bytes": 4087,
+            "path": "tests/test_models.py",
+            "sha256": "4ddadd6fef2825c9b0d87329b4d013a9302a23fb02ff526ed5bf1abd8e376a51"
+          },
+          {
+            "bytes": 5882,
+            "path": "tests/test_sheet_maths.py",
+            "sha256": "a8b8533b23338f669aa0f672b15bc37b68255335951d59eb9cb37c392bec8184"
+          }
+        ],
+        "evidence_types": [
+          "proof",
+          "counterexample",
+          "simulation"
+        ],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "STAT-003",
+        "maturity": "provisional",
+        "model_validity": "exact",
+        "outcome": "contradicted",
+        "path": "claims/STAT-003.md",
+        "quantifier": "universal",
+        "references": [],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "efb57229c95c7d5b5a029c7aee7b7069963aea42b2fad9ea15b67e63db29a46e",
+        "subclaims": [],
+        "title": "Variance disappears in the long run",
+        "translations": [
+          {
+            "path": "claims/fr/STAT-003.md",
+            "sha256": "87fcad32a47934559077f69395c478a98cd46a0b34aa781b2b80dc56d58a06ef"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 3999,
+            "path": "examples/stat004_spot_ev_concentration.py",
+            "sha256": "6daa0293c23be8bb95127dd912a5bcbf0928c3ae7338907dbdc6e152366aeb50"
+          },
+          {
+            "bytes": 15661,
+            "path": "tests/test_spots.py",
+            "sha256": "9334147b0b36297856bbde18d31b4b1c3ea9982bed35517d355f4281e0245840"
+          }
+        ],
+        "evidence_types": [],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "STAT-004",
+        "maturity": "exploratory",
+        "model_validity": "simulated",
+        "outcome": "not-assessed",
+        "path": "claims/STAT-004.md",
+        "quantifier": "prevalence",
+        "references": [],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "3dfcf66f4305a54395be2871a7a834b73ea5a65361b6369ec12fed699baf7844",
+        "subclaims": [],
+        "title": "About 20 % of spots generate about 80 % of expected value",
+        "translations": [
+          {
+            "path": "claims/fr/STAT-004.md",
+            "sha256": "745333920fe35e745b7fde554cacd9946480825212a4707a446bf357048f4b61"
+          }
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "bytes": 3097,
+            "path": "examples/stat005_spot_priority.py",
+            "sha256": "3a9aa1b0b85b791fcc303dc382fe338544322f12aa4a0bf20e597ae264439741"
+          },
+          {
+            "bytes": 15661,
+            "path": "tests/test_spots.py",
+            "sha256": "9334147b0b36297856bbde18d31b4b1c3ea9982bed35517d355f4281e0245840"
+          }
+        ],
+        "evidence_types": [],
+        "experiments": [],
+        "external_validity": "untested",
+        "id": "STAT-005",
+        "maturity": "exploratory",
+        "model_validity": "simulated",
+        "outcome": "not-assessed",
+        "path": "claims/STAT-005.md",
+        "quantifier": "prevalence",
+        "references": [],
+        "review": "unreviewed",
+        "schema": 2,
+        "sha256": "4195cfc21b48a5f72cd4279f81f1708296e5704ec9b8edc721b2d956c8e22121",
+        "subclaims": [
+          {
+            "evidence_types": [],
+            "id": "STAT-005-a",
+            "note": "Needs an authorised, pre-registered hand-history study (issue #27).",
+            "outcome": "not-assessed"
+          },
+          {
+            "evidence_types": [
+              "counterexample",
+              "proof"
+            ],
+            "id": "STAT-005-b",
+            "note": "Impact depends on loss per occurrence as well as frequency.",
+            "outcome": "contradicted"
+          }
+        ],
+        "title": "The most common spots hold most of the recoverable EV and should be studied first",
+        "translations": [
+          {
+            "path": "claims/fr/STAT-005.md",
+            "sha256": "c9622baa91a612a939ee259ba76ddb55f859d2e301ca85db3ec434acd53432ae"
+          }
+        ]
+      }
+    ]
+  },
+  "data": {
+    "excluded": [
+      "raw hand histories and any export containing personally identifying information",
+      "third-party datasets whose licence does not allow redistribution"
+    ],
+    "note": "No real player hand histories are part of a release; see docs/RELEASES.md.",
+    "permitted": []
+  },
+  "environment": {
+    "optional_backends": {
+      "openspiel": false,
+      "poker_eval": false,
+      "pyspiel": true
+    },
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python_implementation": "CPython",
+    "python_version": "3.13.13",
+    "seeds": {
+      "examples/eq001_raw_equity.py": [
+        7
+      ],
+      "examples/fpdb_contract_demo.py": [
+        7
+      ],
+      "examples/solver_verification.py": [
+        3
+      ],
+      "examples/stat004_spot_ev_concentration.py": [
+        1
+      ],
+      "examples/zero_skill_pareto.py": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "experiments": {
+    "entries": 24,
+    "ids": [
+      "ev001-bad-price",
+      "ev002-protection",
+      "ev003-mutual-profit",
+      "eq001-flop-equity",
+      "eq001-preflop-monte-carlo",
+      "gto001-floor-not-ceiling",
+      "gto002-cfr-floor",
+      "gto002-abstraction",
+      "gto002-node-lock",
+      "gto002-multiplayer",
+      "gto003-rounding",
+      "exp001-deviation",
+      "stat001-zero-skill",
+      "stat002-intervals",
+      "stat003-long-run",
+      "stat004-concentration",
+      "stat004-bootstrap",
+      "stat004-coverage",
+      "stat005-priority",
+      "stat005-noise",
+      "heur001-scenarios",
+      "icm001-example",
+      "complex001-edge",
+      "river-cfr-convergence"
+    ],
+    "parsed": true,
+    "path": "results/manifest.toml",
+    "sha256": "3ed645e6f2f88496b65341e3b7992e4ac369141173a53ad0e23a4562654b59b6"
+  },
+  "generated_results": [
+    {
+      "bytes": 2140,
+      "path": "data/pokereval/polar_river_it200000_seed1.txt",
+      "sha256": "540e9134cd82a62cfb0d45098c762808710796a7457467f5f85aa045836474d3"
+    },
+    {
+      "bytes": 2139,
+      "path": "data/pokereval/polar_river_it200000_seed1_exact.txt",
+      "sha256": "ad78ee0a082d2f83b32ade63a7cc198c31dbbffb0924ef92ddd523e0ee65bc9d"
+    },
+    {
+      "bytes": 2142,
+      "path": "data/pokereval/polar_river_it200000_seed2.txt",
+      "sha256": "656dc30997dfe28319696056b15e735e005f9b5514fb0aee5d725aa6b0df4e25"
+    },
+    {
+      "bytes": 2140,
+      "path": "data/pokereval/polar_river_it200000_seed2_exact.txt",
+      "sha256": "1ce30890a19618d3da25f861e6dc88e0268fa06277566ac73e456f164b752845"
+    },
+    {
+      "bytes": 2136,
+      "path": "data/pokereval/polar_river_it20000_seed1.txt",
+      "sha256": "130ad5402c818ae55c7bf1bfeff522638c000a7069c1ed001f3093274b96bc24"
+    },
+    {
+      "bytes": 2135,
+      "path": "data/pokereval/polar_river_it20000_seed1_exact.txt",
+      "sha256": "a0114b5b9125f2630dd632d8cce1f8cf22abed171fb2ce21862f2606099b3686"
+    },
+    {
+      "bytes": 2137,
+      "path": "data/pokereval/polar_river_it20000_seed2.txt",
+      "sha256": "db66bc6948b1e24bd3f0cb0c2842754a5b1cbaf024696f48ef84b9f49c439ef4"
+    },
+    {
+      "bytes": 2140,
+      "path": "data/pokereval/polar_river_it20000_seed2_exact.txt",
+      "sha256": "d03c59bde74aa1a7ea10a83dfd3332bb0149b983a54f5b26d3ae72173f92094a"
+    },
+    {
+      "bytes": 2131,
+      "path": "data/pokereval/polar_river_it2000_seed1.txt",
+      "sha256": "669872cb71223280cd98ac923aa83d3f81e23892e60dc85ef42880bd5a9c78f1"
+    },
+    {
+      "bytes": 2134,
+      "path": "data/pokereval/polar_river_it2000_seed1_exact.txt",
+      "sha256": "dd04e777c30f7db00e4d0e5f1b8d0340c36d021211ad495b1c41911c9502e27b"
+    },
+    {
+      "bytes": 2132,
+      "path": "data/pokereval/polar_river_it2000_seed2.txt",
+      "sha256": "31579b8b5e9584af4bb0d6cd1a57ecf85fa1151734f18d30e562fbf1c1fb35c2"
+    },
+    {
+      "bytes": 2135,
+      "path": "data/pokereval/polar_river_it2000_seed2_exact.txt",
+      "sha256": "c094e4a7d1d647d013733c45540566cae867280982e95db84c190a6261d3aab5"
+    }
+  ],
+  "manifest_version": 1,
+  "reconstruction": {
+    "checkout": "git clone https://github.com/jejellyroll-fr/poker-claims-lab && git checkout 6b67dd920a4f85d65b80da3403ef87d3b952ee78",
+    "evidence": "python scripts/release_manifest.py --ref v0.1.3",
+    "install": "python -m pip install -e \".[dev]\"",
+    "tolerances": "Numerical checks use the tolerances of the tests in tests/; seeded simulations must reproduce their seed values.",
+    "verify": "python -m poker_claims_lab check && python -m pytest"
+  },
+  "release": {
+    "commit": "6b67dd920a4f85d65b80da3403ef87d3b952ee78",
+    "describe": "v0.1.3-0-g6b67dd9",
+    "dirty": false,
+    "ref": "v0.1.3",
+    "source": "working tree",
+    "tag": "v0.1.3",
+    "version": "0.1.3"
+  },
+  "software": {
+    "license": "Apache-2.0",
+    "name": "poker-claims-lab",
+    "optional_dependencies": [
+      "dev"
+    ],
+    "repository": "https://github.com/jejellyroll-fr/poker-claims-lab",
+    "requires_python": ">=3.11"
+  }
+}
