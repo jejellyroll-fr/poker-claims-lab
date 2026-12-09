@@ -183,6 +183,22 @@ entry with `--record`, commits the entry, and pushes the tag and `main`
 together. Nothing leaves the clone before that push, so a failure leaves the tag
 and both commits local.
 
+To see what the cut would do, run it with `--dry-run`:
+
+```bash
+sh scripts/cut_release.sh --dry-run v0.1.3
+```
+
+It runs the preflight, then prints every step of the cut in the order the cut
+takes them: the claim checks, the tag checks, the test suite, the tag, the
+manifest, its commit, the tag move, the record entry, its commit and the push.
+It then stops: no check runs, no tag, commit or push is made, and only the
+preflight reads the remote. The printed lines come from the script's own `run`
+calls, so the plan cannot name a step the cut does not take. Every step after
+the preflight goes through `run`, and a test fails if a step skips it, if a
+command follows the last step, or if the preflight opens a command outside a
+short list of read-only ones or writes into a file.
+
 A pushed tag is checked once more, from the other side. CI already runs on
 every `v*` tag push, so one of its steps calls
 [`scripts/check_pushed_tag.sh`](../scripts/check_pushed_tag.sh): it puts main's

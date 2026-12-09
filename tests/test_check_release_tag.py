@@ -823,9 +823,9 @@ def cut_ready(tmp_path: Path) -> tuple[Path, Path]:
 #: The commands ``cut_release.sh`` must run before it creates the tag, in the
 #: order it runs them. A release cut from a tree that fails is not a release.
 CHECKS_BEFORE_THE_TAG = (
-    '"$python" -m poker_claims_lab check',
-    '"$python" scripts/check_release_tag.py --all',
-    '"$python" -m pytest',
+    'run "$python" -m poker_claims_lab check',
+    'run "$python" scripts/check_release_tag.py --all',
+    'run "$python" -m pytest',
 )
 
 
@@ -838,6 +838,137 @@ def script_commands(script: Path) -> list[str]:
     ]
 
 
+def steps_of_the_cut() -> list[str]:
+    """The command lines cut_release.sh runs, between its two step markers.
+
+    A comment or a blank line is not a step. ``run`` is the only way a command
+    gets executed, so this list is also the list a dry run prints.
+    """
+    lines = CUT.read_text(encoding="utf-8").splitlines()
+    start = lines.index("# steps begin")
+    end = lines.index("# steps end")
+    return [
+        line.strip()
+        for line in lines[start + 1 : end]
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+
+#: The commands the preflight may open, and only these: each one only reads.
+#: A git call carries its subcommand, so a writing one is not on the list.
+READ_ONLY_COMMANDS = {
+    "[",
+    "cd",
+    "echo",
+    "fail",
+    "git ls-remote",
+    "git rev-parse",
+    "git status",
+    "set",
+    "shift",
+}
+#: Words that open no command of their own.
+KEYWORDS = {"do", "done", "elif", "else", "esac", "fi", "if", "then"}
+#: Where a command starts: a keyword, an operator, a substitution, the line.
+#: A word stops at ``$``, so the ``git`` of ``branch=$(git ...)`` is reached.
+STARTS = re.compile(
+    r"(?:\bthen\b|\belse\b|\belif\b|\bif\b|\bdo\b|\|\||&&|;|\$\(|^)"
+    r"\s*([^\s;|&()$]+)"
+)
+#: A quoted message holds no command, so it comes off before the search. Text
+#: with a ``$`` stays: it may wrap a substitution, whose commands must be seen.
+NO_MESSAGES = re.compile(r'"[^"$]*"|\'[^\'$]*\'')
+#: A redirection that writes a file, unlike ``>/dev/null`` and ``2>&1``.
+WRITES = re.compile(r">(?!\s*/dev/null|&\d)")
+
+
+def preflight_lines() -> list[tuple[int, str]]:
+    """The lines of the preflight, numbered, before the first step marker.
+
+    Comments, blanks and function bodies are left out: a body runs only where a
+    step calls it, so it cannot change anything before the plan is printed.
+    """
+    lines = CUT.read_text(encoding="utf-8").splitlines()
+    kept = []
+    in_body = False
+    for number, line in enumerate(lines[: lines.index("# steps begin")], start=1):
+        text = line.strip()
+        if text == "}":
+            in_body = False
+        elif in_body or not text or text.startswith("#"):
+            continue
+        elif re.fullmatch(r"[A-Za-z_]\w*\(\) \{", text):
+            in_body = True
+        else:
+            kept.append((number, text))
+    return kept
+
+
+def preflight_commands() -> list[tuple[str, int, str]]:
+    """(command, line number, line) for every command the preflight opens."""
+    found = []
+    for number, line in preflight_lines():
+        plain = NO_MESSAGES.sub("", line)
+        for match in STARTS.finditer(plain):
+            word = match.group(1)
+            if word in KEYWORDS or "=" in word:
+                continue
+            if word == "git":
+                rest = plain[match.end(1) :].split()
+                word = "git " + rest[0] if rest else word
+            found.append((word, number, line))
+    return found
+
+
+def test_every_step_of_the_release_cut_goes_through_run():
+    """A step outside ``run`` would be missing from the dry run's plan.
+
+    ``--dry-run`` prints a step by running it with ``run`` inert, so there is
+    one list of steps, not two. The cut is therefore the marked region, and
+    nothing that changes the repository may sit outside it: the preflight above
+    only reads, and one summary line below reports the cut.
+    """
+    lines = CUT.read_text(encoding="utf-8").splitlines()
+    steps = steps_of_the_cut()
+    assert steps, "the step markers hold no command: update this test"
+    stray = [line for line in steps if not line.startswith(("run ", "announce "))]
+    assert not stray, (
+        "a step of the cut does not go through run, so a dry run omits it:\n"
+        + "\n".join(stray)
+    )
+    # The push is the last thing the cut does.
+    assert steps[-1] == 'run git push "$remote" "refs/tags/$tag" "refs/heads/$branch"'
+    # The preflight runs in a dry run too, so it may not open a command that
+    # writes: that write would happen while the plan prints and would not be
+    # in the plan. Anything else belongs in the steps, where both modes pass.
+    commands = preflight_commands()
+    unlisted = [item for item in commands if item[0] not in READ_ONLY_COMMANDS]
+    assert not unlisted, (
+        f"the preflight of scripts/cut_release.sh:{unlisted[0][1]} opens "
+        f"{unlisted[0][0]!r}, which is not a read-only command "
+        f"({', '.join(sorted(READ_ONLY_COMMANDS))}):\n    {unlisted[0][2]}\n"
+        "move it to the steps, or add it to READ_ONLY_COMMANDS if it only reads"
+    )
+    redirected = [
+        item
+        for item in preflight_lines()
+        if WRITES.search(NO_MESSAGES.sub("", item[1]))
+    ]
+    assert not redirected, (
+        f"the preflight of scripts/cut_release.sh:{redirected[0][0]} redirects "
+        f"into a file, which writes while a dry run prints:\n    {redirected[0][1]}"
+    )
+    # And one line alone follows the markers: the report the real cut prints.
+    after = [
+        line.strip()
+        for line in lines[lines.index("# steps end") + 1 :]
+        if line.strip() and not line.strip().startswith("#")
+    ]
+    assert after == [
+        '[ "$dry_run" = 1 ] || echo "cut $tag: tag and $branch pushed to $remote"'
+    ]
+
+
 def test_the_release_script_creates_the_tag_after_the_checks_and_the_tests():
     """The tag is what publishes the tree, so nothing may move it earlier.
 
@@ -845,7 +976,7 @@ def test_the_release_script_creates_the_tag_after_the_checks_and_the_tests():
     instead of only that the cut failed.
     """
     commands = script_commands(CUT)
-    creating = [number for number, line in enumerate(commands) if re.match(r'^git tag "', line)]
+    creating = [number for number, line in enumerate(commands) if line.startswith('run git tag "')]
     assert creating, "cut_release.sh no longer creates the tag: update this test"
     tag = creating[0]
     for command in CHECKS_BEFORE_THE_TAG:
@@ -859,12 +990,15 @@ def test_the_release_script_creates_the_tag_after_the_checks_and_the_tests():
 
 
 def run_cut(
-    repo: Path, tag: str = TAG, extra_env: dict[str, str] | None = None
+    repo: Path,
+    tag: str = TAG,
+    extra_env: dict[str, str] | None = None,
+    dry_run: bool = False,
 ) -> subprocess.CompletedProcess:
     # The script commits, so the identity comes from the environment, and the
     # checkout has no .venv for it to prefer.
     return subprocess.run(
-        ["sh", "scripts/cut_release.sh", tag],
+        ["sh", "scripts/cut_release.sh", *(["--dry-run"] if dry_run else []), tag],
         cwd=repo,
         env={
             **os.environ,
@@ -913,6 +1047,49 @@ def claim_ready(tmp_path: Path) -> tuple[Path, Path]:
     write(repo, "claims/A-001.md", BROKEN_SHEET)
     commit(repo, "a sheet the claim check rejects")
     return repo, bare
+
+
+def test_the_release_script_dry_run_prints_the_whole_cut_and_changes_nothing(tmp_path):
+    repo, bare = cut_ready(tmp_path)
+    head = git(repo, "rev-parse", "HEAD")
+    tags = git(repo, "tag", "--list")
+
+    result = run_cut(repo, dry_run=True)
+
+    assert result.returncode == 0
+    assert (
+        f"dry run: {TAG} from main, pushed to origin. "
+        "Nothing runs and nothing changes." in result.stdout
+    )
+    # The plan is the whole cut, in order: the three checks, then the tag, the
+    # manifest, its commit, the tag move, the record entry, its commit, the push.
+    printed = [line for line in result.stdout.splitlines() if re.match(r"^\s*\d+\. ", line)]
+    assert [line.split(". ", 1)[1] for line in printed] == [
+        f"{sys.executable} -m poker_claims_lab check",
+        f"{sys.executable} scripts/check_release_tag.py --all",
+        f"{sys.executable} -m pytest",
+        f"git tag {TAG}",
+        f"{sys.executable} scripts/release_manifest.py --ref {TAG} "
+        f"--out releases/{TAG}/manifest.json",
+        f"git add releases/{TAG}/manifest.json",
+        f"git commit -q -m 'Add the {TAG} manifest'",
+        f"git tag -f {TAG}",
+        f"{sys.executable} scripts/check_release_tag.py --record {TAG}",
+        "git add releases/registry.json",
+        f"git commit -q -m 'Record {TAG}'",
+        "git push origin refs/tags/v9.9.9 refs/heads/main",
+    ]
+    # Nothing ran, and the plan is not a second list: one line per step of the cut.
+    assert "running the claim checks" not in result.stdout
+    assert "claim sheets valid" not in result.stdout
+    assert len(printed) == sum(1 for step in steps_of_the_cut() if step.startswith("run "))
+    # Nothing exists: the same commit, the same tags, a clean tree, no manifest
+    # and nothing on the remote.
+    assert git(repo, "rev-parse", "HEAD") == head
+    assert git(repo, "tag", "--list") == tags
+    assert git(repo, "status", "--porcelain") == ""
+    assert not (repo / "releases" / TAG / "manifest.json").exists()
+    assert remote_tags(bare) == []
 
 
 def test_the_release_script_refuses_a_tree_whose_claim_checks_fail(tmp_path):
