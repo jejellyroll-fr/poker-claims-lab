@@ -810,14 +810,17 @@ def relative_links(path: Path) -> list[str]:
     ]
 
 
-def test_every_relative_link_in_the_release_notes_points_at_a_file_that_exists():
-    """A moved doc or sheet must not leave a broken link in a published note."""
-    links = [
-        (path, target)
-        for path in sorted((ROOT / "releases").glob("*/RELEASE_NOTES.md"))
-        for target in relative_links(path)
-    ]
-    assert links, "no relative link in the release notes, so this test guards nothing"
+def documentation() -> list[Path]:
+    """Every markdown file whose relative links must resolve: docs and notes."""
+    return sorted((ROOT / "docs").rglob("*.md")) + sorted(
+        (ROOT / "releases").glob("*/RELEASE_NOTES.md")
+    )
+
+
+def test_every_relative_link_in_the_documentation_points_at_a_file_that_exists():
+    """A moved doc or sheet must not leave a broken link anywhere in docs/."""
+    links = [(path, target) for path in documentation() for target in relative_links(path)]
+    assert links, "no relative link in docs/ or the release notes, so this test guards nothing"
     broken = [
         f"{path.relative_to(ROOT)} links to {target!r}, which does not exist"
         for path, target in links
