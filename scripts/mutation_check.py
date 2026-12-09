@@ -176,6 +176,27 @@ MUTANTS: tuple[Mutant, ...] = (
         ("tests/test_properties.py", "tests/test_sheet_maths.py"),
         "normalisation", "a share of profits returned as an absolute amount",
     ),
+    Mutant(
+        "icm_risk_premium_numerator", "icm.py",
+        "    needed = (base - lose) / (win - lose)",
+        "    needed = (win - base) / (win - lose)",
+        ("tests/test_models.py", "tests/test_sheet_maths.py"),
+        "formula", "the break-even equity is measured from the win instead of the call cost",
+    ),
+    Mutant(
+        "noninferiority_bounds_swapped", "noninferiority.py",
+        "    upper, lower = degradation + t * se, degradation - t * se",
+        "    upper, lower = degradation - t * se, degradation + t * se",
+        ("tests/test_noninferiority.py",),
+        "comparison", "the degradation's upper and lower bounds are swapped, so the margin is read from the wrong side",
+    ),
+    Mutant(
+        "bootstrap_interval_low", "spots.py",
+        "    lo = valid[int((1 - confidence) / 2 * (len(valid) - 1))]",
+        "    lo = valid[int((1 + confidence) / 2 * (len(valid) - 1))]",
+        ("tests/test_spots.py",),
+        "formula", "the lower percentile is drawn from the upper tail, so the interval collapses to its high end",
+    ),
     # --- mutants expected to be equivalent, kept to show the classification ---
     Mutant(
         "kuhn_alpha_bound", "kuhn.py",
