@@ -405,6 +405,50 @@ def test_the_roadmap_names_the_newest_release():
     )
 
 
+USAGE_LINE = re.compile(r"^\s*(?:python |sh |git )")
+EXAMPLE_PHRASE = re.compile(r"for example v\d+\.\d+\.\d+")
+
+
+def usage_examples(source: Path) -> list[tuple[int, str]]:
+    """(line number, text) of the usage examples a script shows.
+
+    Two shapes: a command indented in the module docstring, as a reader types
+    it, and the ``for example vX.Y.Z`` phrase of a help or error message.
+    """
+    return [
+        (number, line)
+        for number, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1)
+        if USAGE_LINE.match(line) or EXAMPLE_PHRASE.search(line)
+    ]
+
+
+def test_script_usage_examples_name_the_newest_release():
+    """The checker's usage block named v0.1.1 after v0.1.3 was published.
+
+    A tag that does not exist is a shape, not a release, so it is not judged:
+    ``--ref v1.0.0`` shows the argument, not the current release.
+    """
+    tags = released_tags()
+    if not tags:
+        pytest.skip("no released tag in this checkout; CI fetches tags")
+    newest = max(tags, key=version_key)
+    named: list[str] = []
+    stale: list[str] = []
+    for source in sorted((ROOT / "scripts").glob("*.py")):
+        for number, line in usage_examples(source):
+            for tag in re.findall(r"v\d+\.\d+\.\d+", line):
+                if tag not in tags:
+                    continue
+                named.append(tag)
+                if version_key(tag) < version_key(newest):
+                    stale.append(f"{source.name}:{number}: {line.strip()}")
+    assert named, "no script usage example names a released tag, so this test guards nothing"
+    assert not stale, (
+        f"{newest} is the newest release, so a usage example must not name an older tag:\n"
+        + "\n".join(stale)
+    )
+
+
 def test_example_release_commands_name_the_newest_release():
     """An example named v0.1.1 after v0.1.3 was published: the roadmap drifted too.
 

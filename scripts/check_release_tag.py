@@ -1,9 +1,9 @@
 """Check that a release tag ships a manifest describing its tagged tree.
 
-    python scripts/check_release_tag.py v0.1.1
+    python scripts/check_release_tag.py v0.1.3
     python scripts/check_release_tag.py --all
     python scripts/check_release_tag.py --record v0.1.3
-    python scripts/check_release_tag.py v0.1.1 --repo /path/to/checkout
+    python scripts/check_release_tag.py v0.1.3 --repo /path/to/checkout
 
 A manifest cannot contain the SHA of the commit that adds it, so a release tag
 points at the commit that ships ``releases/<tag>/manifest.json`` and the
@@ -228,7 +228,7 @@ def verify(root: Path, tag: str) -> tuple[list[str], int]:
 
     if not tag or tag.startswith("refs/") or tag.startswith("-"):
         return [
-            f"{tag!r} is not a tag name; pass the tag under refs/tags/, for example v0.1.1"
+            f"{tag!r} is not a tag name; pass the tag under refs/tags/, for example v0.1.3"
         ], 0
     problems: list[str] = []
     if not TAG_NAME.fullmatch(tag):
@@ -493,7 +493,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Verify that release tags ship the manifests that describe them."
     )
     parser.add_argument(
-        "tag", nargs="?", help="release tag under refs/tags/, for example v0.1.1"
+        "tag", nargs="?", help="release tag under refs/tags/, for example v0.1.3"
     )
     parser.add_argument(
         "--all",
