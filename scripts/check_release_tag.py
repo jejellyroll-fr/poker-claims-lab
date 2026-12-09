@@ -2,7 +2,7 @@
 
     python scripts/check_release_tag.py v0.1.1
     python scripts/check_release_tag.py --all
-    python scripts/check_release_tag.py --record v0.1.2
+    python scripts/check_release_tag.py --record v0.1.3
     python scripts/check_release_tag.py v0.1.1 --repo /path/to/checkout
 
 A manifest cannot contain the SHA of the commit that adds it, so a release tag

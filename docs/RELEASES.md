@@ -168,7 +168,7 @@ main rather than from the tagged tree.
 Those steps are one command:
 
 ```bash
-sh scripts/cut_release.sh v0.1.2
+sh scripts/cut_release.sh v0.1.3
 ```
 
 It refuses to start unless the branch is `main`, the working tree is clean,
