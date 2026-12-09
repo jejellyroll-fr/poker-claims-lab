@@ -812,6 +812,9 @@ def cut_ready(tmp_path: Path) -> tuple[Path, Path]:
     # release_manifest.py reads the TOML front matter of every sheet; the other
     # tests never build one, so this fixture gives A-001 its block.
     write(repo, "claims/A-001.md", '<!--\n+++\nid = "A-001"\n+++\n-->\n')
+    # The script runs the test suite before it tags, so the fixture ships one
+    # passing test: enough for pytest to exit 0.
+    write(repo, "tests/test_smoke.py", "def test_smoke():\n    assert True\n")
     commit(repo, "give the sheet its front matter")
     return repo, bare
 
@@ -847,10 +850,26 @@ def test_the_release_script_cuts_a_tag_end_to_end(tmp_path):
     assert remote_tags(bare) == [TAG]
     assert remote_branches(bare) == ["main"]
     assert "checked 2 tags" in result.stdout + result.stderr
+    # The checks and the tests ran before the tag was created.
+    assert "running the claim checks" in result.stdout
+    assert "running the test suite" in result.stdout
     # The tag verifies on its own: manifest, notes and parent commit.
     assert run(repo).returncode == 0
     pushed = json.loads(git(bare, "show", f"main:{REGISTRY}"))
     assert pushed["releases"] == registry_entries(repo)
+
+
+def test_the_release_script_refuses_a_tree_whose_tests_fail(tmp_path):
+    repo, bare = cut_ready(tmp_path)
+    write(repo, "tests/test_failing.py", "def test_fails():\n    assert False\n")
+    commit(repo, "a test that fails")
+
+    result = run_cut(repo)
+
+    assert result.returncode != 0
+    # Nothing was created: no tag here, nothing on the remote.
+    assert git(repo, "tag", "--list") == "v0.1.0"
+    assert remote_tags(bare) == []
 
 
 def test_the_release_script_refuses_a_dirty_tree(tmp_path):

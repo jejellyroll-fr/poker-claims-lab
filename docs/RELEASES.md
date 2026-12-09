@@ -39,7 +39,7 @@ cumulative; a release never waives one because it is small.
 | Every generated header and French index is up to date | `check` (fails on stale files) |
 | English and French sheets agree structurally and are current | `check` + `tests/test_translations.py` |
 | Every sheet has a row in the [review ledger](REVIEW_LEDGER.md) | `check` |
-| The full test suite passes on the supported Python versions | CI |
+| The full test suite passes on the supported Python versions | CI, and `scripts/cut_release.sh` before it creates the tag |
 | Every published number comes from a listed evidence path | `tests/test_sheet_maths.py`, issue #24 checks |
 | The tagged commit ships the manifest that describes its content | `tests/test_release.py` (tag name, parent commit, diff and digests), `scripts/release_manifest.py --ref <tag>` |
 | The tag is recorded at the commit it names, with the digest of its manifest | `scripts/check_release_tag.py --all` (`releases/registry.json` on `main`) |
@@ -173,7 +173,11 @@ sh scripts/cut_release.sh v0.1.3
 
 It refuses to start unless the branch is `main`, the working tree is clean,
 `releases/<tag>/RELEASE_NOTES.md` is in the tree, and neither the clone nor
-`origin` has the tag. It then creates the tag on the release commit, writes the
+`origin` has the tag. It then runs the claim checks
+(`poker_claims_lab check`, or `python -m poker_claims_lab check` when the
+environment's scripts directory is not on `PATH`), the tag checks (`--all`)
+and the full test suite (`python -m pytest`), all before the tag exists, so a
+tree that fails is never tagged. It then creates the tag on the release commit, writes the
 manifest for it, commits the manifest, moves the tag to that commit, records the
 entry with `--record`, commits the entry, and pushes the tag and `main`
 together. Nothing leaves the clone before that push, so a failure leaves the tag
