@@ -9,6 +9,7 @@ checks that run against the real releases.
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -819,7 +820,47 @@ def cut_ready(tmp_path: Path) -> tuple[Path, Path]:
     return repo, bare
 
 
-def run_cut(repo: Path, tag: str = TAG) -> subprocess.CompletedProcess:
+#: The commands ``cut_release.sh`` must run before it creates the tag, in the
+#: order it runs them. A release cut from a tree that fails is not a release.
+CHECKS_BEFORE_THE_TAG = (
+    '"$python" -m poker_claims_lab check',
+    '"$python" scripts/check_release_tag.py --all',
+    '"$python" -m pytest',
+)
+
+
+def script_commands(script: Path) -> list[str]:
+    """The command lines of a shell script, in order, with no blank or comment."""
+    return [
+        line.strip()
+        for line in script.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+
+def test_the_release_script_creates_the_tag_after_the_checks_and_the_tests():
+    """The tag is what publishes the tree, so nothing may move it earlier.
+
+    Read as text rather than run, so the test says which line is out of place
+    instead of only that the cut failed.
+    """
+    commands = script_commands(CUT)
+    creating = [number for number, line in enumerate(commands) if re.match(r'^git tag "', line)]
+    assert creating, "cut_release.sh no longer creates the tag: update this test"
+    tag = creating[0]
+    for command in CHECKS_BEFORE_THE_TAG:
+        runs = [number for number, line in enumerate(commands) if line == command]
+        assert runs, f"cut_release.sh no longer runs {command}"
+        assert runs[0] < tag, (
+            f"cut_release.sh creates the tag at command {tag + 1} "
+            f"before it runs {command} at {runs[0] + 1}: the checks and the tests "
+            "must finish first, or a tree that fails is tagged"
+        )
+
+
+def run_cut(
+    repo: Path, tag: str = TAG, extra_env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess:
     # The script commits, so the identity comes from the environment, and the
     # checkout has no .venv for it to prefer.
     return subprocess.run(
@@ -832,11 +873,82 @@ def run_cut(repo: Path, tag: str = TAG) -> subprocess.CompletedProcess:
             "GIT_AUTHOR_EMAIL": "release@example.invalid",
             "GIT_COMMITTER_NAME": "Release Test",
             "GIT_COMMITTER_EMAIL": "release@example.invalid",
+            **(extra_env or {}),
         },
         capture_output=True,
         text=True,
         timeout=120,
     )
+
+
+#: A sheet whose front matter is not valid TOML, so the claim check rejects it
+#: before it looks at any value. It replaces A-001, the sheet the fixture
+#: writes: the check reads the sheets in name order, so a second sheet would
+#: never be reached.
+BROKEN_SHEET = """<!--
++++
+id = "A-001"
+outcome = "unterminated
++++
+-->
+"""
+
+
+def claim_ready(tmp_path: Path) -> tuple[Path, Path]:
+    """A checkout whose claim check reads this tree, and rejects the sheet.
+
+    The checker finds the repository from the location of the package, so the
+    checkout gets its own copy of the package and ``PYTHONPATH`` points the
+    check at that copy; without it the check would read the tree the tests run
+    from. The copy is excluded from git, so the tree stays clean for the cut.
+    """
+    repo, bare = cut_ready(tmp_path)
+    shutil.copytree(
+        ROOT / "src" / "poker_claims_lab",
+        repo / "src" / "poker_claims_lab",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    exclude = repo / ".git" / "info" / "exclude"
+    exclude.write_text(exclude.read_text(encoding="utf-8") + "src/\n", encoding="utf-8")
+    write(repo, "claims/A-001.md", BROKEN_SHEET)
+    commit(repo, "a sheet the claim check rejects")
+    return repo, bare
+
+
+def test_the_release_script_refuses_a_tree_whose_claim_checks_fail(tmp_path):
+    repo, bare = claim_ready(tmp_path)
+
+    result = run_cut(repo, extra_env={"PYTHONPATH": str(repo / "src")})
+
+    assert result.returncode != 0
+    assert "running the claim checks" in result.stdout
+    # The check ran on this tree and rejected the sheet.
+    assert "invalid TOML front matter" in result.stderr
+    # The cut stopped there: the tag check and the tests never ran.
+    assert "running the tag checks" not in result.stdout
+    assert "running the test suite" not in result.stdout
+    # Nothing was created: no tag here, nothing on the remote, no commit.
+    assert TAG not in git(repo, "tag", "--list").split()
+    assert remote_tags(bare) == []
+    assert git(repo, "status", "--porcelain") == ""
+
+
+def test_the_release_script_refuses_a_tag_check_that_fails(tmp_path):
+    repo, bare = cut_ready(tmp_path)
+    # A tag with no manifest and no registry entry: --all reports it.
+    git(repo, "tag", "v8.8.8", git(repo, "rev-parse", "HEAD"))
+
+    result = run_cut(repo)
+
+    assert result.returncode != 0
+    assert "running the tag checks" in result.stdout
+    assert "v8.8.8 does not contain releases/v8.8.8/manifest.json" in result.stderr
+    # The cut stopped there: the tests never ran, so pytest was not the cause.
+    assert "running the test suite" not in result.stdout
+    # Nothing was created: no tag here, nothing on the remote, no commit.
+    assert TAG not in git(repo, "tag", "--list").split()
+    assert remote_tags(bare) == []
+    assert git(repo, "status", "--porcelain") == ""
 
 
 def test_the_release_script_cuts_a_tag_end_to_end(tmp_path):
