@@ -279,3 +279,55 @@ def exposure_control(arrival=(0.5, 0.5), opportunities=(0.5, 1.0),
                 observed_fold=expectation(folds, observed_conditional)
                 if observed_conditional is not None else None,
                 opportunity_mass=sum(opp), bet_mass=sum(observed))
+
+
+def learning_protocol():
+    """Separate prospective sequential simulation specification."""
+    return dict(version=1, seed=2026122609, hands=1000, repetitions=30,
+                base_fold=0.8, adaptation=0.3, exploration=0.1,
+                prior_fold=1, prior_call=1, pot=10, bet=10,
+                observation="fold/call observed only after a bet",
+                response="fold probability = base_fold - adaptation * prior bet fraction",
+                decision="epsilon exploration, otherwise bet if posterior mean fold > 0.5",
+                comparison="always bet and never bet, each with its own induced opponent",
+                limitation="myopic learning policy, no claim of equilibrium or optimal control")
+
+
+def learning_experiment():
+    """Evaluate the separately specified history-dependent synthetic model."""
+    cfg = learning_protocol()
+    result = {}
+    for policy in ("learning", "always_bet", "never_bet"):
+        runs = []
+        for rep in range(cfg["repetitions"]):
+            rng = Random(f'{cfg["seed"]}:{rep}')
+            bets = folds = calls = 0
+            expected = realized = 0.0
+            for t in range(cfg["hands"]):
+                # The opponent and learner use only previous observations.
+                fold_p = cfg["base_fold"] - cfg["adaptation"] * (bets / t if t else 0)
+                posterior = (folds + cfg["prior_fold"]) / (
+                    folds + calls + cfg["prior_fold"] + cfg["prior_call"])
+                explore, action_draw, outcome = rng.random(), rng.random(), rng.random()
+                if policy == "learning":
+                    bet = action_draw < 0.5 if explore < cfg["exploration"] else posterior > 0.5
+                else:
+                    bet = policy == "always_bet"
+                if bet:
+                    expected += (cfg["pot"] + cfg["bet"]) * fold_p - cfg["bet"]
+                    bets += 1
+                    if outcome < fold_p:
+                        folds += 1
+                        realized += cfg["pot"]
+                    else:
+                        calls += 1
+                        realized -= cfg["bet"]
+            runs.append((expected / cfg["hands"], realized / cfg["hands"],
+                         bets / cfg["hands"], folds + calls))
+        cols = list(zip(*runs))
+        result[policy] = dict(expected_ev_per_hand=mean(cols[0]),
+                              realized_ev_per_hand=mean(cols[1]),
+                              realized_standard_error=stdev(cols[1]) / sqrt(len(runs)),
+                              bet_frequency=mean(cols[2]),
+                              observed_opportunities=mean(cols[3]))
+    return dict(protocol=cfg, policies=result, units="incremental BB per hand")
