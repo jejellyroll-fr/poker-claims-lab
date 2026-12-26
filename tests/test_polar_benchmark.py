@@ -24,3 +24,12 @@ def test_real_card_subgame_matches_exact_polar_values():
 
 def test_separate_seeds():
     assert p.protocol()["seed"] != p.protocol()["holdout_seed"]
+
+
+def test_frozen_polar_protocol():
+    import hashlib
+    import json
+    from pathlib import Path
+    raw = (Path(__file__).resolve().parents[1] / "results/exp-002-polar-protocol-v1.json").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == "ef7bd1901ca310ace6bd6da1ec37fdf01580c03ba97ac034daca9c7368210e62"
+    assert json.loads(raw) == p.protocol()

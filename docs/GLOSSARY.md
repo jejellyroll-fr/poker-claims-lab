@@ -696,7 +696,7 @@ scripts directory is not on `PATH`.
 | [Law of large numbers](#law-of-large-numbers) | [STAT-003](../claims/STAT-003.md) |
 | [Square-root law](#square-root-law) | [EQ-001](../claims/EQ-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-003](../claims/STAT-003.md) |
 | [Winrate (bb/100)](#winrate) | [COMPLEX-001](../claims/COMPLEX-001.md) · [STAT-001](../claims/STAT-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-003](../claims/STAT-003.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
-| [Sample and sample size](#sample) | [HEUR-001](../claims/HEUR-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
+| [Sample and sample size](#sample) | [EXP-002](../claims/EXP-002.md) · [HEUR-001](../claims/HEUR-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-004](../claims/STAT-004.md) · [STAT-005](../claims/STAT-005.md) |
 | [Standard error](#standard-error) | [EQ-001](../claims/EQ-001.md) · [HEUR-001](../claims/HEUR-001.md) · [STAT-002](../claims/STAT-002.md) · [STAT-005](../claims/STAT-005.md) |
 | [Confidence interval](#confidence-interval) | [EQ-001](../claims/EQ-001.md) · [HEUR-001](../claims/HEUR-001.md) · [STAT-002](../claims/STAT-002.md) |
 | [Statistical power](#power) | [HEUR-001](../claims/HEUR-001.md) |

@@ -1,0 +1,22 @@
+{
+  "alpha": 0.05,
+  "bet": 10,
+  "calls": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "conservative": "retain equilibrium bluff frequency unless Hoeffding interval excludes 1/2",
+  "equilibrium": "value bets 1, air bets 1/2, caller calls 1/2",
+  "holdout": 200,
+  "holdout_seed": 2026122611,
+  "pot": 10,
+  "repetitions": 50,
+  "samples": [
+    20,
+    100,
+    500
+  ],
+  "seed": 2026122610,
+  "types": "equal prior value and air; caller holds bluff catcher"
+}

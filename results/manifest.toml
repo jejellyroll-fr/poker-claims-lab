@@ -1506,3 +1506,59 @@ protocol = "results/exp-002-learning-protocol-v1.json"
 name = "learning_expected_ev"
 value = 1.17166870468
 tolerance = 1e-12
+
+[[experiment]]
+id = "exp002-polar-exact"
+title = "Polar river equilibrium and legal deviations"
+claims = ["EXP-002"]
+script = "examples/exp002_polar_benchmark.py"
+test = "tests/test_polar_benchmark.py"
+kind = "exact"
+units = "incremental BB"
+seed = 0
+backend = "standard library, synthetic only"
+method = "Exact rational zero-sum polar river game with equally likely value and air."
+[experiment.inputs]
+protocol = "results/exp-002-polar-protocol-v1.json"
+[[experiment.outputs]]
+name = "equilibrium_value"
+value = 2.5
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "nash_conv"
+value = 0.0
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "under_call_response"
+value = 3.75
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "over_call_response"
+value = 3.75
+tolerance = 1e-10
+
+[[experiment]]
+id = "exp002-polar-sample"
+title = "Polar river response under finite samples"
+claims = ["EXP-002"]
+script = "examples/exp002_polar_benchmark.py"
+test = "tests/test_polar_benchmark.py"
+kind = "stochastic"
+units = "incremental BB"
+seed = 2026122610
+backend = "standard library, synthetic only"
+method = "Separate seeded calibration and held-out draws against fixed caller frequencies."
+[experiment.inputs]
+protocol = "results/exp-002-polar-protocol-v1.json"
+[[experiment.outputs]]
+name = "estimated_ev"
+value = 3.7
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "conservative_ev"
+value = 2.725
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "estimated_regret"
+value = 0.05
+tolerance = 1e-10
