@@ -56,6 +56,7 @@ checklist issue #20 asked for, and the pull-request template mirrors it.
 | [GTO-002](../claims/GTO-002.md) | full sheet | — | — | — | `unreviewed` |
 | [GTO-003](../claims/GTO-003.md) | full sheet | — | — | — | `unreviewed` |
 | [EXP-001](../claims/EXP-001.md) | full sheet | — | — | — | `unreviewed` |
+| [EXP-002](../claims/EXP-002.md) | full sheet | — | — | — | `unreviewed` |
 | [STAT-001](../claims/STAT-001.md) | full sheet | — | — | — | `unreviewed` |
 | [STAT-002](../claims/STAT-002.md) | full sheet | — | — | — | `unreviewed` |
 | [STAT-003](../claims/STAT-003.md) | full sheet | — | — | — | `unreviewed` |
@@ -65,7 +66,7 @@ checklist issue #20 asked for, and the pull-request template mirrors it.
 | [ICM-001](../claims/ICM-001.md) | full sheet | — | — | — | `unreviewed` |
 | [COMPLEX-001](../claims/COMPLEX-001.md) | full sheet | — | — | — | `unreviewed` |
 
-**None of the 16 sheets has been independently reviewed yet.** The author's
+**None of the 17 sheets has been independently reviewed yet.** The author's
 own checks, the test suite and the CI runs are *author self-audit*: they raise
 the maturity to `provisional`, never to `established`, and they never change
 `review`. The corpus stays `unreviewed` until a person who did not write a

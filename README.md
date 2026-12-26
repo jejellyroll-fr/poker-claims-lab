@@ -69,6 +69,7 @@ on, the method, and the scripts and tests that produce the evidence.
 | [GTO-002](claims/GTO-002.md) | Solver outputs apply to real opponents | 🟠 conditional |
 | [GTO-003](claims/GTO-003.md) | Simplified mixed strategies cost nothing | 🟠 conditional |
 | [EXP-001](claims/EXP-001.md) | Any deviation from GTO makes you exploitable | 🔴 contradicted |
+| [EXP-002](claims/EXP-002.md) | Pooled river folds and earlier decisions | 🔴 contradicted |
 | [STAT-001](claims/STAT-001.md) | Pareto concentration of profits shows skill | ⚪ not assessed |
 | [STAT-002](claims/STAT-002.md) | A few thousand hands reveal your true winrate | 🟠 conditional |
 | [STAT-003](claims/STAT-003.md) | Variance disappears in the long run | 🔴 contradicted |
