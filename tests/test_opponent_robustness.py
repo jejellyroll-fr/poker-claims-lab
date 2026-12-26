@@ -97,3 +97,24 @@ def test_prespecified_protocol_digest():
     assert hashlib.sha256(encoded).hexdigest() == (
         "77d6ae9c71953e906602361a6c1ced9e592b92e60f01a3f5b8321559dc093b12"
     )
+
+
+def test_learning_protocol_and_reproducibility():
+    import hashlib
+    from pathlib import Path
+    from poker_claims_lab.opponent_robustness import learning_protocol, learning_experiment
+    frozen = Path(__file__).resolve().parents[1] / "results/exp-002-learning-protocol-v1.json"
+    assert hashlib.sha256(frozen.read_bytes()).hexdigest() == "24a10e16dcb9c79b63fddfdc1bf30d46bc96e5d0ee3f44a024031075c46777fd"
+    assert json.loads(frozen.read_text()) == learning_protocol()
+    result = learning_experiment()
+    assert result == learning_experiment()
+    assert result["policies"]["never_bet"]["expected_ev_per_hand"] == 0
+    assert result["policies"]["never_bet"]["observed_opportunities"] == 0
+    assert result["policies"]["always_bet"]["bet_frequency"] == 1
+    assert result["policies"]["learning"]["expected_ev_per_hand"] > result["policies"]["always_bet"]["expected_ev_per_hand"]
+
+
+def test_frozen_protocol_matches_committed_specification():
+    from pathlib import Path
+    frozen = Path(__file__).resolve().parents[1] / "results/exp-002-opponent-protocol-v1.json"
+    assert json.loads(frozen.read_text()) == json.loads(json.dumps(protocol()))

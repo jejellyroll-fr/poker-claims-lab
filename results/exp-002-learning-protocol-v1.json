@@ -1,0 +1,18 @@
+{
+  "adaptation": 0.3,
+  "base_fold": 0.8,
+  "bet": 10,
+  "comparison": "always bet and never bet, each with its own induced opponent",
+  "decision": "epsilon exploration, otherwise bet if posterior mean fold > 0.5",
+  "exploration": 0.1,
+  "hands": 1000,
+  "limitation": "myopic learning policy, no claim of equilibrium or optimal control",
+  "observation": "fold/call observed only after a bet",
+  "pot": 10,
+  "prior_call": 1,
+  "prior_fold": 1,
+  "repetitions": 30,
+  "response": "fold probability = base_fold - adaptation * prior bet fraction",
+  "seed": 2026122609,
+  "version": 1
+}
