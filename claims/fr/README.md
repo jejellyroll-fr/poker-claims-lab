@@ -31,6 +31,7 @@ Elle ne juge jamais les personnes, seulement les idées.
 | [GTO-002](GTO-002.md) | Les sorties de solveur s'appliquent aux adversaires réels | 🟠 conditionnel |
 | [GTO-003](GTO-003.md) | Simplifier les stratégies mixtes ne coûte rien | 🟠 conditionnel |
 | [EXP-001](EXP-001.md) | Tout écart à la GTO vous rend exploitable | 🔴 contredit |
+| [EXP-002](EXP-002.md) | Fréquence de fold agrégée à la river et décisions antérieures | 🔴 contredit |
 | [STAT-001](STAT-001.md) | La concentration de Pareto des profits montre le talent | ⚪ non évalué |
 | [STAT-002](STAT-002.md) | Quelques milliers de mains révèlent votre vrai winrate | 🟠 conditionnel |
 | [STAT-003](STAT-003.md) | La variance disparaît sur le long terme | 🔴 contredit |

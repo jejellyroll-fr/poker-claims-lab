@@ -1395,3 +1395,170 @@ where = "docs/BENCHMARKS.md (the six poker-eval runs)"
 what = "reported sampled and exact NashConv per run, bluff combos and call frequencies"
 why = "recorded external fixtures in data/pokereval/, reproducible only with poker-eval at the pinned revision (PR #580) and the commands in each file header; covered by tests/test_benchmarks_doc.py and examples/solver_verification.py, not by this manifest"
 
+
+[[experiment]]
+id = "exp002-multistreet"
+title = "Pooled river folds and earlier decisions"
+claims = ["EXP-002"]
+script = "examples/exp002_multistreet.py"
+test = "tests/test_multistreet.py"
+kind = "exact"
+units = "incremental BB"
+seed = 0
+backend = "standard library; synthetic only"
+method = "Exact rational three-stage policy enumeration and public/private controls. Fixed-profile expectations use the prespecified opponent protocol."
+
+[experiment.inputs]
+protocol = "results/exp-002-opponent-protocol-v1.json"
+learning_protocol = "results/exp-002-learning-protocol-v1.json"
+
+[[experiment.outputs]]
+name = "river_gain"
+value = 5.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "turn_gain"
+value = 4.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "flop_gain"
+value = 3.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "class_a"
+value = 6.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "class_b"
+value = 6.4
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "conditioning_gain"
+value = 0.4
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "hidden_value"
+value = 6.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "mode_a"
+value = 3.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "mode_b"
+value = 4.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "mode_c"
+value = 5.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "fixed_always_bluff"
+value = 6.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "fixed_observable_bluff"
+value = 6.4
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "private_weak_check"
+value = 8.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "private_weak_bet"
+value = 6.0
+tolerance = 1e-12
+
+[[experiment.outputs]]
+name = "private_strong_bet"
+value = 12.0
+tolerance = 1e-12
+
+
+
+[[experiment]]
+id = "exp002-learning"
+title = "Synthetic across-hand learning under an adapting opponent"
+claims = ["EXP-002"]
+script = "examples/exp002_robustness.py"
+test = "tests/test_opponent_robustness.py"
+kind = "stochastic"
+units = "incremental BB per hand"
+seed = 2026122609
+backend = "standard library, synthetic only"
+method = "Seeded sequential simulation with censored observations and policy-dependent opponent response."
+[experiment.inputs]
+protocol = "results/exp-002-learning-protocol-v1.json"
+[[experiment.outputs]]
+name = "learning_expected_ev"
+value = 1.17166870468
+tolerance = 1e-12
+
+[[experiment]]
+id = "exp002-polar-exact"
+title = "Polar river equilibrium and legal deviations"
+claims = ["EXP-002"]
+script = "examples/exp002_polar_benchmark.py"
+test = "tests/test_polar_benchmark.py"
+kind = "exact"
+units = "incremental BB"
+seed = 0
+backend = "standard library, synthetic only"
+method = "Exact rational zero-sum polar river game with equally likely value and air."
+[experiment.inputs]
+protocol = "results/exp-002-polar-protocol-v1.json"
+[[experiment.outputs]]
+name = "equilibrium_value"
+value = 2.5
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "nash_conv"
+value = 0.0
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "under_call_response"
+value = 3.75
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "over_call_response"
+value = 3.75
+tolerance = 1e-10
+
+[[experiment]]
+id = "exp002-polar-sample"
+title = "Polar river response under finite samples"
+claims = ["EXP-002"]
+script = "examples/exp002_polar_benchmark.py"
+test = "tests/test_polar_benchmark.py"
+kind = "stochastic"
+units = "incremental BB"
+seed = 2026122610
+backend = "standard library, synthetic only"
+method = "Separate seeded calibration and held-out draws against fixed caller frequencies."
+[experiment.inputs]
+protocol = "results/exp-002-polar-protocol-v1.json"
+[[experiment.outputs]]
+name = "estimated_ev"
+value = 3.7
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "conservative_ev"
+value = 2.725
+tolerance = 1e-10
+[[experiment.outputs]]
+name = "estimated_regret"
+value = 0.05
+tolerance = 1e-10

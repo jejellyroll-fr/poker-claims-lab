@@ -1,0 +1,192 @@
+{
+  "adaptive_rule": "move min(0.15 * weighted aggression, first mass) to second outcome",
+  "alpha": 0.05,
+  "calibration_seed": 2026122607,
+  "conservative": "choose active only if estimated advantage exceeds a two-texture Hoeffding bound",
+  "downside": "positive part of reference EV minus policy EV under each policy's induced opponent",
+  "drift": 0.15,
+  "drift_rule": "move min(drift, first-outcome mass) to second outcome",
+  "heldout_per_texture": 200,
+  "profiles": {
+    "adaptive": [
+      [
+        0.7,
+        0.24,
+        0.06
+      ],
+      [
+        0.8,
+        0.16,
+        0.04
+      ]
+    ],
+    "fixed": [
+      [
+        0.4,
+        0.5,
+        0.1
+      ],
+      [
+        0.9,
+        0.08,
+        0.02
+      ]
+    ],
+    "overdefend": [
+      [
+        0.25,
+        0.6,
+        0.15
+      ],
+      [
+        0.35,
+        0.5,
+        0.15
+      ]
+    ],
+    "partial": [
+      [
+        0.4,
+        0.5,
+        0.1
+      ],
+      [
+        0.5,
+        0.4,
+        0.1
+      ]
+    ],
+    "reference": [
+      [
+        0.5,
+        0.4,
+        0.1
+      ],
+      [
+        0.5,
+        0.4,
+        0.1
+      ]
+    ],
+    "underdefend": [
+      [
+        0.75,
+        0.2,
+        0.05
+      ],
+      [
+        0.85,
+        0.12,
+        0.03
+      ]
+    ]
+  },
+  "reference": "best action against reference profile; not a Nash claim",
+  "regret": "maximum over four legal deterministic texture policies minus policy EV",
+  "replicates": 50,
+  "sample_sizes_per_texture": [
+    20,
+    100,
+    500
+  ],
+  "sampling": "independent synthetic categorical draws at each public texture",
+  "scenarios": [
+    {
+      "active": [
+        10.0,
+        -10.0,
+        -10.0
+      ],
+      "name": "bluff",
+      "outcomes": [
+        "fold",
+        "call",
+        "raise"
+      ],
+      "passive": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "active": [
+        10.0,
+        8.600000000000001,
+        -10.0
+      ],
+      "name": "thin_value",
+      "outcomes": [
+        "fold",
+        "call",
+        "raise"
+      ],
+      "passive": [
+        8.5,
+        6.2,
+        2.5
+      ]
+    },
+    {
+      "active": [
+        10.0,
+        2.0,
+        -10.0
+      ],
+      "name": "check_range_attack",
+      "outcomes": [
+        "fold",
+        "call",
+        "raise"
+      ],
+      "passive": [
+        4.5,
+        4.0,
+        1.5
+      ]
+    },
+    {
+      "active": [
+        10.0,
+        0.5,
+        -10.0
+      ],
+      "name": "cbet",
+      "outcomes": [
+        "fold",
+        "call",
+        "raise"
+      ],
+      "passive": [
+        5.0,
+        3.5,
+        2.0
+      ]
+    },
+    {
+      "active": [
+        28.0,
+        -8.0,
+        4.0
+      ],
+      "name": "vs_check_raise",
+      "outcomes": [
+        "bluff",
+        "value",
+        "draw"
+      ],
+      "passive": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "texture_weights": [
+    0.2,
+    0.8
+  ],
+  "uncertainty": "standard error of independent held-out replicate values",
+  "validation_seed": 2026122608,
+  "version": 1
+}

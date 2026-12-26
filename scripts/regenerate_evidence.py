@@ -444,7 +444,49 @@ def river_cfr(i: dict) -> dict:
     }
 
 
+def exp002_multistreet(i: dict) -> dict:
+    from poker_claims_lab.multistreet import published_outputs
+    from poker_claims_lab.opponent_robustness import (
+        SCENARIOS, best_policy, policy_value, private_composition_control,
+    )
+    out = published_outputs()
+    scenario = SCENARIOS[0]
+    out["fixed_always_bluff"] = policy_value(scenario, "fixed", (1, 1))
+    out["fixed_observable_bluff"] = policy_value(scenario, "fixed", best_policy(scenario, "fixed"))
+    private = private_composition_control()
+    out["private_weak_check"] = private["weak"]["check"]
+    out["private_weak_bet"] = private["weak"]["bet"]
+    out["private_strong_bet"] = private["strong"]["bet"]
+    return out
+
+
+def exp002_learning(i: dict) -> dict:
+    from poker_claims_lab.opponent_robustness import learning_experiment
+    return {"learning_expected_ev": learning_experiment()["policies"]["learning"]["expected_ev_per_hand"]}
+
+
+def exp002_polar_exact(i: dict) -> dict:
+    from fractions import Fraction as F
+    from poker_claims_lab.polar_benchmark import value, residual
+    return {"equilibrium_value": value(F(1, 2), F(1, 2)),
+            "nash_conv": residual(F(1, 2), F(1, 2))["nash_conv"],
+            "under_call_response": value(F(1), F(1, 4)),
+            "over_call_response": value(F(0), F(3, 4))}
+
+
+def exp002_polar_sample(i: dict) -> dict:
+    from poker_claims_lab.polar_benchmark import run
+    row = run()["results"][0]["policies"]
+    return {"estimated_ev": row["estimated"]["ev"],
+            "conservative_ev": row["conservative"]["ev"],
+            "estimated_regret": row["estimated"]["regret"]}
+
+
 REGISTRY: dict[str, Callable[[dict], dict]] = {
+    "exp002-polar-exact": exp002_polar_exact,
+    "exp002-polar-sample": exp002_polar_sample,
+    "exp002-learning": exp002_learning,
+    "exp002-multistreet": exp002_multistreet,
     "ev001-bad-price": ev001_bad_price,
     "ev002-protection": ev002_protection,
     "ev003-mutual-profit": ev003_mutual_profit,

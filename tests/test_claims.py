@@ -15,6 +15,7 @@ EXPECTED = {
     "GTO-002": "conditional",
     "GTO-003": "conditional",
     "EXP-001": "contradicted",
+    "EXP-002": "contradicted",
     "STAT-001": "not-assessed",
     "STAT-002": "conditional",
     "STAT-003": "contradicted",
